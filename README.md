@@ -8,14 +8,15 @@ The app is one self-contained `index.html`. There are no CDNs, fonts, or build s
 
 - Ladder editor with standard symbols: NO `] [`, NC `]/[`, Output `( )`, Set `(S)`, Reset `(R)`, TON, TOF, RTO, CTU, CTD, RES, EQU, NEQ, GRT, GEQ, LES, LEQ, ADD, SUB, MUL, DIV, MOV, and parallel OR branches
 - Continuous left-to-right, top-to-bottom scan with animated power flow
-- Variables panel with physical-style toggle switches, momentary pushbuttons, numeric tags, timer/counter live values, and lamp color swatches
+- Variables panel with physical-style toggle switches, momentary pushbuttons, numeric tags, timer/counter live values, lamp color swatches, and a device type for every BOOL output
+- Animated plant devices (lamp, motor, reverse motor, fan, pump, conveyor, valve, diverter, buzzer, heater, traffic light, tank, relay) in the Variables panel, on ladder coils, and in a collapsible Plant / Machine view
 - Drag-and-drop placement, reordering, and delete-to-trash using pointer events (finger, stylus, mouse)
 - Pinch-to-zoom, one-finger pan, mouse wheel, keyboard `+` / `-`, Fit to Screen
 - Floating radial instruction menu (FAB, right-click, or long-press)
 - Two high-contrast themes: Retro Green CRT and Sci-Fi Neon Blue
 - Instant English (LTR) / Hebrew (RTL) toggle; the ladder itself stays LTR; the product name stays **PLCO** in both languages
 - Glossary, live diagnostics, 20 ready-to-simulate templates, idle hint highlighting
-- Auto-save to `localStorage` (`plco.design.v1`), manual Save, JSON export/import (`plco-design.json`), Clear All with confirmation
+- Auto-save to `localStorage` (`plco.design.v1`), manual Save, JSON export/import (`plco-design.json`, including device types), Clear All with confirmation
 - Large type and ≥44×44 px hit targets for phone and tablet use
 
 ## Run locally

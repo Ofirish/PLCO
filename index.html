@@ -83,7 +83,7 @@ button.primary { border-color: var(--line); box-shadow: var(--hot-glow); }
 button.danger { border-color: var(--bad); color: #fff; }
 .app {
   display: grid;
-  grid-template-rows: auto auto 1fr auto auto;
+  grid-template-rows: auto auto 1fr auto auto auto;
   height: 100%;
   height: 100dvh;
 }
@@ -539,6 +539,141 @@ header h1 {
   .palette { max-height: 28vh; }
   .stage { min-height: 42vh; }
 }
+
+/* Device visuals and Plant / Machine view */
+.device {
+  --dev: #3dff7a;
+  width: 72px; height: 72px;
+  position: relative;
+  flex: 0 0 auto;
+  color: var(--dev);
+}
+.device svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.device .still { opacity: .55; }
+.device.on .still { opacity: 1; }
+.device-mini { width: 28px; height: 28px; }
+.device-mini svg { width: 28px; height: 28px; }
+.lamp-row, .device-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.device-row select {
+  min-height: 44px; min-width: 140px; flex: 1;
+  border-radius: 10px; border: 2px solid var(--line-dim);
+  background: #050705; color: var(--ink); padding: 6px 8px;
+}
+.plant {
+  background: var(--panel);
+  border-top: 2px solid var(--line-dim);
+  max-height: 28vh;
+  display: flex; flex-direction: column;
+  min-height: 0;
+}
+.plant.collapsed { max-height: none; }
+.plant.collapsed .plant-body { display: none; }
+.plant-bar {
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  padding: 8px; border-bottom: 2px solid var(--line-dim);
+}
+.plant-bar h2 { margin: 0; font-size: 1.05rem; flex: 1; }
+.plant-body {
+  display: flex; flex-wrap: wrap; gap: 12px;
+  padding: 10px; overflow: auto;
+}
+.plant-card {
+  min-width: 120px;
+  border: 2px solid var(--line-dim);
+  border-radius: 12px;
+  padding: 8px;
+  background: var(--bg2);
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+}
+.plant-card.on { border-color: var(--hot); box-shadow: var(--hot-glow); }
+.plant-card .cap { font-weight: 800; font-size: .95rem; text-align: center; }
+.scene {
+  width: min(100%, 420px);
+  min-height: 120px;
+  border: 2px solid var(--line-dim);
+  border-radius: 12px;
+  background: #050705;
+  position: relative;
+  overflow: hidden;
+}
+.scene.traffic-scene { width: 92px; min-height: 180px; }
+.tl-head { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 0; }
+.tl-bulb {
+  width: 44px; height: 44px; border-radius: 50%;
+  border: 3px solid #666; background: #222;
+}
+.tl-bulb.on { box-shadow: 0 0 16px currentColor, 0 0 28px currentColor; }
+.tank-scene { width: 140px; height: 180px; }
+.tank-glass {
+  position: absolute; inset: 16px 28px 16px 28px;
+  border: 3px solid #9ad0ff; border-radius: 8px 8px 14px 14px;
+  overflow: hidden; background: #0a1218;
+}
+.tank-liquid {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  height: 50%;
+  background: linear-gradient(#4db7ff, #1a6fb5);
+  transition: height .2s linear;
+}
+.tank-liquid.flow::after {
+  content: "";
+  position: absolute; inset: 0;
+  background: repeating-linear-gradient(90deg, transparent 0 10px, rgba(255,255,255,.18) 10px 16px);
+  animation: belt 0.8s linear infinite;
+}
+.conveyor-scene { width: min(100%, 460px); height: 130px; }
+.belt {
+  position: absolute; left: 12px; right: 12px; bottom: 28px; height: 18px;
+  background: repeating-linear-gradient(90deg, #444 0 16px, #222 16px 28px);
+  border-radius: 8px;
+}
+.belt.run { animation: belt 0.6s linear infinite; }
+.bottle {
+  position: absolute; bottom: 46px; width: 18px; height: 28px;
+  border-radius: 6px 6px 3px 3px; background: #7ec8ff; border: 2px solid #dff3ff;
+}
+.bottle.b1 { left: 18%; }
+.bottle.b2 { left: 42%; }
+.bottle.b3 { left: 66%; }
+.conveyor-scene.run .bottle { animation: ride 2.4s linear infinite; }
+.conveyor-scene.run .bottle.b2 { animation-delay: -.8s; }
+.conveyor-scene.run .bottle.b3 { animation-delay: -1.6s; }
+.conveyor-scene.divert .bottle { animation-name: divert; }
+.gate-arm {
+  position: absolute; right: 28px; bottom: 46px;
+  width: 10px; height: 54px; background: #ff8a3b;
+  transform-origin: bottom center; transform: rotate(0deg);
+  transition: transform .25s ease;
+}
+.conveyor-scene.divert .gate-arm { transform: rotate(-55deg); }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes spinrev { to { transform: rotate(-360deg); } }
+@keyframes pulseGlow { 50% { filter: brightness(1.35); } }
+@keyframes belt { to { background-position: 28px 0; } }
+@keyframes ride { from { transform: translateX(0); } to { transform: translateX(220px); } }
+@keyframes divert { from { transform: translate(0,0); } to { transform: translate(80px, 36px); } }
+@keyframes wave { 50% { opacity: 1; transform: scale(1.15); } }
+@keyframes shimmer { 50% { opacity: .45; transform: translateY(-3px); } }
+@keyframes plunger { 50% { transform: translateY(8px); } }
+.device.on .rotor { animation: spin 0.8s linear infinite; transform-origin: 36px 36px; }
+.device.on.device-motorRev .rotor, .device-mini.on.device-motorRev .rotor { animation-name: spinrev; }
+.device.on.device-lamp .glow, .device.on.device-traffic .glow { animation: pulseGlow 1.2s ease-in-out infinite; }
+.device.on.device-buzzer .wave { animation: wave 0.5s ease-in-out infinite; }
+.device.on.device-heater .heat { animation: shimmer 0.7s ease-in-out infinite; }
+.device.on.device-valve .plunger { animation: plunger 0.8s ease-in-out infinite; }
+.device.on.device-diverter .gate { transform: rotate(-50deg); transform-origin: 20px 52px; transition: transform .25s ease; }
+.device.on.device-relay .arm { transform: rotate(-18deg); transform-origin: 18px 40px; transition: transform .15s ease; }
+.device-mini.on .rotor { animation: spin 0.8s linear infinite; transform-origin: 14px 14px; }
+@media (max-width: 640px) {
+  .plant { max-height: 26vh; }
+  .device { width: 64px; height: 64px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .device.on .rotor, .device.on .glow, .device.on .wave, .device.on .heat, .device.on .plunger,
+  .belt.run, .tank-liquid.flow::after, .conveyor-scene.run .bottle { animation: none !important; }
+  .device.on { outline: 3px solid var(--dev); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .wire.hot::after, .hint-blink { animation: none; }
 }
@@ -596,6 +731,14 @@ header h1 {
       </div>
     </section>
   </div>
+  <section class="plant" id="plantPanel">
+    <div class="plant-bar">
+      <h2 id="plantTitle">Plant / Machine</h2>
+      <button type="button" id="btnPlantToggle">Hide plant</button>
+      <button type="button" id="btnMute">Mute sound</button>
+    </div>
+    <div class="plant-body" id="plantBody"></div>
+  </section>
   <div class="palette">
     <div class="palette-tabs" id="paletteTabs"></div>
     <div class="palette-items" id="paletteItems"></div>
@@ -678,7 +821,15 @@ header h1 {
       insertAfter: "Insert after selected rung",
       diagnosticsOk: "Scan healthy",
       diagnosticsBad: "Program errors",
-      fileExport: "plco-design.json"
+      fileExport: "plco-design.json",
+      plant: "Plant / Machine", hidePlant: "Hide plant", showPlant: "Show plant",
+      mute: "Mute sound", unmute: "Unmute sound", deviceType: "Device type",
+      dev_lamp: "Pilot lamp", dev_motor: "Motor", dev_motorRev: "Reverse motor",
+      dev_fan: "Fan", dev_pump: "Pump", dev_conveyor: "Conveyor",
+      dev_valve: "Solenoid valve", dev_diverter: "Diverter gate",
+      dev_buzzer: "Buzzer / horn", dev_heater: "Heater",
+      dev_traffic: "Traffic light", dev_tank: "Tank", dev_relay: "Relay / contactor",
+      sensor: "Sensor"
     },
     he: {
       title: "PLCO",
@@ -722,7 +873,15 @@ header h1 {
       insertAfter: "הוסף אחרי השלב הנבחר",
       diagnosticsOk: "הסריקה תקינה",
       diagnosticsBad: "שגיאות בתוכנית",
-      fileExport: "plco-design.json"
+      fileExport: "plco-design.json",
+      plant: "מפעל / מכונה", hidePlant: "הסתר מפעל", showPlant: "הצג מפעל",
+      mute: "השתק קול", unmute: "הפעל קול", deviceType: "סוג התקן",
+      dev_lamp: "נורת סימון", dev_motor: "מנוע", dev_motorRev: "מנוע אחורי",
+      dev_fan: "מאוורר", dev_pump: "משאבה", dev_conveyor: "מסוע",
+      dev_valve: "שסתום סולנואיד", dev_diverter: "שער מסיט",
+      dev_buzzer: "זמזם / צופר", dev_heater: "גוף חימום",
+      dev_traffic: "רמזור", dev_tank: "מכל", dev_relay: "ממסר / מגען",
+      sensor: "חיישן"
     }
   };
 
@@ -798,8 +957,113 @@ header h1 {
     idleAt: 0,
     paletteTab: "contacts",
     lastScan: 0,
-    accTime: 0
+    accTime: 0,
+    plantOpen: true,
+    muted: false,
+    userGestured: false,
+    tankLevel: 50,
+    prevBuzz: {}
   };
+
+
+  const DEVICE_TYPES = ["lamp","motor","motorRev","fan","pump","conveyor","valve","diverter","buzzer","heater","traffic","tank","relay"];
+  const DEVICE_GLOSS = {
+    lamp: { en: "Pilot light that glows and pulses in the chosen color while the output is ON.", he: "נורת סימון שזוהרת ופועמת בצבע שנבחר כל עוד היציאה פועלת." },
+    motor: { en: "Motor with a rotating rotor while the coil is energized.", he: "מנוע עם רוטור מסתובב כל עוד הסליל מופעל." },
+    motorRev: { en: "Reverse motor. The rotor spins the opposite way while ON.", he: "מנוע אחורי. הרוטור מסתובב לכיוון ההפוך כשהוא פועל." },
+    fan: { en: "Cooling fan with spinning blades. Used by the TOF run-on template.", he: "מאוורר קירור עם להבים מסתובבים. משמש בתבנית השהיית הכיבוי TOF." },
+    pump: { en: "Pump with a spinning impeller and flowing liquid while ON.", he: "משאבה עם אימפלר מסתובב ונוזל זורם כשהיא פועלת." },
+    conveyor: { en: "Conveyor belt with moving rollers. Bottles ride the belt in the counter template.", he: "מסוע עם גלילים נעים. בקבוקים נעים על הסרט בתבנית המונה." },
+    valve: { en: "Solenoid valve. The plunger shifts and flow appears while ON.", he: "שסתום סולנואיד. הבוכנה זזה ומופיעה זרימה כשהוא פועל." },
+    diverter: { en: "Diverter gate that swings open to send product off the belt.", he: "שער מסיט שנפתח כדי להוריד מוצר מהמסוע." },
+    buzzer: { en: "Horn or siren with pulsing sound waves. A short beep plays only after you interact, and it can be muted.", he: "צופר או סירנה עם גלי קול פועמים. צפצוף קצר מושמע רק אחרי פעולת משתמש, וניתן להשתיק." },
+    heater: { en: "Heater with glowing coils and a heat shimmer while ON.", he: "גוף חימום עם סלילים זוהרים ואדי חום כשהוא פועל." },
+    traffic: { en: "Traffic-light head. Red, yellow and green outputs light the matching aspect.", he: "ראש רמזור. יציאות אדום, צהוב וירוק מדליקות את העדשה המתאימה." },
+    tank: { en: "Tank whose liquid level follows fill and drain outputs.", he: "מכל שמפלס הנוזל שלו עוקב אחרי יציאות המילוי והריקון." },
+    relay: { en: "Relay or contactor whose armature pulls in while the coil is ON.", he: "ממסר או מגען שהעוגן שלו נמשך פנימה כל עוד הסליל פועל." }
+  };
+
+  function inferDevice(name, control) {
+    const n = String(name || "").toLowerCase();
+    if (/rev/.test(n)) return "motorRev";
+    if (/motor|fwd/.test(n)) return "motor";
+    if (/fan/.test(n)) return "fan";
+    if (/pump/.test(n)) return "pump";
+    if (/fill/.test(n)) return "pump";
+    if (/drain/.test(n)) return "valve";
+    if (/conveyor|belt/.test(n)) return "conveyor";
+    if (/divert|gate/.test(n)) return "diverter";
+    if (/valve|solenoid/.test(n)) return "valve";
+    if (/buzz|horn|siren/.test(n)) return "buzzer";
+    if (/heat/.test(n)) return "heater";
+    if (/^(red|yellow|green)$/.test(n)) return "traffic";
+    if (/tank/.test(n)) return "tank";
+    if (/relay|contactor/.test(n)) return "relay";
+    return control === "lamp" ? "lamp" : "lamp";
+  }
+
+  function deviceLabel(type) { return t("dev_" + type) || type; }
+
+  function deviceSvg(type) {
+    const common = 'viewBox="0 0 72 72" aria-hidden="true"';
+    if (type === "motor" || type === "motorRev") {
+      return `<svg ${common}><rect class="still" x="10" y="22" width="36" height="28" rx="4" fill="#333" stroke="currentColor" stroke-width="3"/><rect x="46" y="30" width="14" height="12" fill="#555" stroke="currentColor" stroke-width="2"/><g class="rotor"><circle cx="28" cy="36" r="12" fill="#111" stroke="currentColor" stroke-width="3"/><path d="M28 24v24M16 36h24" stroke="currentColor" stroke-width="3"/></g></svg>`;
+    }
+    if (type === "fan") {
+      return `<svg ${common}><circle class="still" cx="36" cy="36" r="26" fill="#111" stroke="currentColor" stroke-width="3"/><g class="rotor"><path d="M36 36c8-16 20-10 16 0-10 4-16-2-16 0zM36 36c16 8 10 20 0 16-4-10 2-16 0-16zM36 36c-8 16-20 10-16 0 10-4 16 2 16 0zM36 36c-16-8-10-20 0-16 4 10-2 16 0 16z" fill="currentColor"/></g><circle cx="36" cy="36" r="5" fill="#111"/></svg>`;
+    }
+    if (type === "pump") {
+      return `<svg ${common}><circle class="still" cx="34" cy="36" r="20" fill="#123" stroke="currentColor" stroke-width="3"/><g class="rotor"><path d="M34 20v32M18 36h32M23 25l22 22M23 47l22-22" stroke="currentColor" stroke-width="3"/></g><path d="M54 36h12" stroke="currentColor" stroke-width="4"/></svg>`;
+    }
+    if (type === "conveyor") {
+      return `<svg ${common}><rect class="still" x="8" y="40" width="56" height="12" rx="6" fill="#222" stroke="currentColor" stroke-width="3"/><g class="rotor"><circle cx="18" cy="46" r="6" fill="#111" stroke="currentColor" stroke-width="2"/><circle cx="54" cy="46" r="6" fill="#111" stroke="currentColor" stroke-width="2"/></g><rect x="28" y="24" width="14" height="16" rx="3" fill="currentColor"/></svg>`;
+    }
+    if (type === "valve") {
+      return `<svg ${common}><path class="still" d="M10 36h18l8-10 8 10h18" fill="none" stroke="currentColor" stroke-width="4"/><rect class="plunger" x="30" y="14" width="12" height="18" fill="currentColor"/><path d="M36 50v10" stroke="currentColor" stroke-width="3"/></svg>`;
+    }
+    if (type === "diverter") {
+      return `<svg ${common}><path class="still" d="M8 50h56" stroke="currentColor" stroke-width="4"/><rect class="gate" x="16" y="18" width="8" height="34" fill="currentColor"/></svg>`;
+    }
+    if (type === "buzzer") {
+      return `<svg ${common}><path class="still" d="M16 28h12l14-10v36L28 44H16z" fill="currentColor"/><path class="wave" d="M50 26c6 6 6 14 0 20M56 20c10 10 10 22 0 32" fill="none" stroke="currentColor" stroke-width="3"/></svg>`;
+    }
+    if (type === "heater") {
+      return `<svg ${common}><path class="still" d="M16 50c8-10 8-18 0-28M28 50c8-10 8-18 0-28M40 50c8-10 8-18 0-28M52 50c8-10 8-18 0-28" fill="none" stroke="currentColor" stroke-width="4"/><path class="heat" d="M20 16c4 4 4 8 0 12M36 14c4 4 4 8 0 12M52 16c4 4 4 8 0 12" fill="none" stroke="currentColor" stroke-width="3"/></svg>`;
+    }
+    if (type === "traffic") {
+      return `<svg ${common}><rect class="still" x="24" y="6" width="24" height="60" rx="6" fill="#111" stroke="currentColor" stroke-width="3"/><circle class="glow" cx="36" cy="20" r="7" fill="currentColor"/><circle cx="36" cy="36" r="7" fill="#333"/><circle cx="36" cy="52" r="7" fill="#333"/></svg>`;
+    }
+    if (type === "tank") {
+      return `<svg ${common}><rect class="still" x="20" y="10" width="32" height="52" rx="4" fill="#0a1218" stroke="currentColor" stroke-width="3"/><rect x="23" y="36" width="26" height="23" fill="currentColor" opacity=".7"/></svg>`;
+    }
+    if (type === "relay") {
+      return `<svg ${common}><rect class="still" x="12" y="16" width="48" height="40" rx="4" fill="#222" stroke="currentColor" stroke-width="3"/><rect class="arm" x="18" y="28" width="28" height="8" fill="currentColor"/><circle cx="50" cy="44" r="5" fill="currentColor"/></svg>`;
+    }
+    return `<svg ${common}><circle class="still glow" cx="36" cy="36" r="20" fill="currentColor" opacity=".35" stroke="currentColor" stroke-width="3"/><circle cx="36" cy="36" r="10" fill="currentColor"/></svg>`;
+  }
+
+  function makeDeviceEl(tag, mini) {
+    const type = tag.device || inferDevice(tag.name, tag.control);
+    const el = document.createElement("div");
+    el.className = "device device-" + type + (mini ? " device-mini" : "") + (tag.value ? " on" : "");
+    el.dataset.device = tag.name;
+    el.dataset.kind = type;
+    el.style.setProperty("--dev", LAMP_COLORS[tag.color] || LAMP_COLORS.green);
+    el.style.color = LAMP_COLORS[tag.color] || LAMP_COLORS.green;
+    el.innerHTML = deviceSvg(type);
+    el.title = deviceLabel(type) + " · " + tag.name;
+    return el;
+  }
+
+  function isOutputTag(tag) {
+    if (!tag || tag.type !== "BOOL") return false;
+    if (tag.control === "lamp") return true;
+    let found = false;
+    state.rungs.forEach((r) => walkElems(r.elements, (el) => {
+      if ((el.type === "OTE" || el.type === "SET" || el.type === "RST") && tagByName(el.tag) === tag) found = true;
+    }));
+    return found;
+  }
 
   const t = (k) => (I18N[state.lang][k] || I18N.en[k] || k);
   const elemText = (type) => (ELEM_I18N[type] ? ELEM_I18N[type][state.lang] : [type, ""]);
@@ -819,6 +1083,7 @@ header h1 {
       value: partial.value != null ? partial.value : (type === "BOOL" ? false : 0),
       color: partial.color || "green",
       control: partial.control || (type === "BOOL" ? "switch" : "numeric"),
+      device: partial.device || inferDevice(partial.name, partial.control || (type === "BOOL" ? "switch" : "numeric")),
       pre: partial.pre != null ? partial.pre : (type === "TIMER" ? 1000 : type === "COUNTER" ? 5 : 0),
       acc: partial.acc != null ? partial.acc : 0,
       unit: partial.unit || "s",
@@ -1021,7 +1286,39 @@ header h1 {
     state.rungs.forEach((rung) => {
       rung._hot = evalSeries(rung.elements, true, dt, true);
     });
+    updatePlantPhysics(dt);
+    beepBuzzers();
     state.scanCount += 1;
+  }
+
+  function updatePlantPhysics(dt) {
+    if (tagByName("Fill") || tagByName("Drain")) {
+      if (getBool("Fill")) state.tankLevel = Math.min(100, state.tankLevel + dt * 0.025);
+      if (getBool("Drain")) state.tankLevel = Math.max(0, state.tankLevel - dt * 0.025);
+    }
+  }
+
+  function beepBuzzers() {
+    state.tags.forEach((tag) => {
+      if (tag.type !== "BOOL" || tag.device !== "buzzer") return;
+      const was = !!state.prevBuzz[tag.name];
+      if (tag.value && !was) playBeep();
+      state.prevBuzz[tag.name] = !!tag.value;
+    });
+  }
+
+  function playBeep() {
+    if (!state.userGestured || state.muted) return;
+    try {
+      const ctx = playBeep.ctx || (playBeep.ctx = new (window.AudioContext || window.webkitAudioContext)());
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.frequency.value = 880;
+      g.gain.value = 0.04;
+      o.connect(g); g.connect(ctx.destination);
+      o.start();
+      o.stop(ctx.currentTime + 0.12);
+    } catch (e) { /* audio optional */ }
   }
 
   /* ------------------------------------------------------------------ */
@@ -1147,7 +1444,7 @@ header h1 {
           tags: [
             T("Start", "BOOL", { control: "momentary" }),
             T("Stop", "BOOL", { control: "momentary" }),
-            T("Motor", "BOOL", { control: "lamp", color: "green" })
+            T("Motor", "BOOL", { control: "lamp", color: "green", device: "motor" })
           ],
           rungs: [R([NO("Start"), NC("Stop"), OTE("Motor")])]
         };
@@ -1163,7 +1460,7 @@ header h1 {
           tags: [
             T("Start", "BOOL", { control: "momentary" }),
             T("Stop", "BOOL", { control: "momentary" }),
-            T("Motor", "BOOL", { control: "lamp", color: "green" })
+            T("Motor", "BOOL", { control: "lamp", color: "green", device: "motor" })
           ],
           rungs: [R([BR([NO("Start")], [NO("Motor")]), NC("Stop"), OTE("Motor")])]
         };
@@ -1180,7 +1477,7 @@ header h1 {
             T("Stop", "BOOL", { control: "momentary" }),
             T("EStop", "BOOL", { control: "switch" }),
             T("Overload", "BOOL", { control: "switch" }),
-            T("Motor", "BOOL", { control: "lamp", color: "green" })
+            T("Motor", "BOOL", { control: "lamp", color: "green", device: "motor" })
           ],
           rungs: [R([BR([NO("Start")], [NO("Motor")]), NC("Stop"), NC("EStop"), NC("Overload"), OTE("Motor")])]
         };
@@ -1195,7 +1492,7 @@ header h1 {
           tags: [
             T("LeftHand", "BOOL", { control: "momentary" }),
             T("RightHand", "BOOL", { control: "momentary" }),
-            T("Press", "BOOL", { control: "lamp", color: "amber" })
+            T("Press", "BOOL", { control: "lamp", color: "amber", device: "lamp" })
           ],
           rungs: [R([NO("LeftHand"), NO("RightHand"), OTE("Press")])]
         };
@@ -1212,7 +1509,7 @@ header h1 {
             T("Start2", "BOOL", { control: "momentary" }),
             T("Stop1", "BOOL", { control: "momentary" }),
             T("Stop2", "BOOL", { control: "momentary" }),
-            T("Motor", "BOOL", { control: "lamp", color: "green" })
+            T("Motor", "BOOL", { control: "lamp", color: "green", device: "motor" })
           ],
           rungs: [R([BR([NO("Start1")], [NO("Start2")], [NO("Motor")]), NC("Stop1"), NC("Stop2"), OTE("Motor")])]
         };
@@ -1227,8 +1524,8 @@ header h1 {
           tags: [
             T("Start", "BOOL", { control: "momentary" }),
             T("Stop", "BOOL", { control: "momentary" }),
-            T("Relay", "BOOL", { control: "switch" }),
-            T("Lamp", "BOOL", { control: "lamp", color: "cyan" })
+            T("Relay", "BOOL", { control: "lamp", color: "amber", device: "relay" }),
+            T("Lamp", "BOOL", { control: "lamp", color: "cyan", device: "lamp" })
           ],
           rungs: [
             R([NO("Start"), SET("Relay")]),
@@ -1248,8 +1545,8 @@ header h1 {
             T("FwdPB", "BOOL", { control: "momentary" }),
             T("RevPB", "BOOL", { control: "momentary" }),
             T("Stop", "BOOL", { control: "momentary" }),
-            T("Fwd", "BOOL", { control: "lamp", color: "green" }),
-            T("Rev", "BOOL", { control: "lamp", color: "orange" })
+            T("Fwd", "BOOL", { control: "lamp", color: "green", device: "motor" }),
+            T("Rev", "BOOL", { control: "lamp", color: "orange", device: "motorRev" })
           ],
           rungs: [
             R([BR([NO("FwdPB")], [NO("Fwd")]), NC("Stop"), NC("Rev"), OTE("Fwd")]),
@@ -1267,7 +1564,7 @@ header h1 {
           tags: [
             T("Start", "BOOL", { control: "switch" }),
             T("T1", "TIMER", { pre: 2000, unit: "s" }),
-            T("Motor", "BOOL", { control: "lamp", color: "green" })
+            T("Motor", "BOOL", { control: "lamp", color: "green", device: "motor" })
           ],
           rungs: [R([NO("Start"), TON("T1")]), R([NO("T1.DN"), OTE("Motor")])]
         };
@@ -1282,7 +1579,7 @@ header h1 {
           tags: [
             T("Motor", "BOOL", { control: "switch" }),
             T("FanT", "TIMER", { pre: 2000, unit: "s" }),
-            T("Fan", "BOOL", { control: "lamp", color: "cyan" })
+            T("Fan", "BOOL", { control: "lamp", color: "cyan", device: "fan" })
           ],
           rungs: [R([NO("Motor"), TOF("FanT")]), R([NO("FanT.DN"), OTE("Fan")])]
         };
@@ -1298,7 +1595,7 @@ header h1 {
             T("Enable", "BOOL", { control: "switch" }),
             T("T1", "TIMER", { pre: 500, unit: "ms" }),
             T("T2", "TIMER", { pre: 500, unit: "ms" }),
-            T("Lamp", "BOOL", { control: "lamp", color: "amber" })
+            T("Lamp", "BOOL", { control: "lamp", color: "amber", device: "lamp" })
           ],
           rungs: [
             R([NO("Enable"), NC("T2.DN"), TON("T1")]),
@@ -1317,8 +1614,8 @@ header h1 {
           tags: [
             T("Input", "BOOL", { control: "momentary" }),
             T("PulseMem", "BOOL", { control: "switch" }),
-            T("Pulse", "BOOL", { control: "lamp", color: "magenta" }),
-            T("Seen", "BOOL", { control: "lamp", color: "white" })
+            T("Pulse", "BOOL", { control: "lamp", color: "magenta", device: "lamp" }),
+            T("Seen", "BOOL", { control: "lamp", color: "white", device: "lamp" })
           ],
           rungs: [
             R([NO("Input"), NC("PulseMem"), OTE("Pulse")]),
@@ -1338,7 +1635,7 @@ header h1 {
             T("Pulse", "BOOL", { control: "momentary" }),
             T("Reset", "BOOL", { control: "momentary" }),
             T("C1", "COUNTER", { pre: 3 }),
-            T("Done", "BOOL", { control: "lamp", color: "green" })
+            T("Done", "BOOL", { control: "lamp", color: "green", device: "lamp" })
           ],
           rungs: [
             R([NO("Pulse"), CTU("C1")]),
@@ -1358,7 +1655,7 @@ header h1 {
             T("Load", "BOOL", { control: "momentary" }),
             T("Count", "BOOL", { control: "momentary" }),
             T("C1", "COUNTER", { pre: 3, acc: 3 }),
-            T("Empty", "BOOL", { control: "lamp", color: "amber" })
+            T("Empty", "BOOL", { control: "lamp", color: "amber", device: "lamp" })
           ],
           rungs: [
             R([NO("Load"), MATHI("MOV", "C1.PRE", "0", "C1.ACC")]),
@@ -1379,7 +1676,7 @@ header h1 {
             T("Down", "BOOL", { control: "momentary" }),
             T("Reset", "BOOL", { control: "momentary" }),
             T("C1", "COUNTER", { pre: 3 }),
-            T("AtLimit", "BOOL", { control: "lamp", color: "blue" })
+            T("AtLimit", "BOOL", { control: "lamp", color: "blue", device: "lamp" })
           ],
           rungs: [
             R([NO("Up"), CTU("C1")]),
@@ -1399,12 +1696,12 @@ header h1 {
           T("Pulse", "BOOL", { control: "momentary" }),
           T("Reset", "BOOL", { control: "momentary" }),
           T("C1", "COUNTER", { pre: 10 }),
-          T("L_EQU", "BOOL", { control: "lamp", color: "green" }),
-          T("L_NEQ", "BOOL", { control: "lamp", color: "red" }),
-          T("L_GRT", "BOOL", { control: "lamp", color: "orange" }),
-          T("L_GEQ", "BOOL", { control: "lamp", color: "amber" }),
-          T("L_LES", "BOOL", { control: "lamp", color: "blue" }),
-          T("L_LEQ", "BOOL", { control: "lamp", color: "cyan" })
+          T("L_EQU", "BOOL", { control: "lamp", color: "green", device: "lamp" }),
+          T("L_NEQ", "BOOL", { control: "lamp", color: "red", device: "lamp" }),
+          T("L_GRT", "BOOL", { control: "lamp", color: "orange", device: "lamp" }),
+          T("L_GEQ", "BOOL", { control: "lamp", color: "amber", device: "lamp" }),
+          T("L_LES", "BOOL", { control: "lamp", color: "blue", device: "lamp" }),
+          T("L_LEQ", "BOOL", { control: "lamp", color: "cyan", device: "lamp" })
         ];
         const rungs = [
           R([NO("Pulse"), CTU("C1")]),
@@ -1454,9 +1751,9 @@ header h1 {
             T("T1", "TIMER", { pre: 600, unit: "ms" }),
             T("T2", "TIMER", { pre: 600, unit: "ms" }),
             T("T3", "TIMER", { pre: 600, unit: "ms" }),
-            T("Stage1", "BOOL", { control: "lamp", color: "green" }),
-            T("Stage2", "BOOL", { control: "lamp", color: "amber" }),
-            T("Stage3", "BOOL", { control: "lamp", color: "cyan" })
+            T("Stage1", "BOOL", { control: "lamp", color: "green", device: "lamp" }),
+            T("Stage2", "BOOL", { control: "lamp", color: "amber", device: "lamp" }),
+            T("Stage3", "BOOL", { control: "lamp", color: "cyan", device: "lamp" })
           ],
           rungs: [
             R([NO("Start"), TON("T1")]),
@@ -1483,9 +1780,9 @@ header h1 {
             T("TR", "TIMER", { pre: 800, unit: "ms" }),
             T("TG", "TIMER", { pre: 800, unit: "ms" }),
             T("TY", "TIMER", { pre: 400, unit: "ms" }),
-            T("Red", "BOOL", { control: "lamp", color: "red" }),
-            T("Green", "BOOL", { control: "lamp", color: "green" }),
-            T("Yellow", "BOOL", { control: "lamp", color: "amber" })
+            T("Red", "BOOL", { control: "lamp", color: "red", device: "traffic" }),
+            T("Green", "BOOL", { control: "lamp", color: "green", device: "traffic" }),
+            T("Yellow", "BOOL", { control: "lamp", color: "amber", device: "traffic" })
           ],
           rungs: [
             R([NO("Run"), NC("PhR"), NC("PhG"), NC("PhY"), SET("PhR")]),
@@ -1519,8 +1816,8 @@ header h1 {
             T("Sensor", "BOOL", { control: "momentary" }),
             T("Reset", "BOOL", { control: "momentary" }),
             T("C1", "COUNTER", { pre: 3 }),
-            T("Conveyor", "BOOL", { control: "lamp", color: "green" }),
-            T("Diverter", "BOOL", { control: "lamp", color: "orange" })
+            T("Conveyor", "BOOL", { control: "lamp", color: "green", device: "conveyor" }),
+            T("Diverter", "BOOL", { control: "lamp", color: "orange", device: "diverter" })
           ],
           rungs: [
             R([NO("Run"), OTE("Conveyor")]),
@@ -1540,8 +1837,8 @@ header h1 {
           tags: [
             T("Low", "BOOL", { control: "momentary" }),
             T("High", "BOOL", { control: "momentary" }),
-            T("Fill", "BOOL", { control: "lamp", color: "blue" }),
-            T("Drain", "BOOL", { control: "lamp", color: "orange" })
+            T("Fill", "BOOL", { control: "lamp", color: "blue", device: "pump" }),
+            T("Drain", "BOOL", { control: "lamp", color: "orange", device: "valve" })
           ],
           rungs: [
             R([NO("Low"), SET("Fill")]),
@@ -1564,7 +1861,7 @@ header h1 {
       theme: state.theme,
       tags: state.tags.map((tg) => ({
         name: tg.name, type: tg.type, value: tg.value, color: tg.color,
-        control: tg.control, pre: tg.pre, acc: tg.acc, unit: tg.unit
+        control: tg.control, device: tg.device, pre: tg.pre, acc: tg.acc, unit: tg.unit
       })),
       rungs: state.rungs.map(serializeRung)
     };
@@ -1609,6 +1906,7 @@ header h1 {
     state.selected = null;
     state.selectedRung = state.rungs[0] ? state.rungs[0].id : null;
     state.scanCount = 0;
+    state.tankLevel = 50;
     state.idleAt = performance.now();
     state.hintStarted = 0;
     autosave();
@@ -1673,18 +1971,26 @@ header h1 {
         b.dataset.momentary = tag.name;
         bindMomentary(b, tag);
         card.appendChild(b);
-      } else if (tag.type === "BOOL" && tag.control === "lamp") {
+      } else if (tag.type === "BOOL" && (tag.control === "lamp" || isOutputTag(tag))) {
+        tag.control = "lamp";
+        if (!tag.device) tag.device = inferDevice(tag.name, tag.control);
         const row = document.createElement("div");
-        row.className = "lamp-row";
-        const lamp = document.createElement("div");
-        lamp.className = "lamp" + (tag.value ? " on" : "");
-        lamp.style.color = LAMP_COLORS[tag.color] || LAMP_COLORS.green;
-        lamp.style.background = tag.value ? (LAMP_COLORS[tag.color] || LAMP_COLORS.green) : "#222";
+        row.className = "device-row";
+        row.appendChild(makeDeviceEl(tag, false));
         const sw = document.createElement("button");
         sw.type = "button";
         sw.className = "swatch";
         sw.style.background = LAMP_COLORS[tag.color] || LAMP_COLORS.green;
         sw.setAttribute("aria-label", tag.name + " color");
+        const sel = document.createElement("select");
+        sel.setAttribute("aria-label", t("deviceType"));
+        DEVICE_TYPES.forEach((d) => {
+          const o = document.createElement("option");
+          o.value = d; o.textContent = deviceLabel(d);
+          if (tag.device === d) o.selected = true;
+          sel.appendChild(o);
+        });
+        sel.addEventListener("change", () => { tag.device = sel.value; autosave(); renderAll(); });
         const pop = document.createElement("div");
         pop.className = "palette-pop";
         Object.keys(LAMP_COLORS).forEach((c) => {
@@ -1694,7 +2000,7 @@ header h1 {
           pop.appendChild(s);
         });
         sw.addEventListener("click", () => pop.classList.toggle("open"));
-        row.appendChild(lamp); row.appendChild(sw);
+        row.appendChild(sw); row.appendChild(sel);
         card.appendChild(row); card.appendChild(pop);
       } else if (tag.type === "BOOL") {
         const sw = document.createElement("button");
@@ -1838,10 +2144,8 @@ header h1 {
       badges.innerHTML = "<span class='badge" + (tag.cu ? " on" : "") + "'>CU</span> <span class='badge" + (tag.cd ? " on" : "") + "'>CD</span> <span class='badge" + (tag.dn ? " on" : "") + "'>DN</span>";
       node.appendChild(badges);
     }
-    if (el.type === "OTE") {
-      const d = document.createElement("span");
-      d.className = "lampdot";
-      node.appendChild(d);
+    if ((el.type === "OTE" || el.type === "SET" || el.type === "RST") && tag && tag.type === "BOOL") {
+      node.appendChild(makeDeviceEl(tag, true));
     }
     const info = document.createElement("button");
     info.type = "button";
@@ -2030,13 +2334,7 @@ header h1 {
       }
       const pbtn = card.querySelector(".pbtn");
       if (pbtn) pbtn.classList.toggle("held", !!tag.value);
-      const lamp = card.querySelector(".lamp");
-      if (lamp) {
-        const col = LAMP_COLORS[tag.color] || LAMP_COLORS.green;
-        lamp.classList.toggle("on", !!tag.value);
-        lamp.style.color = col;
-        lamp.style.background = tag.value ? col : "#222";
-      }
+      card.querySelectorAll(".device").forEach((d) => d.classList.toggle("on", !!tag.value));
       const num = card.querySelector('input[type="number"]');
       if (num && document.activeElement !== num && tag.type === "INT") num.value = tag.value;
     });
@@ -2073,6 +2371,8 @@ header h1 {
       if (badges[1]) badges[1].classList.toggle("on", !!tag.cd);
       if (badges[2]) badges[2].classList.toggle("on", !!tag.dn);
     }
+    const mini = node.querySelector(".device-mini");
+    if (mini && tag) mini.classList.toggle("on", !!tag.value);
   }
 
   function updateLadderLive() {
@@ -2100,8 +2400,9 @@ header h1 {
     applyChrome();
     if (!document.querySelector(".tag-card") && state.tags.length) renderVars();
     else updateVarsLive();
-    if (drag) updateLadderLive();
-    else renderLadder();
+    if (!document.querySelector(".rung") && state.rungs.length) renderLadder();
+    else updateLadderLive();
+    updatePlantLive();
     renderStatus();
     $("scanLabel").textContent = t("scan") + ": " + state.scanCount;
   }
@@ -2110,9 +2411,101 @@ header h1 {
     renderVars();
     renderPalette();
     renderLadder();
+    renderPlant();
     renderInspector();
     renderStatus();
     renderRadial();
+  }
+
+  function renderPlant() {
+    const panel = $("plantPanel");
+    if (!panel) return;
+    panel.classList.toggle("collapsed", !state.plantOpen);
+    $("plantTitle").textContent = t("plant");
+    $("btnPlantToggle").textContent = state.plantOpen ? t("hidePlant") : t("showPlant");
+    $("btnMute").textContent = state.muted ? t("unmute") : t("mute");
+    const body = $("plantBody");
+    body.innerHTML = "";
+    const outputs = state.tags.filter((tg) => tg.type === "BOOL" && (tg.control === "lamp" || isOutputTag(tg)));
+    const traffic = outputs.filter((tg) => tg.device === "traffic");
+    if (traffic.length) {
+      const scene = document.createElement("div");
+      scene.className = "scene traffic-scene";
+      scene.dataset.scene = "traffic";
+      scene.innerHTML = "<div class='tl-head'><div class='tl-bulb' data-aspect='Red' style='color:#ff3b3b'></div><div class='tl-bulb' data-aspect='Yellow' style='color:#ffbf3b'></div><div class='tl-bulb' data-aspect='Green' style='color:#3dff7a'></div></div>";
+      body.appendChild(scene);
+    }
+    if (tagByName("Fill") || tagByName("Drain") || outputs.some((tg) => tg.device === "tank")) {
+      const scene = document.createElement("div");
+      scene.className = "scene tank-scene";
+      scene.dataset.scene = "tank";
+      scene.innerHTML = "<div class='tank-glass'><div class='tank-liquid'></div></div>";
+      body.appendChild(scene);
+    }
+    if (tagByName("Conveyor")) {
+      const scene = document.createElement("div");
+      scene.className = "scene conveyor-scene";
+      scene.dataset.scene = "conveyor";
+      scene.innerHTML = "<div class='belt'></div><div class='bottle b1'></div><div class='bottle b2'></div><div class='bottle b3'></div><div class='gate-arm'></div>";
+      body.appendChild(scene);
+    }
+    outputs.forEach((tag) => {
+      const card = document.createElement("div");
+      card.className = "plant-card" + (tag.value ? " on" : "");
+      card.dataset.device = tag.name;
+      card.appendChild(makeDeviceEl(tag, false));
+      const cap = document.createElement("div");
+      cap.className = "cap";
+      cap.textContent = tag.name + " · " + deviceLabel(tag.device || "lamp");
+      card.appendChild(cap);
+      body.appendChild(card);
+    });
+    state.tags.filter((tg) => tg.type === "BOOL" && /^(sensor|low|high)$/i.test(tg.name)).forEach((tag) => {
+      const card = document.createElement("div");
+      card.className = "plant-card" + (tag.value ? " on" : "");
+      card.dataset.device = tag.name;
+      const d = makeDeviceEl(Object.assign({}, tag, { device: "lamp", color: tag.value ? "amber" : "white" }), false);
+      card.appendChild(d);
+      const cap = document.createElement("div");
+      cap.className = "cap";
+      cap.textContent = tag.name + " · " + t("sensor");
+      card.appendChild(cap);
+      body.appendChild(card);
+    });
+    updatePlantLive();
+  }
+
+  function updatePlantLive() {
+    document.querySelectorAll("[data-device]").forEach((node) => {
+      const tag = tagByName(node.dataset.device);
+      if (!tag) return;
+      const on = !!tag.value;
+      if (node.classList.contains("device") || node.classList.contains("plant-card")) node.classList.toggle("on", on);
+      node.querySelectorAll(".device").forEach((d) => d.classList.toggle("on", on));
+    });
+    const tl = document.querySelector("[data-scene='traffic']");
+    if (tl) {
+      ["Red", "Yellow", "Green"].forEach((name) => {
+        const bulb = tl.querySelector("[data-aspect='" + name + "']");
+        if (bulb) {
+          const on = getBool(name);
+          bulb.classList.toggle("on", on);
+          bulb.style.background = on ? bulb.style.color : "#222";
+        }
+      });
+    }
+    const liquid = document.querySelector(".tank-liquid");
+    if (liquid) {
+      liquid.style.height = state.tankLevel + "%";
+      liquid.classList.toggle("flow", getBool("Fill") || getBool("Drain"));
+    }
+    const conv = document.querySelector("[data-scene='conveyor']");
+    if (conv) {
+      conv.classList.toggle("run", getBool("Conveyor"));
+      conv.classList.toggle("divert", getBool("Diverter"));
+      const belt = conv.querySelector(".belt");
+      if (belt) belt.classList.toggle("run", getBool("Conveyor"));
+    }
   }
 
   function applyTransform() {
@@ -2154,6 +2547,10 @@ header h1 {
       const tx = elemText(type);
       const use = GLOSS_USE[type][state.lang];
       return "<div class='gloss-item' data-g='" + (tx[0] + " " + tx[1] + " " + type).toLowerCase() + "'><strong>" + symbolOf(type) + " · " + tx[0] + "</strong><div>" + tx[1] + "</div><div>" + t("typical") + ": " + use + "</div></div>";
+    }).join("") + DEVICE_TYPES.map((type) => {
+      const name = deviceLabel(type);
+      const desc = DEVICE_GLOSS[type][state.lang];
+      return "<div class='gloss-item' data-g='" + (name + " " + desc + " " + type).toLowerCase() + "'><strong>" + name + "</strong><div>" + desc + "</div></div>";
     }).join("");
     openModal("<h2>" + t("glossaryTitle") + "</h2><input id='glossSearch' type='search' placeholder='" + t("search") + "' style='width:100%;min-height:48px'><div id='glossList'>" + items + "</div><div class='modal-actions'><button type='button' id='modalClose'>" + t("close") + "</button></div>");
     $("modalClose").onclick = closeModal;
@@ -2452,7 +2849,8 @@ header h1 {
     $("btnAddTag").onclick = () => {
       const name = $("newTagName").value.trim();
       if (!name || tagByName(name)) return;
-      state.tags.push(makeTag({ name, type: $("newTagType").value, control: $("newTagType").value === "BOOL" ? "switch" : "numeric" }));
+      const typ = $("newTagType").value;
+      state.tags.push(makeTag({ name, type: typ, control: typ === "BOOL" ? "switch" : "numeric", device: inferDevice(name, "switch") }));
       $("newTagName").value = "";
       autosave(); renderAll();
     };
@@ -2465,6 +2863,10 @@ header h1 {
     $("btnZoomIn").onclick = () => zoomAt(window.innerWidth / 2, window.innerHeight / 2, state.zoom * 1.15);
     $("btnZoomOut").onclick = () => zoomAt(window.innerWidth / 2, window.innerHeight / 2, state.zoom / 1.15);
     $("btnFit").onclick = fitView;
+    $("btnPlantToggle").onclick = () => { state.plantOpen = !state.plantOpen; renderPlant(); };
+    $("btnMute").onclick = () => { state.muted = !state.muted; renderPlant(); };
+    window.addEventListener("pointerdown", () => { state.userGestured = true; }, { once: false });
+    window.addEventListener("keydown", () => { state.userGestured = true; });
     $("btnDrawer").onclick = () => {
       const open = $("varsPanel").classList.toggle("open");
       $("btnDrawer").setAttribute("aria-expanded", open ? "true" : "false");
