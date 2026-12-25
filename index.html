@@ -1,0 +1,2580 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="crt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>PLCO</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23070907'/><path d='M4 8h6v16H4zm18 0h6v16h-6zM10 15h12v2H10z' fill='%233dff7a'/></svg>">
+<style>
+/* =====================================================================
+   PLCO — single-file offline ladder editor + simulator
+   Themes: Retro Green CRT, Sci-Fi Neon Blue. Large type, high contrast.
+   ===================================================================== */
+:root {
+  --bg: #070907;
+  --bg2: #101410;
+  --panel: #141a14;
+  --ink: #e8ffe8;
+  --muted: #b7d4b7;
+  --line: #3dff7a;
+  --line-dim: #1d6b38;
+  --hot: #7dff9a;
+  --hot-glow: 0 0 10px #3dff7a, 0 0 22px #1cff6a;
+  --warn: #ffd24a;
+  --bad: #ff6b6b;
+  --ok: #5dff8a;
+  --btn: #1c2a1c;
+  --btn-ink: #f2fff2;
+  --focus: #9ad0ff;
+  --rail: #3dff7a;
+  --scan: rgba(80, 255, 120, 0.06);
+  --font: 18px;
+  --tap: 48px;
+  --radius: 12px;
+  --shadow: 0 8px 28px rgba(0,0,0,.45);
+}
+[data-theme="neon"] {
+  --bg: #000000;
+  --bg2: #05070d;
+  --panel: #070b14;
+  --ink: #e8f7ff;
+  --muted: #9ec4d8;
+  --line: #2de2ff;
+  --line-dim: #0d5f78;
+  --hot: #9af3ff;
+  --hot-glow: 0 0 10px #2de2ff, 0 0 24px #00b7ff;
+  --warn: #ffe066;
+  --bad: #ff5d8f;
+  --ok: #5dffe0;
+  --btn: #0b1624;
+  --btn-ink: #f3fbff;
+  --focus: #ffe066;
+  --rail: #2de2ff;
+  --scan: rgba(45, 226, 255, 0.05);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); }
+body {
+  font-family: "Segoe UI", "Noto Sans Hebrew", "Arial Hebrew", Arial, sans-serif;
+  font-size: var(--font);
+  line-height: 1.35;
+  overflow: hidden;
+}
+button, input, select, textarea {
+  font: inherit;
+  color: inherit;
+}
+button {
+  min-height: var(--tap);
+  min-width: var(--tap);
+  padding: 8px 14px;
+  border: 2px solid var(--line-dim);
+  background: var(--btn);
+  color: var(--btn-ink);
+  border-radius: 10px;
+  cursor: pointer;
+}
+button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+button.primary { border-color: var(--line); box-shadow: var(--hot-glow); }
+button.danger { border-color: var(--bad); color: #fff; }
+.app {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto auto;
+  height: 100%;
+  height: 100dvh;
+}
+header.app-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 10px 12px;
+  background: var(--bg2);
+  border-bottom: 2px solid var(--line-dim);
+}
+header h1 {
+  margin: 0 8px 0 0;
+  font-size: 1.25rem;
+  letter-spacing: .02em;
+  white-space: nowrap;
+}
+.header-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-inline-start: auto; }
+.status-banner {
+  display: none;
+  padding: 10px 14px;
+  background: #3a2208;
+  color: #ffe9b0;
+  border-bottom: 2px solid var(--warn);
+  font-weight: 700;
+}
+.status-banner.show { display: block; }
+.status-banner.ok { background: #0d2a16; color: #c8ffd8; border-color: var(--ok); }
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(280px, 340px) 1fr;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+}
+.vars-panel {
+  background: var(--panel);
+  border-inline-end: 2px solid var(--line-dim);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.vars-panel h2, .palette h2 {
+  margin: 0;
+  padding: 10px 12px;
+  font-size: 1.05rem;
+  border-bottom: 2px solid var(--line-dim);
+}
+.vars-toolbar, .canvas-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px;
+  border-bottom: 2px solid var(--line-dim);
+}
+.vars-list { overflow: auto; padding: 8px; flex: 1; }
+.tag-card {
+  background: var(--bg2);
+  border: 2px solid var(--line-dim);
+  border-radius: var(--radius);
+  padding: 10px;
+  margin-bottom: 10px;
+}
+.tag-card header {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.tag-name { font-weight: 800; font-size: 1.05rem; }
+.tag-type { color: var(--muted); font-size: .9rem; }
+.tag-live { font-variant-numeric: tabular-nums; font-weight: 800; }
+.switch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--tap);
+  width: 100%;
+  border: 2px solid var(--line-dim);
+  background: #0a0d0a;
+  border-radius: 14px;
+  padding: 6px 10px;
+}
+.switch .lever {
+  width: 74px;
+  height: 40px;
+  border-radius: 20px;
+  background: #2a2a2a;
+  position: relative;
+  border: 2px solid #888;
+  flex: 0 0 auto;
+}
+.switch .lever::after {
+  content: "";
+  position: absolute;
+  top: 3px; left: 3px;
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  background: #ddd;
+  transition: transform .15s ease;
+}
+.switch.on .lever { background: #145c2c; border-color: var(--ok); }
+.switch.on .lever::after { transform: translateX(32px); background: #fff; }
+.switch .ind {
+  width: 18px; height: 18px; border-radius: 50%;
+  background: #333; border: 2px solid #777;
+}
+.switch.on .ind { background: var(--ok); box-shadow: var(--hot-glow); }
+.pbtn {
+  width: 100%;
+  min-height: 64px;
+  border-radius: 50px;
+  border: 3px solid #888;
+  background: radial-gradient(circle at 30% 30%, #555, #1a1a1a 70%);
+  font-weight: 800;
+  letter-spacing: .04em;
+}
+.pbtn.held, .pbtn:active {
+  transform: translateY(3px);
+  border-color: var(--hot);
+  background: radial-gradient(circle at 30% 30%, #9dffb8, #1d7a3a 70%);
+  box-shadow: var(--hot-glow);
+  color: #041208;
+}
+.num-row { display: flex; gap: 8px; align-items: center; }
+.num-row input, .tag-card input[type="text"], .tag-card input[type="number"], .inspector input, .inspector select {
+  min-height: var(--tap);
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 2px solid var(--line-dim);
+  background: #050705;
+  color: var(--ink);
+}
+.lamp-row { display: flex; align-items: center; gap: 10px; }
+.lamp {
+  width: 44px; height: 44px; border-radius: 50%;
+  border: 3px solid #777;
+  background: #222;
+  flex: 0 0 auto;
+}
+.lamp.on { box-shadow: 0 0 16px currentColor, 0 0 28px currentColor; }
+.swatch {
+  width: 44px; height: 44px; border-radius: 10px;
+  border: 2px solid #fff; cursor: pointer;
+}
+.palette-pop {
+  display: none;
+  grid-template-columns: repeat(4, 44px);
+  gap: 8px;
+  margin-top: 8px;
+}
+.palette-pop.open { display: grid; }
+.child-tags { color: var(--muted); font-size: .92rem; margin-top: 6px; }
+.stage-wrap { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.stage {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  background:
+    linear-gradient(var(--scan) 1px, transparent 1px) 0 0 / 100% 4px,
+    radial-gradient(circle at 50% 0, rgba(80,255,140,.08), transparent 45%),
+    var(--bg);
+  touch-action: none;
+  cursor: grab;
+}
+[data-theme="neon"] .stage {
+  background:
+    linear-gradient(rgba(45,226,255,.04) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(90deg, rgba(45,226,255,.04) 1px, transparent 1px) 0 0 / 28px 28px,
+    var(--bg);
+}
+.stage.panning { cursor: grabbing; }
+.world {
+  position: absolute;
+  left: 0; top: 0;
+  transform-origin: 0 0;
+  direction: ltr;
+  padding: 24px 28px 80px;
+  min-width: 980px;
+}
+.rung {
+  display: flex;
+  align-items: stretch;
+  margin: 0 0 22px;
+  min-height: 92px;
+  position: relative;
+}
+.rung-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-right: 8px;
+  width: 56px;
+}
+.rail {
+  width: 10px;
+  background: var(--rail);
+  box-shadow: var(--hot-glow);
+  border-radius: 4px;
+  flex: 0 0 10px;
+}
+.rung-body {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-height: 92px;
+  position: relative;
+}
+.wire {
+  height: 6px;
+  min-width: 18px;
+  flex: 1 1 18px;
+  background: var(--line-dim);
+  position: relative;
+}
+.wire.hot {
+  background: var(--hot);
+  box-shadow: var(--hot-glow);
+}
+.wire.hot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, transparent 0 10px, rgba(255,255,255,.55) 10px 16px);
+  animation: flow 0.7s linear infinite;
+}
+@keyframes flow { from { background-position: 0 0; } to { background-position: 26px 0; } }
+.slot {
+  width: 22px;
+  min-height: 64px;
+  border-radius: 8px;
+  border: 2px dashed transparent;
+  flex: 0 0 22px;
+}
+.slot.over { border-color: var(--focus); background: rgba(154,208,255,.15); }
+.elem {
+  min-width: 92px;
+  min-height: 72px;
+  border: 2px solid var(--line-dim);
+  background: var(--bg2);
+  border-radius: 10px;
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  position: relative;
+  user-select: none;
+  touch-action: none;
+}
+.elem.hot { border-color: var(--hot); box-shadow: var(--hot-glow); }
+.elem.selected { outline: 3px solid var(--focus); }
+.elem .sym { font-weight: 900; font-size: 1.15rem; letter-spacing: .04em; }
+.elem .tag { font-size: .92rem; font-weight: 700; max-width: 140px; overflow: hidden; text-overflow: ellipsis; }
+.elem .meta { font-size: .8rem; color: var(--muted); text-align: center; }
+.elem.coil .sym { font-size: 1.3rem; }
+.elem.coil.hot .lampdot {
+  background: currentColor;
+  box-shadow: 0 0 12px currentColor;
+}
+.lampdot { width: 12px; height: 12px; border-radius: 50%; background: #444; }
+.branch {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-left: 6px solid var(--line-dim);
+  border-right: 6px solid var(--line-dim);
+  padding: 6px 0;
+  min-width: 160px;
+}
+.branch.hot { border-color: var(--hot); box-shadow: var(--hot-glow); }
+.leg {
+  display: flex;
+  align-items: center;
+  min-height: 72px;
+  padding: 4px 0;
+}
+.bar {
+  height: 8px;
+  width: 100%;
+  background: #222;
+  border-radius: 6px;
+  overflow: hidden;
+  margin-top: 4px;
+}
+.bar > span { display: block; height: 100%; background: var(--hot); width: 0; }
+.badge {
+  display: inline-block;
+  min-width: 28px;
+  padding: 1px 5px;
+  border-radius: 6px;
+  border: 1px solid var(--line-dim);
+  font-size: .75rem;
+  font-weight: 800;
+}
+.badge.on { background: var(--hot); color: #041208; }
+.info-badge {
+  position: absolute;
+  top: -10px; right: -10px;
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  background: var(--btn);
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 24px;
+  text-align: center;
+  padding: 0;
+  min-width: 28px;
+  min-height: 28px;
+}
+.hint-blink {
+  animation: hint 0.7s ease-in-out 5;
+  outline: 4px solid #7ec8ff !important;
+  box-shadow: 0 0 0 6px rgba(126,200,255,.35);
+}
+@keyframes hint { 50% { outline-color: transparent; box-shadow: none; } }
+.palette {
+  background: var(--panel);
+  border-top: 2px solid var(--line-dim);
+  max-height: 28vh;
+  display: flex;
+  flex-direction: column;
+}
+.palette-tabs, .palette-items { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px; }
+.palette-items { overflow: auto; }
+.pal-item {
+  min-width: 88px;
+  min-height: 64px;
+  touch-action: none;
+}
+.trash {
+  border: 3px dashed var(--bad);
+  color: #ffd0d0;
+  min-width: 120px;
+}
+.trash.over { background: #4a1010; }
+.fab {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  width: 64px; height: 64px;
+  border-radius: 50%;
+  font-size: 1.6rem;
+  z-index: 5;
+  box-shadow: var(--hot-glow);
+}
+.radial {
+  position: absolute;
+  z-index: 8;
+  display: none;
+  width: 280px;
+  background: var(--panel);
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  padding: 10px;
+  box-shadow: var(--shadow);
+}
+.radial.open { display: block; }
+.radial h3 { margin: 6px 0; font-size: 1rem; }
+.radial .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.drawer-toggle { display: none; }
+.modal-back {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.62);
+  z-index: 20;
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  overflow: auto;
+}
+.modal-back.open { display: flex; align-items: flex-start; justify-content: center; }
+.modal {
+  width: min(920px, 100%);
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  background: var(--panel);
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+  margin: 12px 0;
+}
+.modal h2 { margin-top: 0; }
+.modal-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 12px; }
+.template-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+.template-card { text-align: start; min-height: 110px; }
+.gloss-item { border-bottom: 1px solid var(--line-dim); padding: 10px 0; }
+.tooltip {
+  display: none;
+  position: fixed;
+  z-index: 30;
+  max-width: min(360px, calc(100vw - 24px));
+  background: #081018;
+  color: #f4fbff;
+  border: 2px solid var(--focus);
+  border-radius: 12px;
+  padding: 10px 12px;
+  box-shadow: var(--shadow);
+  pointer-events: none;
+}
+.tooltip.show { display: block; }
+.inspector {
+  display: none;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px;
+  border-bottom: 2px solid var(--line-dim);
+  background: var(--bg2);
+}
+.inspector.show { display: flex; align-items: end; }
+.inspector label { display: flex; flex-direction: column; gap: 4px; min-width: 140px; flex: 1; }
+.ghost {
+  position: fixed;
+  z-index: 40;
+  pointer-events: none;
+  opacity: .9;
+  transform: translate(-50%, -50%);
+}
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+@media (max-width: 980px) {
+  .workspace { grid-template-columns: 1fr; }
+  .vars-panel {
+    position: absolute;
+    z-index: 6;
+    top: 0; bottom: 0;
+    inset-inline-start: 0;
+    width: min(360px, 92vw);
+    transform: translateX(-110%);
+    transition: transform .2s ease, visibility .2s ease;
+    box-shadow: var(--shadow);
+    visibility: hidden;
+    pointer-events: none;
+  }
+  html[dir="rtl"] .vars-panel { transform: translateX(110%); }
+  .vars-panel.open, html[dir="rtl"] .vars-panel.open {
+    transform: none;
+    visibility: visible;
+    pointer-events: auto;
+  }
+  .drawer-toggle { display: inline-flex; }
+  .stage-wrap { position: relative; }
+  .palette { max-height: 34vh; }
+  header h1 { font-size: 1.1rem; }
+}
+@media (max-width: 640px) {
+  :root { --font: 17px; }
+  .header-actions button { padding: 8px 10px; }
+  .world { min-width: 820px; }
+  .palette { max-height: 28vh; }
+  .stage { min-height: 42vh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wire.hot::after, .hint-blink { animation: none; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="app-header">
+    <button class="drawer-toggle" id="btnDrawer" type="button" aria-expanded="false">☰</button>
+    <h1 id="appTitle">PLCO</h1>
+    <div class="header-actions">
+      <button type="button" id="btnLang">עברית</button>
+      <button type="button" id="btnTheme">Theme</button>
+      <button type="button" id="btnRun" class="primary">Run</button>
+      <button type="button" id="btnStep">Step</button>
+      <button type="button" id="btnTemplates">Templates</button>
+      <button type="button" id="btnGlossary">Glossary</button>
+      <button type="button" id="btnErrors">Errors</button>
+      <button type="button" id="btnSave">Save</button>
+      <button type="button" id="btnExport">Export</button>
+      <button type="button" id="btnImport">Import</button>
+      <button type="button" id="btnClear" class="danger">Clear All</button>
+    </div>
+  </header>
+  <div class="status-banner" id="statusBanner" role="status"></div>
+  <div class="workspace">
+    <aside class="vars-panel" id="varsPanel">
+      <h2 id="varsTitle">Variables</h2>
+      <div class="vars-toolbar">
+        <select id="newTagType" aria-label="Tag type">
+          <option value="BOOL">BOOL</option>
+          <option value="INT">INT</option>
+          <option value="TIMER">TIMER</option>
+          <option value="COUNTER">COUNTER</option>
+        </select>
+        <input id="newTagName" type="text" maxlength="24" placeholder="Tag name">
+        <button type="button" id="btnAddTag">Add</button>
+      </div>
+      <div class="vars-list" id="varsList"></div>
+    </aside>
+    <section class="stage-wrap">
+      <div class="canvas-toolbar">
+        <button type="button" id="btnZoomOut" aria-label="Zoom out">−</button>
+        <button type="button" id="btnZoomIn" aria-label="Zoom in">+</button>
+        <button type="button" id="btnFit">Fit</button>
+        <button type="button" id="btnAddRung">+ Add Rung</button>
+        <button type="button" id="btnInsertRung">Insert Rung</button>
+        <span id="scanLabel">Scan: 0</span>
+      </div>
+      <div class="inspector" id="inspector"></div>
+      <div class="stage" id="stage">
+        <div class="world" id="world"></div>
+        <button class="fab" id="fab" type="button" aria-label="Instruction wheel">◎</button>
+        <div class="radial" id="radial"></div>
+      </div>
+    </section>
+  </div>
+  <div class="palette">
+    <div class="palette-tabs" id="paletteTabs"></div>
+    <div class="palette-items" id="paletteItems"></div>
+  </div>
+</div>
+
+<div class="modal-back" id="modalBack" hidden>
+  <div class="modal" id="modal" role="dialog" aria-modal="true"></div>
+</div>
+<div class="tooltip" id="tooltip" role="tooltip"></div>
+<input class="sr-only" id="fileImport" type="file" accept="application/json,.json">
+<div class="ghost elem" id="ghost" hidden></div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ------------------------------------------------------------------ */
+  /* Constants and helpers                                               */
+  /* ------------------------------------------------------------------ */
+  const STORAGE_KEY = "plco.design.v1";
+  const SCAN_MS = 20;
+  const LAMP_COLORS = {
+    red: "#ff3b3b", green: "#3dff7a", amber: "#ffbf3b", blue: "#3b8bff",
+    cyan: "#3be0ff", magenta: "#ff3be0", orange: "#ff8a3b", white: "#f4f4f4"
+  };
+  const COND = new Set(["NO", "NC", "EQU", "NEQ", "GRT", "GEQ", "LES", "LEQ"]);
+  const OUTS = new Set(["OTE", "SET", "RST", "TON", "TOF", "RTO", "CTU", "CTD", "RES", "ADD", "SUB", "MUL", "DIV", "MOV"]);
+  const MATH = new Set(["ADD", "SUB", "MUL", "DIV", "MOV"]);
+  const CMP = new Set(["EQU", "NEQ", "GRT", "GEQ", "LES", "LEQ"]);
+  const TIMERS = new Set(["TON", "TOF", "RTO"]);
+
+  const uid = (() => { let n = 1; return (p) => p + "_" + (n++) + "_" + Math.random().toString(36).slice(2, 7); })();
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const isNumLit = (s) => typeof s === "number" || (typeof s === "string" && s.trim() !== "" && !isNaN(Number(s)));
+
+  /* ------------------------------------------------------------------ */
+  /* Bilingual strings — every UI label lives here                       */
+  /* ------------------------------------------------------------------ */
+  const I18N = {
+    en: {
+      title: "PLCO",
+      langBtn: "עברית",
+      themeCrt: "CRT Green",
+      themeNeon: "Neon Blue",
+      run: "Run", pause: "Pause", step: "Step",
+      templates: "Templates", glossary: "Glossary", errors: "Errors",
+      save: "Save", export: "Export", import: "Import", clear: "Clear All",
+      variables: "Variables", add: "Add", tagName: "Tag name",
+      zoomIn: "Zoom in", zoomOut: "Zoom out", fit: "Fit",
+      addRung: "+ Add Rung", insertRung: "Insert Rung", deleteRung: "Delete rung",
+      scan: "Scan", trash: "Trash",
+      contacts: "Contacts & Coils", timers: "Timers", counters: "Counters",
+      compare: "Compare", math: "Math", other: "Other",
+      glossaryTitle: "Instruction glossary", search: "Search",
+      templatesTitle: "Template library", load: "Load",
+      errorsTitle: "Live diagnostics", noErrors: "No errors. The program can scan.",
+      clearTitle: "Clear the entire project?",
+      clearBody: "This removes every rung and variable. This cannot be undone.",
+      confirm: "Clear", cancel: "Cancel", close: "Close",
+      importBad: "The file is not a valid PLCO design.",
+      saved: "Saved locally.",
+      unassigned: "Unassigned tag",
+      missingDest: "Math instruction is missing Dest",
+      divZero: "Divide by zero: DIV divisor is 0 and there is no NEQ ≠ 0 guard",
+      doubleCoil: "Duplicate output coil on the same tag",
+      badType: "Wrong data type for this instruction",
+      emptyBranch: "Empty or dangling branch",
+      hintNeed: "Try the highlighted control.",
+      on: "ON", off: "OFF",
+      preset: "Preset", initial: "Initial", live: "Live",
+      typical: "Typical use", params: "Parameters",
+      selectElem: "Select an element to edit its tags.",
+      sourceA: "Source A", sourceB: "Source B", dest: "Dest",
+      unitS: "s", unitMs: "ms",
+      momentary: "Hold", lamp: "Lamp", switch: "Switch",
+      addLeg: "Add OR leg",
+      true: "TRUE", false: "FALSE",
+      noTag: "— tag —",
+      insertAfter: "Insert after selected rung",
+      diagnosticsOk: "Scan healthy",
+      diagnosticsBad: "Program errors",
+      fileExport: "plco-design.json"
+    },
+    he: {
+      title: "PLCO",
+      langBtn: "English",
+      themeCrt: "ירוק CRT",
+      themeNeon: "כחול ניאון",
+      run: "הרצה", pause: "השהיה", step: "צעד",
+      templates: "תבניות", glossary: "מילון", errors: "שגיאות",
+      save: "שמירה", export: "ייצוא", import: "ייבוא", clear: "נקה הכל",
+      variables: "משתנים", add: "הוסף", tagName: "שם תג",
+      zoomIn: "הגדלה", zoomOut: "הקטנה", fit: "התאם",
+      addRung: "+ הוסף שלב", insertRung: "הוסף שלב באמצע", deleteRung: "מחק שלב",
+      scan: "סריקה", trash: "אשפה",
+      contacts: "מגעים וסלילים", timers: "טיימרים", counters: "מונים",
+      compare: "השוואה", math: "חשבון", other: "אחר",
+      glossaryTitle: "מילון פקודות", search: "חיפוש",
+      templatesTitle: "ספריית תבניות", load: "טען",
+      errorsTitle: "אבחון חי", noErrors: "אין שגיאות. אפשר לסרוק את התוכנית.",
+      clearTitle: "לנקות את כל הפרויקט?",
+      clearBody: "פעולה זו מוחקת כל שלב וכל משתנה. לא ניתן לבטל.",
+      confirm: "נקה", cancel: "ביטול", close: "סגור",
+      importBad: "הקובץ אינו תכנון PLCO תקין.",
+      saved: "נשמר מקומית.",
+      unassigned: "תג לא משויך",
+      missingDest: "לפקודת החשבון חסר יעד Dest",
+      divZero: "חלוקה באפס: המחלק ב־DIV הוא 0 ואין הגנת NEQ ≠ 0",
+      doubleCoil: "סליל יציאה כפול על אותו תג",
+      badType: "סוג נתונים שגוי לפקודה זו",
+      emptyBranch: "ענף ריק או תלוי",
+      hintNeed: "נסו את הבקרה המודגשת.",
+      on: "פועל", off: "כבוי",
+      preset: "ערך קבוע", initial: "התחלתי", live: "חי",
+      typical: "שימוש אופייני", params: "פרמטרים",
+      selectElem: "בחרו רכיב כדי לערוך את התגים שלו.",
+      sourceA: "מקור א", sourceB: "מקור ב", dest: "יעד",
+      unitS: "שנ׳", unitMs: "מ״ש",
+      momentary: "החזק", lamp: "נורה", switch: "מתג",
+      addLeg: "הוסף ענף OR",
+      true: "אמת", false: "שקר",
+      noTag: "— תג —",
+      insertAfter: "הוסף אחרי השלב הנבחר",
+      diagnosticsOk: "הסריקה תקינה",
+      diagnosticsBad: "שגיאות בתוכנית",
+      fileExport: "plco-design.json"
+    }
+  };
+
+  const ELEM_I18N = {
+    NO:  { en: ["NO contact ] [", "Passes power when the BOOL tag is ON (examine if closed)."], he: ["מגע NO ‏] [", "מעביר מתח כאשר תג הבוליאני פועל (בדיקת סגור)."] },
+    NC:  { en: ["NC contact ]/[", "Passes power when the BOOL tag is OFF (examine if open)."], he: ["מגע NC ‏]/[", "מעביר מתח כאשר תג הבוליאני כבוי (בדיקת פתוח)."] },
+    OTE: { en: ["Output coil ( )", "Turns the BOOL tag ON while the rung is true, OFF when false."], he: ["סליל יציאה ( )", "מדליק את תג הבוליאני כשהשלב אמיתי, ומכבה כשהוא שקרי."] },
+    SET: { en: ["Set / Latch (S)", "Latches the BOOL tag ON. It stays ON until a Reset."], he: ["נעילה / Set ‏(S)", "נועל את התג במצב פועל. נשאר פועל עד Reset."] },
+    RST: { en: ["Reset / Unlatch (R)", "Unlatches the BOOL tag OFF."], he: ["שחרור / Reset ‏(R)", "משחרר את התג למצב כבוי."] },
+    TON: { en: ["TON on-delay", "Times while the rung is true. DN turns ON after PRE. ACC clears when the rung goes false."], he: ["טיימר TON השהיית הפעלה", "סופר זמן כל עוד השלב אמיתי. DN נדלק אחרי PRE. ACC מתאפס כשהשלב כבה."] },
+    TOF: { en: ["TOF off-delay", "DN is ON while the rung is true. After the rung goes false, DN stays ON for PRE."], he: ["טיימר TOF השהיית כיבוי", "DN פועל כל עוד השלב אמיתי. אחרי כיבוי השלב, DN נשאר פועל למשך PRE."] },
+    RTO: { en: ["RTO retentive timer", "Like TON, but ACC is kept when the rung goes false. Use RES to clear."], he: ["טיימר RTO צובר", "כמו TON, אך ACC נשמר כשהשלב כבה. RES מאפס."] },
+    CTU: { en: ["CTU count up", "Adds 1 to ACC on each rising edge. DN when ACC ≥ PRE."], he: ["מונה CTU עולה", "מוסיף 1 ל־ACC בכל עליית שפה. DN כאשר ACC ≥ PRE."] },
+    CTD: { en: ["CTD count down", "Subtracts 1 from ACC on each rising edge. DN when ACC ≤ 0."], he: ["מונה CTD יורד", "מחסיר 1 מ־ACC בכל עליית שפה. DN כאשר ACC ≤ 0."] },
+    RES: { en: ["RES reset", "Clears a timer or counter: ACC and status bits go to the reset state."], he: ["איפוס RES", "מאפס טיימר או מונה: ACC וסיביות המצב חוזרים למצב ההתחלתי."] },
+    EQU: { en: ["EQU equal", "True when Source A equals Source B."], he: ["EQU שווה", "אמת כאשר מקור א שווה למקור ב."] },
+    NEQ: { en: ["NEQ not equal", "True when Source A differs from Source B. Use NEQ 0 as a divide-by-zero guard."], he: ["NEQ שונה", "אמת כאשר מקור א שונה ממקור ב. משמש כהגנת חלוקה באפס מול 0."] },
+    GRT: { en: ["GRT greater than", "True when Source A > Source B."], he: ["GRT גדול מ", "אמת כאשר מקור א גדול ממקור ב."] },
+    GEQ: { en: ["GEQ greater or equal", "True when Source A ≥ Source B."], he: ["GEQ גדול או שווה", "אמת כאשר מקור א גדול או שווה למקור ב."] },
+    LES: { en: ["LES less than", "True when Source A < Source B."], he: ["LES קטן מ", "אמת כאשר מקור א קטן ממקור ב."] },
+    LEQ: { en: ["LEQ less or equal", "True when Source A ≤ Source B."], he: ["LEQ קטן או שווה", "אמת כאשר מקור א קטן או שווה למקור ב."] },
+    ADD: { en: ["ADD add", "Dest = Source A + Source B while the rung is true."], he: ["ADD חיבור", "יעד = מקור א + מקור ב כל עוד השלב אמיתי."] },
+    SUB: { en: ["SUB subtract", "Dest = Source A − Source B while the rung is true."], he: ["SUB חיסור", "יעד = מקור א − מקור ב כל עוד השלב אמיתי."] },
+    MUL: { en: ["MUL multiply", "Dest = Source A × Source B while the rung is true."], he: ["MUL כפל", "יעד = מקור א × מקור ב כל עוד השלב אמיתי."] },
+    DIV: { en: ["DIV divide", "Dest = Source A ÷ Source B. Blocked when Source B is 0."], he: ["DIV חילוק", "יעד = מקור א ÷ מקור ב. נחסם כאשר מקור ב הוא 0."] },
+    MOV: { en: ["MOV move", "Copies Source A into Dest while the rung is true."], he: ["MOV העברה", "מעתיק את מקור א אל היעד כל עוד השלב אמיתי."] },
+    BRANCH: { en: ["Parallel OR branch", "Power passes if any parallel leg is true."], he: ["ענף OR מקבילי", "המתח עובר אם לפחות ענף מקבילי אחד אמיתי."] }
+  };
+
+  const GLOSS_USE = {
+    NO: { en: "Start buttons, seal-in contacts, sensor inputs.", he: "לחצני התנעה, מגעי אטימה, כניסות חיישן." },
+    NC: { en: "Stop, E-Stop and overload contacts that must fail safe.", he: "לחצני עצירה, חירום ועומס יתר שחייבים להיכשל בבטחה." },
+    OTE: { en: "Motor contactors, lamps, solenoids.", he: "מגעוני מנוע, נורות, סולנואידים." },
+    SET: { en: "Latch a fault or a run request.", he: "נעילת תקלה או בקשת ריצה." },
+    RST: { en: "Clear a latched fault or run bit.", he: "שחרור תקלה או סיבית ריצה נעולה." },
+    TON: { en: "Delayed start, debounce, sequence dwell.", he: "התנעה מושהית, סינון ריטוט, שהייה ברצף." },
+    TOF: { en: "Fan run-on, off delay after a stop.", he: "המשך פעולת מאוורר, השהיית כיבוי אחרי עצירה." },
+    RTO: { en: "Accumulated run hours that survive a stop.", he: "שעות ריצה מצטברות שנשמרות אחרי עצירה." },
+    CTU: { en: "Part counting, batch totals.", he: "ספירת חלקים, סיכום מנות." },
+    CTD: { en: "Remaining batch count down to empty.", he: "ספירה לאחור של מנה עד ריקון." },
+    RES: { en: "Clear a timer ACC or a counter after a batch.", he: "איפוס צובר טיימר או מונה אחרי מנה." },
+    EQU: { en: "Turn a lamp on at an exact count.", he: "הדלקת נורה בספירה מדויקת." },
+    NEQ: { en: "Guard DIV so a zero divisor cannot run.", he: "הגנה על DIV כך שמחלק אפס לא ירוץ." },
+    GRT: { en: "High-level trip.", he: "ניתוק ברמה גבוהה." },
+    GEQ: { en: "Done when a value reaches a limit.", he: "סיום כשערך מגיע לגבול." },
+    LES: { en: "Low-level fill request.", he: "בקשת מילוי ברמה נמוכה." },
+    LEQ: { en: "Empty or at-or-below checks.", he: "בדיקת ריק או מתחת לסף." },
+    ADD: { en: "Totals, offsets, recipe sums.", he: "סיכומים, היסטים, סכומי מתכון." },
+    SUB: { en: "Remaining quantity, error.", he: "כמות נותרת, שגיאה." },
+    MUL: { en: "Scale a count into engineering units.", he: "המרת ספירה ליחידות הנדסיות." },
+    DIV: { en: "Averages and unit conversion, always with a zero guard.", he: "ממוצעים והמרת יחידות, תמיד עם הגנת אפס." },
+    MOV: { en: "Load a preset into a working register.", he: "טעינת ערך קבוע לרגיסטר עבודה." },
+    BRANCH: { en: "Start OR seal-in, multi-station start.", he: "התנעה או אטימה, התנעה מכמה עמדות." }
+  };
+
+  /* ------------------------------------------------------------------ */
+  /* Application state                                                   */
+  /* ------------------------------------------------------------------ */
+  const state = {
+    lang: "en",
+    theme: "crt",
+    running: true,
+    scanCount: 0,
+    zoom: 1,
+    panX: 20,
+    panY: 16,
+    tags: [],
+    rungs: [],
+    selected: null, // {rungId, path}
+    selectedRung: null,
+    hintTag: null,
+    hintTimer: 0,
+    idleAt: 0,
+    paletteTab: "contacts",
+    lastScan: 0,
+    accTime: 0
+  };
+
+  const t = (k) => (I18N[state.lang][k] || I18N.en[k] || k);
+  const elemText = (type) => (ELEM_I18N[type] ? ELEM_I18N[type][state.lang] : [type, ""]);
+
+  function tagByName(name) {
+    if (!name) return null;
+    const base = String(name).split(".")[0];
+    return state.tags.find((x) => x.name === base) || null;
+  }
+
+  function makeTag(partial) {
+    const type = partial.type || "BOOL";
+    const tag = {
+      id: partial.id || uid("tag"),
+      name: partial.name,
+      type,
+      value: partial.value != null ? partial.value : (type === "BOOL" ? false : 0),
+      color: partial.color || "green",
+      control: partial.control || (type === "BOOL" ? "switch" : "numeric"),
+      pre: partial.pre != null ? partial.pre : (type === "TIMER" ? 1000 : type === "COUNTER" ? 5 : 0),
+      acc: partial.acc != null ? partial.acc : 0,
+      unit: partial.unit || "s",
+      en: false, tt: false, dn: false, cu: false, cd: false,
+      prevCtu: false, prevCtd: false, tofTiming: false
+    };
+    if (type === "COUNTER" && partial.acc == null && partial.preload) tag.acc = tag.pre;
+    return tag;
+  }
+
+  function makeElem(type, extra) {
+    return Object.assign({ id: uid("el"), type, tag: "", srcA: "", srcB: "", dest: "" }, extra || {});
+  }
+
+  function makeRung(elements) {
+    return { id: uid("rung"), elements: elements || [] };
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Value resolution                                                    */
+  /* ------------------------------------------------------------------ */
+  function memberOf(name) {
+    const s = String(name || "");
+    const i = s.indexOf(".");
+    if (i < 0) return { base: s, mem: "" };
+    return { base: s.slice(0, i), mem: s.slice(i + 1).toUpperCase() };
+  }
+
+  function getBool(name) {
+    if (!name) return false;
+    const { base, mem } = memberOf(name);
+    const tag = tagByName(base);
+    if (!tag) return false;
+    if (!mem) return tag.type === "BOOL" ? !!tag.value : !!tag.dn;
+    if (mem === "DN" || mem === "Q") return !!tag.dn;
+    if (mem === "TT") return !!tag.tt;
+    if (mem === "EN") return !!tag.en;
+    if (mem === "CU") return !!tag.cu;
+    if (mem === "CD") return !!tag.cd;
+    return false;
+  }
+
+  function getNum(name) {
+    if (name == null || name === "") return 0;
+    if (isNumLit(name)) return Number(name);
+    const { base, mem } = memberOf(name);
+    const tag = tagByName(base);
+    if (!tag) return 0;
+    if (mem === "ACC") return Number(tag.acc) || 0;
+    if (mem === "PRE") return Number(tag.pre) || 0;
+    if (tag.type === "BOOL") return tag.value ? 1 : 0;
+    if (tag.type === "INT") return Number(tag.value) || 0;
+    return Number(tag.acc) || 0;
+  }
+
+  function setNum(name, value) {
+    const { base, mem } = memberOf(name);
+    const tag = tagByName(base);
+    if (!tag) return;
+    const n = Number(value);
+    if (!isFinite(n)) return;
+    if (mem === "ACC") tag.acc = n;
+    else if (mem === "PRE") tag.pre = n;
+    else if (tag.type === "INT") tag.value = n;
+    else if (tag.type === "BOOL") tag.value = !!n;
+  }
+
+  function setBool(name, value) {
+    const tag = tagByName(name);
+    if (tag && tag.type === "BOOL") tag.value = !!value;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Scan engine — left to right, top to bottom                          */
+  /* ------------------------------------------------------------------ */
+  function condTrue(el) {
+    if (el.type === "NO") return getBool(el.tag);
+    if (el.type === "NC") return !getBool(el.tag);
+    if (CMP.has(el.type)) {
+      const a = getNum(el.srcA), b = getNum(el.srcB);
+      if (el.type === "EQU") return a === b;
+      if (el.type === "NEQ") return a !== b;
+      if (el.type === "GRT") return a > b;
+      if (el.type === "GEQ") return a >= b;
+      if (el.type === "LES") return a < b;
+      if (el.type === "LEQ") return a <= b;
+    }
+    return false;
+  }
+
+  function resetTimer(tag) {
+    tag.acc = 0; tag.en = false; tag.tt = false; tag.dn = false; tag.tofTiming = false;
+  }
+  function resetCounter(tag) {
+    tag.acc = 0; tag.dn = false; tag.cu = false; tag.cd = false;
+  }
+
+  function execOutput(el, power, dt) {
+    const tag = tagByName(el.tag);
+    if (el.type === "OTE") { if (tag) tag.value = !!power; return; }
+    if (el.type === "SET") { if (power && tag) tag.value = true; return; }
+    if (el.type === "RST") { if (power && tag) tag.value = false; return; }
+    if (el.type === "RES") {
+      if (power && tag) {
+        if (tag.type === "TIMER") resetTimer(tag);
+        if (tag.type === "COUNTER") resetCounter(tag);
+      }
+      return;
+    }
+    if (el.type === "TON" && tag) {
+      tag.en = !!power;
+      if (power) {
+        tag.acc = Math.min(tag.pre, tag.acc + dt);
+        tag.dn = tag.acc >= tag.pre;
+        tag.tt = !tag.dn;
+      } else {
+        tag.acc = 0; tag.dn = false; tag.tt = false;
+      }
+      return;
+    }
+    if (el.type === "RTO" && tag) {
+      tag.en = !!power;
+      if (power) {
+        tag.acc = Math.min(tag.pre, tag.acc + dt);
+        tag.dn = tag.acc >= tag.pre;
+        tag.tt = !tag.dn;
+      } else {
+        tag.tt = false;
+        tag.en = false;
+      }
+      return;
+    }
+    if (el.type === "TOF" && tag) {
+      tag.en = !!power;
+      if (power) {
+        tag.acc = 0; tag.dn = true; tag.tt = false; tag.tofTiming = false;
+      } else if (tag.dn) {
+        tag.tofTiming = true;
+        tag.tt = true;
+        tag.acc = Math.min(tag.pre, tag.acc + dt);
+        if (tag.acc >= tag.pre) { tag.dn = false; tag.tt = false; tag.tofTiming = false; }
+      } else {
+        tag.tt = false;
+      }
+      return;
+    }
+    if (el.type === "CTU" && tag) {
+      tag.cu = !!power;
+      if (power && !tag.prevCtu) tag.acc += 1;
+      tag.prevCtu = !!power;
+      tag.dn = tag.acc >= tag.pre;
+      return;
+    }
+    if (el.type === "CTD" && tag) {
+      tag.cd = !!power;
+      if (power && !tag.prevCtd) tag.acc -= 1;
+      tag.prevCtd = !!power;
+      tag.dn = tag.acc <= 0;
+      return;
+    }
+    if (MATH.has(el.type) && power) {
+      if (!el.dest) return;
+      const a = getNum(el.srcA), b = getNum(el.srcB);
+      if (el.type === "MOV") setNum(el.dest, a);
+      else if (el.type === "ADD") setNum(el.dest, a + b);
+      else if (el.type === "SUB") setNum(el.dest, a - b);
+      else if (el.type === "MUL") setNum(el.dest, a * b);
+      else if (el.type === "DIV") {
+        if (b === 0) return;
+        setNum(el.dest, a / b);
+      }
+    }
+  }
+
+  function evalSeries(elements, power, dt, paint) {
+    let p = power;
+    for (const el of elements) {
+      if (el.type === "BRANCH") {
+        let any = false;
+        el.legs.forEach((leg) => {
+          const out = evalSeries(leg, p, dt, paint);
+          if (paint) leg._hot = out;
+          if (out) any = true;
+        });
+        p = any;
+        if (paint) el._hot = p;
+      } else if (COND.has(el.type)) {
+        const c = condTrue(el);
+        p = p && c;
+        if (paint) { el._in = power; el._hot = p; el._cond = c; }
+      } else {
+        execOutput(el, p, dt);
+        if (paint) { el._hot = p; }
+      }
+    }
+    return p;
+  }
+
+  function scanOnce(dt) {
+    state.rungs.forEach((rung) => {
+      rung._hot = evalSeries(rung.elements, true, dt, true);
+    });
+    state.scanCount += 1;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Diagnostics                                                         */
+  /* ------------------------------------------------------------------ */
+  function walkElems(elements, fn, rung) {
+    elements.forEach((el) => {
+      fn(el, rung);
+      if (el.type === "BRANCH") el.legs.forEach((leg) => walkElems(leg, fn, rung));
+    });
+  }
+
+  function diagnose() {
+    const errs = [];
+    const coils = {};
+    state.rungs.forEach((rung, ri) => {
+      const seriesHasGuard = (elements, divisor) => {
+        let guarded = false;
+        const scan = (list) => {
+          list.forEach((el) => {
+            if (el.type === "NEQ" && ((el.srcA === divisor && String(el.srcB) === "0") || (el.srcB === divisor && String(el.srcA) === "0"))) guarded = true;
+            if (el.type === "BRANCH") el.legs.forEach(scan);
+          });
+        };
+        scan(elements);
+        return guarded;
+      };
+      walkElems(rung.elements, (el) => {
+        if (el.type === "BRANCH") {
+          if (!el.legs.length || el.legs.every((leg) => !leg.length)) {
+            errs.push({ code: "emptyBranch", rung: ri + 1 });
+          }
+          el.legs.forEach((leg, li) => {
+            if (!leg.length) errs.push({ code: "emptyBranch", rung: ri + 1, extra: "L" + (li + 1) });
+          });
+          return;
+        }
+        const needsTag = ["NO", "NC", "OTE", "SET", "RST", "TON", "TOF", "RTO", "CTU", "CTD", "RES"].includes(el.type);
+        if (needsTag && !el.tag) errs.push({ code: "unassigned", rung: ri + 1, type: el.type });
+        if (CMP.has(el.type) && (!el.srcA || el.srcB === "")) errs.push({ code: "unassigned", rung: ri + 1, type: el.type });
+        if (MATH.has(el.type)) {
+          if (!el.srcA || (el.type !== "MOV" && el.srcB === "")) errs.push({ code: "unassigned", rung: ri + 1, type: el.type });
+          if (!el.dest) errs.push({ code: "missingDest", rung: ri + 1, type: el.type });
+        }
+        if (el.tag && ["NO", "NC", "OTE", "SET", "RST"].includes(el.type)) {
+          const tg = tagByName(el.tag);
+          if (tg && tg.type !== "BOOL" && !String(el.tag).includes(".")) errs.push({ code: "badType", rung: ri + 1, type: el.type });
+        }
+        if (el.tag && TIMERS.has(el.type)) {
+          const tg = tagByName(el.tag);
+          if (tg && tg.type !== "TIMER") errs.push({ code: "badType", rung: ri + 1, type: el.type });
+        }
+        if (el.tag && (el.type === "CTU" || el.type === "CTD")) {
+          const tg = tagByName(el.tag);
+          if (tg && tg.type !== "COUNTER") errs.push({ code: "badType", rung: ri + 1, type: el.type });
+        }
+        if (CMP.has(el.type)) {
+          [el.srcA, el.srcB].forEach((op) => {
+            if (!op || isNumLit(op)) return;
+            const tg = tagByName(op);
+            if (tg && tg.type === "BOOL" && !String(op).includes(".")) errs.push({ code: "badType", rung: ri + 1, type: el.type });
+          });
+        }
+        if (el.type === "OTE" && el.tag) {
+          coils[el.tag] = (coils[el.tag] || 0) + 1;
+        }
+        if (el.type === "DIV") {
+          const b = getNum(el.srcB);
+          if (b === 0 && !seriesHasGuard(rung.elements, el.srcB)) {
+            errs.push({ code: "divZero", rung: ri + 1 });
+          }
+        }
+      }, rung);
+    });
+    Object.keys(coils).forEach((name) => {
+      if (coils[name] > 1) errs.push({ code: "doubleCoil", extra: name });
+    });
+    return errs;
+  }
+
+  function errText(e) {
+    const map = {
+      unassigned: t("unassigned"),
+      missingDest: t("missingDest"),
+      divZero: t("divZero"),
+      doubleCoil: t("doubleCoil"),
+      badType: t("badType"),
+      emptyBranch: t("emptyBranch")
+    };
+    let s = map[e.code] || e.code;
+    if (e.rung) s += " · #" + e.rung;
+    if (e.type) s += " · " + e.type;
+    if (e.extra) s += " · " + e.extra;
+    return s;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Templates — 20 ready circuits                                       */
+  /* ------------------------------------------------------------------ */
+  function T(name, type, extra) { return makeTag(Object.assign({ name, type }, extra || {})); }
+  function R(els) { return makeRung(els); }
+  const NO = (tag) => makeElem("NO", { tag });
+  const NC = (tag) => makeElem("NC", { tag });
+  const OTE = (tag) => makeElem("OTE", { tag });
+  const SET = (tag) => makeElem("SET", { tag });
+  const RST = (tag) => makeElem("RST", { tag });
+  const TON = (tag) => makeElem("TON", { tag });
+  const TOF = (tag) => makeElem("TOF", { tag });
+  const CTU = (tag) => makeElem("CTU", { tag });
+  const CTD = (tag) => makeElem("CTD", { tag });
+  const RES = (tag) => makeElem("RES", { tag });
+  const CMPR = (type, a, b) => makeElem(type, { srcA: a, srcB: String(b) });
+  const MATHI = (type, a, b, d) => makeElem(type, { srcA: a, srcB: String(b), dest: d });
+  const BR = (...legs) => ({ id: uid("br"), type: "BRANCH", legs });
+
+  const TEMPLATES = [
+    {
+      id: 1, hint: "Start",
+      title: { en: "1 · Direct Start/Stop (Momentary)", he: "1 · התנעה/עצירה ישירה (רגעי)" },
+      desc: { en: "Motor runs only while Start is held and Stop is not pressed. Stop is a NC contact.", he: "המנוע רץ רק כל עוד Start מוחזק ו־Stop לא נלחץ. Stop הוא מגע NC." },
+      build() {
+        return {
+          tags: [
+            T("Start", "BOOL", { control: "momentary" }),
+            T("Stop", "BOOL", { control: "momentary" }),
+            T("Motor", "BOOL", { control: "lamp", color: "green" })
+          ],
+          rungs: [R([NO("Start"), NC("Stop"), OTE("Motor")])]
+        };
+      },
+      expect: "direct"
+    },
+    {
+      id: 2, hint: "Start",
+      title: { en: "2 · Seal-In / Latching Motor Starter", he: "2 · מתנע מנוע עם מגע אטימה" },
+      desc: { en: "Classic three-wire start: Start OR Motor seal, series Stop NC. Motor stays on after Start is released.", he: "התנעת שלושה חוטים: Start או מגע אטימה של Motor, בטור עם Stop NC. המנוע נשאר פועל אחרי שחרור Start." },
+      build() {
+        return {
+          tags: [
+            T("Start", "BOOL", { control: "momentary" }),
+            T("Stop", "BOOL", { control: "momentary" }),
+            T("Motor", "BOOL", { control: "lamp", color: "green" })
+          ],
+          rungs: [R([BR([NO("Start")], [NO("Motor")]), NC("Stop"), OTE("Motor")])]
+        };
+      }
+    },
+    {
+      id: 3, hint: "Start",
+      title: { en: "3 · Start/Stop with E-Stop & Overload", he: "3 · התנעה/עצירה עם חירום ועומס יתר" },
+      desc: { en: "Seal-in starter with series NC E-Stop and NC overload. Either fault drops the motor.", he: "מתנע עם אטימה, ובטור חירום NC ועומס יתר NC. כל תקלה מפילה את המנוע." },
+      build() {
+        return {
+          tags: [
+            T("Start", "BOOL", { control: "momentary" }),
+            T("Stop", "BOOL", { control: "momentary" }),
+            T("EStop", "BOOL", { control: "switch" }),
+            T("Overload", "BOOL", { control: "switch" }),
+            T("Motor", "BOOL", { control: "lamp", color: "green" })
+          ],
+          rungs: [R([BR([NO("Start")], [NO("Motor")]), NC("Stop"), NC("EStop"), NC("Overload"), OTE("Motor")])]
+        };
+      }
+    },
+    {
+      id: 4, hint: "LeftHand",
+      title: { en: "4 · Two-Hand Safety Control (AND)", he: "4 · בקרת שתי ידיים (AND)" },
+      desc: { en: "Output is ON only while both LeftHand and RightHand are held together.", he: "היציאה פועלת רק כל עוד LeftHand ו־RightHand מוחזקים יחד." },
+      build() {
+        return {
+          tags: [
+            T("LeftHand", "BOOL", { control: "momentary" }),
+            T("RightHand", "BOOL", { control: "momentary" }),
+            T("Press", "BOOL", { control: "lamp", color: "amber" })
+          ],
+          rungs: [R([NO("LeftHand"), NO("RightHand"), OTE("Press")])]
+        };
+      }
+    },
+    {
+      id: 5, hint: "Start1",
+      title: { en: "5 · Multi-Station Control", he: "5 · בקרה מכמה עמדות" },
+      desc: { en: "Start from either station (OR). Stop from either station (series NC stops).", he: "התנעה מכל עמדה (OR). עצירה מכל עמדה (מגעי Stop NC בטור)." },
+      build() {
+        return {
+          tags: [
+            T("Start1", "BOOL", { control: "momentary" }),
+            T("Start2", "BOOL", { control: "momentary" }),
+            T("Stop1", "BOOL", { control: "momentary" }),
+            T("Stop2", "BOOL", { control: "momentary" }),
+            T("Motor", "BOOL", { control: "lamp", color: "green" })
+          ],
+          rungs: [R([BR([NO("Start1")], [NO("Start2")], [NO("Motor")]), NC("Stop1"), NC("Stop2"), OTE("Motor")])]
+        };
+      }
+    },
+    {
+      id: 6, hint: "Start",
+      title: { en: "6 · Set/Reset (SR) Latching Relay", he: "6 · ממסר נועל Set/Reset" },
+      desc: { en: "Start sets Relay. Stop resets Relay. Lamp follows the latched bit.", he: "Start נועל את Relay. Stop משחרר. הנורה עוקבת אחרי הסיבית הנעולה." },
+      build() {
+        return {
+          tags: [
+            T("Start", "BOOL", { control: "momentary" }),
+            T("Stop", "BOOL", { control: "momentary" }),
+            T("Relay", "BOOL", { control: "switch" }),
+            T("Lamp", "BOOL", { control: "lamp", color: "cyan" })
+          ],
+          rungs: [
+            R([NO("Start"), SET("Relay")]),
+            R([NO("Stop"), RST("Relay")]),
+            R([NO("Relay"), OTE("Lamp")])
+          ]
+        };
+      }
+    },
+    {
+      id: 7, hint: "FwdPB",
+      title: { en: "7 · Interlocking Forward/Reverse", he: "7 · קדימה/אחורה עם נעילה הדדית" },
+      desc: { en: "Forward and reverse contactors seal in, each blocked by the opposite coil NC.", he: "מגעוני קדימה ואחורה נאטמים, וכל אחד חסום במגע NC של הסליל הנגדי." },
+      build() {
+        return {
+          tags: [
+            T("FwdPB", "BOOL", { control: "momentary" }),
+            T("RevPB", "BOOL", { control: "momentary" }),
+            T("Stop", "BOOL", { control: "momentary" }),
+            T("Fwd", "BOOL", { control: "lamp", color: "green" }),
+            T("Rev", "BOOL", { control: "lamp", color: "orange" })
+          ],
+          rungs: [
+            R([BR([NO("FwdPB")], [NO("Fwd")]), NC("Stop"), NC("Rev"), OTE("Fwd")]),
+            R([BR([NO("RevPB")], [NO("Rev")]), NC("Stop"), NC("Fwd"), OTE("Rev")])
+          ]
+        };
+      }
+    },
+    {
+      id: 8, hint: "Start",
+      title: { en: "8 · On-Delay TON Start Delay", he: "8 · השהיית התנעה TON" },
+      desc: { en: "Hold Start. TON times 2 seconds, then Motor turns on from T1.DN.", he: "החזיקו Start. TON סופר 2 שניות, ואז Motor נדלק מ־T1.DN." },
+      build() {
+        return {
+          tags: [
+            T("Start", "BOOL", { control: "switch" }),
+            T("T1", "TIMER", { pre: 2000, unit: "s" }),
+            T("Motor", "BOOL", { control: "lamp", color: "green" })
+          ],
+          rungs: [R([NO("Start"), TON("T1")]), R([NO("T1.DN"), OTE("Motor")])]
+        };
+      }
+    },
+    {
+      id: 9, hint: "Motor",
+      title: { en: "9 · Off-Delay TOF Cooling Fan Run-On", he: "9 · מאוורר עם השהיית כיבוי TOF" },
+      desc: { en: "Fan follows Motor through TOF. After Motor stops, the fan keeps running for 2 seconds.", he: "המאוורר עוקב אחרי Motor דרך TOF. אחרי עצירת המנוע המאוורר ממשיך 2 שניות." },
+      build() {
+        return {
+          tags: [
+            T("Motor", "BOOL", { control: "switch" }),
+            T("FanT", "TIMER", { pre: 2000, unit: "s" }),
+            T("Fan", "BOOL", { control: "lamp", color: "cyan" })
+          ],
+          rungs: [R([NO("Motor"), TOF("FanT")]), R([NO("FanT.DN"), OTE("Fan")])]
+        };
+      }
+    },
+    {
+      id: 10, hint: "Enable",
+      title: { en: "10 · Blinker / Flasher (dual timers)", he: "10 · מהבהב עם שני טיימרים" },
+      desc: { en: "Two TON timers cross-reset to flash Lamp while Enable is ON.", he: "שני טיימרי TON מאפסים זה את זה ומהבהבים את Lamp כל עוד Enable פועל." },
+      build() {
+        return {
+          tags: [
+            T("Enable", "BOOL", { control: "switch" }),
+            T("T1", "TIMER", { pre: 500, unit: "ms" }),
+            T("T2", "TIMER", { pre: 500, unit: "ms" }),
+            T("Lamp", "BOOL", { control: "lamp", color: "amber" })
+          ],
+          rungs: [
+            R([NO("Enable"), NC("T2.DN"), TON("T1")]),
+            R([NO("T1.DN"), TON("T2")]),
+            R([NO("Enable"), NC("T1.DN"), OTE("Lamp")])
+          ]
+        };
+      }
+    },
+    {
+      id: 11, hint: "Input",
+      title: { en: "11 · One-Shot / Pulse Generator", he: "11 · מחולל פולס חד־פעמי" },
+      desc: { en: "Rising edge of Input produces a one-scan Pulse. PulseMem stores the previous Input.", he: "עליית שפה של Input מייצרת Pulse לסריקה אחת. PulseMem שומר את Input הקודם." },
+      build() {
+        return {
+          tags: [
+            T("Input", "BOOL", { control: "momentary" }),
+            T("PulseMem", "BOOL", { control: "switch" }),
+            T("Pulse", "BOOL", { control: "lamp", color: "magenta" }),
+            T("Seen", "BOOL", { control: "lamp", color: "white" })
+          ],
+          rungs: [
+            R([NO("Input"), NC("PulseMem"), OTE("Pulse")]),
+            R([NO("Input"), OTE("PulseMem")]),
+            R([NO("Pulse"), SET("Seen")])
+          ]
+        };
+      }
+    },
+    {
+      id: 12, hint: "Pulse",
+      title: { en: "12 · CTU with Reset & Done lamp", he: "12 · CTU עם איפוס ונורת סיום" },
+      desc: { en: "Each Pulse rising edge counts up. Done lights at PRE = 3. Reset clears the counter.", he: "כל עליית Pulse סופרת למעלה. Done נדלק ב־PRE = 3. Reset מאפס את המונה." },
+      build() {
+        return {
+          tags: [
+            T("Pulse", "BOOL", { control: "momentary" }),
+            T("Reset", "BOOL", { control: "momentary" }),
+            T("C1", "COUNTER", { pre: 3 }),
+            T("Done", "BOOL", { control: "lamp", color: "green" })
+          ],
+          rungs: [
+            R([NO("Pulse"), CTU("C1")]),
+            R([NO("Reset"), RES("C1")]),
+            R([NO("C1.DN"), OTE("Done")])
+          ]
+        };
+      }
+    },
+    {
+      id: 13, hint: "Count",
+      title: { en: "13 · CTD Batch Decrement", he: "13 · CTD ספירה לאחור למנה" },
+      desc: { en: "Load writes PRE into ACC. Count decrements. Empty lights when ACC reaches 0.", he: "Load כותב את PRE ל־ACC. Count מחסיר. Empty נדלק כש־ACC מגיע ל־0." },
+      build() {
+        return {
+          tags: [
+            T("Load", "BOOL", { control: "momentary" }),
+            T("Count", "BOOL", { control: "momentary" }),
+            T("C1", "COUNTER", { pre: 3, acc: 3 }),
+            T("Empty", "BOOL", { control: "lamp", color: "amber" })
+          ],
+          rungs: [
+            R([NO("Load"), MATHI("MOV", "C1.PRE", "0", "C1.ACC")]),
+            R([NO("Count"), CTD("C1")]),
+            R([NO("C1.DN"), OTE("Empty")])
+          ]
+        };
+      }
+    },
+    {
+      id: 14, hint: "Up",
+      title: { en: "14 · Up/Down Counter", he: "14 · מונה עולה/יורד" },
+      desc: { en: "Up counts CTU, Down counts CTD, Reset clears. AtLimit lights when ACC ≥ 3.", he: "Up סופר CTU, Down סופר CTD, Reset מאפס. AtLimit נדלק כאשר ACC ≥ 3." },
+      build() {
+        return {
+          tags: [
+            T("Up", "BOOL", { control: "momentary" }),
+            T("Down", "BOOL", { control: "momentary" }),
+            T("Reset", "BOOL", { control: "momentary" }),
+            T("C1", "COUNTER", { pre: 3 }),
+            T("AtLimit", "BOOL", { control: "lamp", color: "blue" })
+          ],
+          rungs: [
+            R([NO("Up"), CTU("C1")]),
+            R([NO("Down"), CTD("C1")]),
+            R([NO("Reset"), RES("C1")]),
+            R([CMPR("GEQ", "C1.ACC", 3), OTE("AtLimit")])
+          ]
+        };
+      }
+    },
+    {
+      id: 15, hint: "Pulse",
+      title: { en: "15 · Counter + all 6 comparators", he: "15 · מונה וכל שש ההשוואות" },
+      desc: { en: "Pulse counts C1. Six lamps show EQU, NEQ, GRT, GEQ, LES, LEQ of ACC versus 3.", he: "Pulse סופר את C1. שש נורות מציגות EQU, NEQ, GRT, GEQ, LES, LEQ של ACC מול 3." },
+      build() {
+        const tags = [
+          T("Pulse", "BOOL", { control: "momentary" }),
+          T("Reset", "BOOL", { control: "momentary" }),
+          T("C1", "COUNTER", { pre: 10 }),
+          T("L_EQU", "BOOL", { control: "lamp", color: "green" }),
+          T("L_NEQ", "BOOL", { control: "lamp", color: "red" }),
+          T("L_GRT", "BOOL", { control: "lamp", color: "orange" }),
+          T("L_GEQ", "BOOL", { control: "lamp", color: "amber" }),
+          T("L_LES", "BOOL", { control: "lamp", color: "blue" }),
+          T("L_LEQ", "BOOL", { control: "lamp", color: "cyan" })
+        ];
+        const rungs = [
+          R([NO("Pulse"), CTU("C1")]),
+          R([NO("Reset"), RES("C1")]),
+          R([CMPR("EQU", "C1.ACC", 3), OTE("L_EQU")]),
+          R([CMPR("NEQ", "C1.ACC", 3), OTE("L_NEQ")]),
+          R([CMPR("GRT", "C1.ACC", 3), OTE("L_GRT")]),
+          R([CMPR("GEQ", "C1.ACC", 3), OTE("L_GEQ")]),
+          R([CMPR("LES", "C1.ACC", 3), OTE("L_LES")]),
+          R([CMPR("LEQ", "C1.ACC", 3), OTE("L_LEQ")])
+        ];
+        return { tags, rungs };
+      }
+    },
+    {
+      id: 16, hint: "Compute",
+      title: { en: "16 · Math showcase with zero-guard", he: "16 · הדגמת חשבון עם הגנת אפס" },
+      desc: { en: "A=12, B=3. Compute writes ADD/SUB/MUL/DIV. DIV runs only when B ≠ 0.", he: "A=12, B=3. Compute כותב ADD/SUB/MUL/DIV. DIV רץ רק כאשר B ≠ 0." },
+      build() {
+        return {
+          tags: [
+            T("Compute", "BOOL", { control: "switch" }),
+            T("A", "INT", { value: 12 }),
+            T("B", "INT", { value: 3 }),
+            T("Sum", "INT", { value: 0 }),
+            T("Diff", "INT", { value: 0 }),
+            T("Prod", "INT", { value: 0 }),
+            T("Quot", "INT", { value: 0 })
+          ],
+          rungs: [
+            R([NO("Compute"), MATHI("ADD", "A", "B", "Sum")]),
+            R([NO("Compute"), MATHI("SUB", "A", "B", "Diff")]),
+            R([NO("Compute"), MATHI("MUL", "A", "B", "Prod")]),
+            R([NO("Compute"), CMPR("NEQ", "B", 0), MATHI("DIV", "A", "B", "Quot")])
+          ]
+        };
+      }
+    },
+    {
+      id: 17, hint: "Start",
+      title: { en: "17 · Sequential 3-stage start", he: "17 · התנעה רציפה בשלושה שלבים" },
+      desc: { en: "Start enables T1. Each timer DN starts the next stage lamp and the next timer.", he: "Start מפעיל את T1. כל DN מדליק את נורת השלב הבא ואת הטיימר הבא." },
+      build() {
+        return {
+          tags: [
+            T("Start", "BOOL", { control: "switch" }),
+            T("T1", "TIMER", { pre: 600, unit: "ms" }),
+            T("T2", "TIMER", { pre: 600, unit: "ms" }),
+            T("T3", "TIMER", { pre: 600, unit: "ms" }),
+            T("Stage1", "BOOL", { control: "lamp", color: "green" }),
+            T("Stage2", "BOOL", { control: "lamp", color: "amber" }),
+            T("Stage3", "BOOL", { control: "lamp", color: "cyan" })
+          ],
+          rungs: [
+            R([NO("Start"), TON("T1")]),
+            R([NO("T1.DN"), OTE("Stage1")]),
+            R([NO("T1.DN"), TON("T2")]),
+            R([NO("T2.DN"), OTE("Stage2")]),
+            R([NO("T2.DN"), TON("T3")]),
+            R([NO("T3.DN"), OTE("Stage3")])
+          ]
+        };
+      }
+    },
+    {
+      id: 18, hint: "Run",
+      title: { en: "18 · Traffic light cycle", he: "18 · מחזור רמזור" },
+      desc: { en: "Run starts a Red → Green → Yellow cycle using three TON timers and latch bits.", he: "Run מתחיל מחזור אדום → ירוק → צהוב עם שלושה טיימרי TON וסיביות נעילה." },
+      build() {
+        return {
+          tags: [
+            T("Run", "BOOL", { control: "switch" }),
+            T("PhR", "BOOL", { control: "switch" }),
+            T("PhG", "BOOL", { control: "switch" }),
+            T("PhY", "BOOL", { control: "switch" }),
+            T("TR", "TIMER", { pre: 800, unit: "ms" }),
+            T("TG", "TIMER", { pre: 800, unit: "ms" }),
+            T("TY", "TIMER", { pre: 400, unit: "ms" }),
+            T("Red", "BOOL", { control: "lamp", color: "red" }),
+            T("Green", "BOOL", { control: "lamp", color: "green" }),
+            T("Yellow", "BOOL", { control: "lamp", color: "amber" })
+          ],
+          rungs: [
+            R([NO("Run"), NC("PhR"), NC("PhG"), NC("PhY"), SET("PhR")]),
+            R([NC("Run"), RST("PhR")]),
+            R([NC("Run"), RST("PhG")]),
+            R([NC("Run"), RST("PhY")]),
+            R([NO("PhR"), TON("TR")]),
+            R([NO("TR.DN"), RST("PhR")]),
+            R([NO("TR.DN"), SET("PhG")]),
+            R([NO("PhG"), TON("TG")]),
+            R([NO("TG.DN"), RST("PhG")]),
+            R([NO("TG.DN"), SET("PhY")]),
+            R([NO("PhY"), TON("TY")]),
+            R([NO("TY.DN"), RST("PhY")]),
+            R([NO("TY.DN"), NO("Run"), SET("PhR")]),
+            R([NO("PhR"), OTE("Red")]),
+            R([NO("PhG"), OTE("Green")]),
+            R([NO("PhY"), OTE("Yellow")])
+          ]
+        };
+      }
+    },
+    {
+      id: 19, hint: "Sensor",
+      title: { en: "19 · Conveyor bottle counter & diverter", he: "19 · מונה בקבוקים ומסיט במסוע" },
+      desc: { en: "Conveyor runs while Run is ON. Each Sensor pulse counts. At 3 bottles the diverter gate opens.", he: "המסוע רץ כל עוד Run פועל. כל פולס Sensor סופר. ב־3 בקבוקים שער המסיט נפתח." },
+      build() {
+        return {
+          tags: [
+            T("Run", "BOOL", { control: "switch" }),
+            T("Sensor", "BOOL", { control: "momentary" }),
+            T("Reset", "BOOL", { control: "momentary" }),
+            T("C1", "COUNTER", { pre: 3 }),
+            T("Conveyor", "BOOL", { control: "lamp", color: "green" }),
+            T("Diverter", "BOOL", { control: "lamp", color: "orange" })
+          ],
+          rungs: [
+            R([NO("Run"), OTE("Conveyor")]),
+            R([NO("Sensor"), NO("Run"), CTU("C1")]),
+            R([NO("Reset"), RES("C1")]),
+            R([NO("C1.DN"), OTE("Diverter")])
+          ]
+        };
+      }
+    },
+    {
+      id: 20, hint: "Low",
+      title: { en: "20 · Tank fill/drain hysteresis", he: "20 · מילוי/ריקון מכל עם היסטרזיס" },
+      desc: { en: "Low latches Fill. High unlatches Fill and latches Drain. Drain stops at Low. Classic hysteresis.", he: "Low נועל את Fill. High משחרר Fill ונועל Drain. Drain נעצר ב־Low. היסטרזיס קלאסי." },
+      build() {
+        return {
+          tags: [
+            T("Low", "BOOL", { control: "momentary" }),
+            T("High", "BOOL", { control: "momentary" }),
+            T("Fill", "BOOL", { control: "lamp", color: "blue" }),
+            T("Drain", "BOOL", { control: "lamp", color: "orange" })
+          ],
+          rungs: [
+            R([NO("Low"), SET("Fill")]),
+            R([NO("High"), RST("Fill")]),
+            R([NO("High"), SET("Drain")]),
+            R([NO("Low"), RST("Drain")])
+          ]
+        };
+      }
+    }
+  ];
+
+  /* ------------------------------------------------------------------ */
+  /* Persistence                                                         */
+  /* ------------------------------------------------------------------ */
+  function snapshot() {
+    return {
+      version: 1,
+      lang: state.lang,
+      theme: state.theme,
+      tags: state.tags.map((tg) => ({
+        name: tg.name, type: tg.type, value: tg.value, color: tg.color,
+        control: tg.control, pre: tg.pre, acc: tg.acc, unit: tg.unit
+      })),
+      rungs: state.rungs.map(serializeRung)
+    };
+  }
+  function serializeElem(el) {
+    if (el.type === "BRANCH") return { type: "BRANCH", legs: el.legs.map((leg) => leg.map(serializeElem)) };
+    return { type: el.type, tag: el.tag, srcA: el.srcA, srcB: el.srcB, dest: el.dest };
+  }
+  function serializeRung(r) { return { elements: r.elements.map(serializeElem) }; }
+
+  function reviveElem(raw) {
+    if (!raw || !raw.type) throw new Error("bad elem");
+    if (raw.type === "BRANCH") {
+      return { id: uid("br"), type: "BRANCH", legs: (raw.legs || []).map((leg) => (leg || []).map(reviveElem)) };
+    }
+    return makeElem(raw.type, { tag: raw.tag || "", srcA: raw.srcA || "", srcB: raw.srcB == null ? "" : String(raw.srcB), dest: raw.dest || "" });
+  }
+
+  function loadSnapshot(data, keepUi) {
+    if (!data || !Array.isArray(data.tags) || !Array.isArray(data.rungs)) throw new Error("bad");
+    state.tags = data.tags.map((tg) => makeTag(tg));
+    state.rungs = data.rungs.map((r) => makeRung((r.elements || []).map(reviveElem)));
+    if (!keepUi) {
+      if (data.lang === "he" || data.lang === "en") state.lang = data.lang;
+      if (data.theme === "crt" || data.theme === "neon") state.theme = data.theme;
+    }
+    state.selected = null;
+    state.scanCount = 0;
+  }
+
+  function autosave() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot())); } catch (e) { /* quota */ }
+  }
+
+  function loadTemplate(id) {
+    const tpl = TEMPLATES.find((x) => x.id === Number(id));
+    if (!tpl) return;
+    const built = tpl.build();
+    state.tags = built.tags;
+    state.rungs = built.rungs;
+    state.hintTag = tpl.hint;
+    state.selected = null;
+    state.selectedRung = state.rungs[0] ? state.rungs[0].id : null;
+    state.scanCount = 0;
+    state.idleAt = performance.now();
+    state.hintStarted = 0;
+    autosave();
+    renderAll();
+    scheduleHint();
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Rendering                                                           */
+  /* ------------------------------------------------------------------ */
+  const $ = (id) => document.getElementById(id);
+
+  function applyChrome() {
+    document.documentElement.lang = state.lang;
+    document.documentElement.dir = state.lang === "he" ? "rtl" : "ltr";
+    document.documentElement.dataset.theme = state.theme;
+    $("appTitle").textContent = t("title");
+    $("btnLang").textContent = t("langBtn");
+    $("btnTheme").textContent = state.theme === "crt" ? t("themeNeon") : t("themeCrt");
+    $("btnRun").textContent = state.running ? t("pause") : t("run");
+    $("btnStep").textContent = t("step");
+    $("btnTemplates").textContent = t("templates");
+    $("btnGlossary").textContent = t("glossary");
+    $("btnErrors").textContent = t("errors");
+    $("btnSave").textContent = t("save");
+    $("btnExport").textContent = t("export");
+    $("btnImport").textContent = t("import");
+    $("btnClear").textContent = t("clear");
+    $("varsTitle").textContent = t("variables");
+    $("btnAddTag").textContent = t("add");
+    $("newTagName").placeholder = t("tagName");
+    $("btnFit").textContent = t("fit");
+    $("btnAddRung").textContent = t("addRung");
+    $("btnInsertRung").textContent = t("insertRung");
+    $("btnZoomIn").setAttribute("aria-label", t("zoomIn"));
+    $("btnZoomOut").setAttribute("aria-label", t("zoomOut"));
+    $("scanLabel").textContent = t("scan") + ": " + state.scanCount;
+  }
+
+  function renderVars() {
+    const box = $("varsList");
+    box.innerHTML = "";
+    state.tags.forEach((tag) => {
+      const card = document.createElement("div");
+      card.className = "tag-card";
+      card.dataset.tag = tag.name;
+      const live = tag.type === "BOOL" ? (tag.value ? t("on") : t("off"))
+        : tag.type === "INT" ? String(tag.value)
+        : ("ACC " + formatAcc(tag) + " / PRE " + formatPre(tag));
+      card.innerHTML = "<header><div><div class='tag-name'></div><div class='tag-type'></div></div><button type='button' class='del-tag' aria-label='delete'>✕</button></header>";
+      card.querySelector(".tag-name").textContent = tag.name;
+      card.querySelector(".tag-type").textContent = tag.type + " · " + live;
+      card.querySelector(".del-tag").addEventListener("click", () => {
+        state.tags = state.tags.filter((x) => x.id !== tag.id);
+        autosave(); renderAll();
+      });
+      if (tag.type === "BOOL" && tag.control === "momentary") {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "pbtn" + (tag.value ? " held" : "");
+        b.textContent = tag.name;
+        b.dataset.momentary = tag.name;
+        bindMomentary(b, tag);
+        card.appendChild(b);
+      } else if (tag.type === "BOOL" && tag.control === "lamp") {
+        const row = document.createElement("div");
+        row.className = "lamp-row";
+        const lamp = document.createElement("div");
+        lamp.className = "lamp" + (tag.value ? " on" : "");
+        lamp.style.color = LAMP_COLORS[tag.color] || LAMP_COLORS.green;
+        lamp.style.background = tag.value ? (LAMP_COLORS[tag.color] || LAMP_COLORS.green) : "#222";
+        const sw = document.createElement("button");
+        sw.type = "button";
+        sw.className = "swatch";
+        sw.style.background = LAMP_COLORS[tag.color] || LAMP_COLORS.green;
+        sw.setAttribute("aria-label", tag.name + " color");
+        const pop = document.createElement("div");
+        pop.className = "palette-pop";
+        Object.keys(LAMP_COLORS).forEach((c) => {
+          const s = document.createElement("button");
+          s.type = "button"; s.className = "swatch"; s.style.background = LAMP_COLORS[c];
+          s.addEventListener("click", () => { tag.color = c; autosave(); renderAll(); });
+          pop.appendChild(s);
+        });
+        sw.addEventListener("click", () => pop.classList.toggle("open"));
+        row.appendChild(lamp); row.appendChild(sw);
+        card.appendChild(row); card.appendChild(pop);
+      } else if (tag.type === "BOOL") {
+        const sw = document.createElement("button");
+        sw.type = "button";
+        sw.className = "switch" + (tag.value ? " on" : "");
+        sw.innerHTML = "<span class='lever'></span><span class='ind'></span><span></span>";
+        sw.lastChild.textContent = tag.value ? t("on") : t("off");
+        sw.addEventListener("click", () => { tag.value = !tag.value; markInteract(); autosave(); renderLive(); });
+        card.appendChild(sw);
+      } else if (tag.type === "INT") {
+        const row = document.createElement("div");
+        row.className = "num-row";
+        const inp = document.createElement("input");
+        inp.type = "number"; inp.value = tag.value;
+        inp.addEventListener("change", () => { tag.value = Number(inp.value) || 0; autosave(); });
+        row.appendChild(inp); card.appendChild(row);
+      } else {
+        const row = document.createElement("div");
+        row.className = "num-row";
+        const lab = document.createElement("span");
+        lab.textContent = "PRE";
+        const inp = document.createElement("input");
+        inp.type = "number";
+        inp.value = tag.type === "TIMER" && tag.unit === "s" ? (tag.pre / 1000) : tag.pre;
+        inp.addEventListener("change", () => {
+          const n = Number(inp.value) || 0;
+          tag.pre = tag.type === "TIMER" && tag.unit === "s" ? Math.round(n * 1000) : n;
+          autosave();
+        });
+        row.appendChild(lab); row.appendChild(inp);
+        if (tag.type === "TIMER") {
+          const u = document.createElement("button");
+          u.type = "button";
+          u.textContent = tag.unit === "s" ? t("unitS") : t("unitMs");
+          u.addEventListener("click", () => { tag.unit = tag.unit === "s" ? "ms" : "s"; autosave(); renderVars(); });
+          row.appendChild(u);
+        }
+        card.appendChild(row);
+        const kids = document.createElement("div");
+        kids.className = "child-tags";
+        kids.textContent = tag.type === "TIMER"
+          ? (tag.name + ".EN .TT .DN .ACC .PRE")
+          : (tag.name + ".CU .CD .DN .ACC .PRE");
+        card.appendChild(kids);
+      }
+      if (state.hintTag === tag.name) card.dataset.hint = "1";
+      box.appendChild(card);
+    });
+  }
+
+  function formatPre(tag) {
+    if (tag.type !== "TIMER") return String(tag.pre);
+    return tag.unit === "s" ? (tag.pre / 1000) + t("unitS") : tag.pre + t("unitMs");
+  }
+  function formatAcc(tag) {
+    if (tag.type !== "TIMER") return String(tag.acc);
+    return tag.unit === "s" ? (tag.acc / 1000).toFixed(2) + t("unitS") : Math.round(tag.acc) + t("unitMs");
+  }
+
+  function bindMomentary(btn, tag) {
+    const down = (ev) => {
+      ev.preventDefault();
+      btn.setPointerCapture(ev.pointerId);
+      tag.value = true;
+      btn.classList.add("held");
+      markInteract();
+    };
+    const up = (ev) => {
+      tag.value = false;
+      btn.classList.remove("held");
+      try { btn.releasePointerCapture(ev.pointerId); } catch (e) { /* ignore */ }
+    };
+    btn.addEventListener("pointerdown", down);
+    btn.addEventListener("pointerup", up);
+    btn.addEventListener("pointercancel", up);
+    btn.addEventListener("pointerleave", (ev) => { if (tag.value) up(ev); });
+    btn.addEventListener("lostpointercapture", () => { tag.value = false; btn.classList.remove("held"); });
+  }
+
+  function symbolOf(type) {
+    return ({
+      NO: "] [", NC: "]/[", OTE: "( )", SET: "(S)", RST: "(R)",
+      TON: "TON", TOF: "TOF", RTO: "RTO", CTU: "CTU", CTD: "CTD", RES: "RES",
+      EQU: "EQU", NEQ: "NEQ", GRT: "GRT", GEQ: "GEQ", LES: "LES", LEQ: "LEQ",
+      ADD: "ADD", SUB: "SUB", MUL: "MUL", DIV: "DIV", MOV: "MOV", BRANCH: "OR"
+    })[type] || type;
+  }
+
+  function renderElem(el, rungId, path) {
+    if (el.type === "BRANCH") {
+      const br = document.createElement("div");
+      br.className = "branch" + (el._hot ? " hot" : "");
+      el.legs.forEach((leg, li) => {
+        const row = document.createElement("div");
+        row.className = "leg";
+        row.appendChild(slotEl(rungId, path.concat(["L", li, 0])));
+        leg.forEach((child, ci) => {
+          row.appendChild(renderElem(child, rungId, path.concat(["L", li, ci])));
+          row.appendChild(wireEl(!!child._hot || !!leg._hot));
+          row.appendChild(slotEl(rungId, path.concat(["L", li, ci + 1])));
+        });
+        br.appendChild(row);
+      });
+      return br;
+    }
+    const node = document.createElement("div");
+    const hot = !!el._hot && (COND.has(el.type) ? !!el._cond : true);
+    node.className = "elem" + (hot ? " hot" : "") + (OUTS.has(el.type) ? " coil" : "");
+    if (state.selected && state.selected.id === el.id) node.classList.add("selected");
+    node.dataset.el = el.id;
+    node.tabIndex = 0;
+    const tag = tagByName(el.tag);
+    const color = tag && tag.color ? LAMP_COLORS[tag.color] : "var(--hot)";
+    node.style.color = OUTS.has(el.type) && el._hot ? color : "";
+    let meta = "";
+    if (TIMERS.has(el.type) && tag) {
+      meta = "PRE " + formatPre(tag) + " · ACC " + formatAcc(tag);
+    } else if ((el.type === "CTU" || el.type === "CTD") && tag) {
+      meta = "PRE " + tag.pre + " · ACC " + tag.acc;
+    } else if (CMP.has(el.type)) {
+      meta = (el.srcA || "?") + "=" + getNum(el.srcA) + " , " + (el.srcB || "?") + "=" + getNum(el.srcB) + " · " + (condTrue(el) ? t("true") : t("false"));
+    } else if (MATH.has(el.type)) {
+      meta = getNum(el.srcA) + " , " + (el.type === "MOV" ? "" : getNum(el.srcB) + " → ") + (el.dest || "?") + "=" + getNum(el.dest);
+    }
+    node.innerHTML = "<div class='sym'></div><div class='tag'></div><div class='meta'></div>";
+    node.querySelector(".sym").textContent = symbolOf(el.type);
+    node.querySelector(".tag").textContent = el.tag || el.dest || t("noTag");
+    node.querySelector(".meta").textContent = meta;
+    if (TIMERS.has(el.type) && tag) {
+      const badges = document.createElement("div");
+      badges.innerHTML = "<span class='badge" + (tag.en ? " on" : "") + "'>EN</span> <span class='badge" + (tag.tt ? " on" : "") + "'>TT</span> <span class='badge" + (tag.dn ? " on" : "") + "'>DN</span>";
+      node.appendChild(badges);
+      const bar = document.createElement("div");
+      bar.className = "bar";
+      const sp = document.createElement("span");
+      sp.style.width = (tag.pre ? clamp(tag.acc / tag.pre, 0, 1) * 100 : 0) + "%";
+      bar.appendChild(sp); node.appendChild(bar);
+    }
+    if ((el.type === "CTU" || el.type === "CTD") && tag) {
+      const badges = document.createElement("div");
+      badges.innerHTML = "<span class='badge" + (tag.cu ? " on" : "") + "'>CU</span> <span class='badge" + (tag.cd ? " on" : "") + "'>CD</span> <span class='badge" + (tag.dn ? " on" : "") + "'>DN</span>";
+      node.appendChild(badges);
+    }
+    if (el.type === "OTE") {
+      const d = document.createElement("span");
+      d.className = "lampdot";
+      node.appendChild(d);
+    }
+    const info = document.createElement("button");
+    info.type = "button";
+    info.className = "info-badge";
+    info.textContent = "i";
+    info.addEventListener("click", (ev) => { ev.stopPropagation(); showTip(el, ev.clientX, ev.clientY); });
+    node.appendChild(info);
+    node.addEventListener("pointerenter", (ev) => { if (ev.pointerType === "mouse") showTip(el, ev.clientX, ev.clientY); });
+    node.addEventListener("pointerleave", hideTip);
+    node.addEventListener("click", () => { state.selected = { id: el.id, rungId, path }; renderInspector(); renderLadder(); });
+    bindDragElement(node, el, rungId, path);
+    bindLongPress(node, el);
+    return node;
+  }
+
+  function wireEl(hot) {
+    const w = document.createElement("div");
+    w.className = "wire" + (hot ? " hot" : "");
+    return w;
+  }
+  function slotEl(rungId, path) {
+    const s = document.createElement("div");
+    s.className = "slot";
+    s.dataset.rung = rungId;
+    s.dataset.path = JSON.stringify(path);
+    return s;
+  }
+
+  function renderLadder() {
+    const world = $("world");
+    world.innerHTML = "";
+    state.rungs.forEach((rung, idx) => {
+      const row = document.createElement("div");
+      row.className = "rung";
+      row.dataset.rung = rung.id;
+      const tools = document.createElement("div");
+      tools.className = "rung-tools";
+      const del = document.createElement("button");
+      del.type = "button"; del.textContent = "✕";
+      del.title = t("deleteRung");
+      del.addEventListener("click", () => {
+        state.rungs = state.rungs.filter((r) => r.id !== rung.id);
+        autosave(); renderAll();
+      });
+      const num = document.createElement("div");
+      num.textContent = String(idx + 1);
+      tools.appendChild(num); tools.appendChild(del);
+      const left = document.createElement("div"); left.className = "rail";
+      const body = document.createElement("div"); body.className = "rung-body";
+      body.appendChild(wireEl(true));
+      body.appendChild(slotEl(rung.id, [0]));
+      let pwr = true;
+      rung.elements.forEach((el, i) => {
+        body.appendChild(renderElem(el, rung.id, [i]));
+        pwr = !!el._hot;
+        body.appendChild(wireEl(pwr));
+        body.appendChild(slotEl(rung.id, [i + 1]));
+      });
+      body.appendChild(wireEl(!!rung._hot));
+      const right = document.createElement("div"); right.className = "rail";
+      row.appendChild(tools); row.appendChild(left); row.appendChild(body); row.appendChild(right);
+      world.appendChild(row);
+    });
+    applyTransform();
+  }
+
+  function renderPalette() {
+    const tabs = $("paletteTabs");
+    const items = $("paletteItems");
+    tabs.innerHTML = ""; items.innerHTML = "";
+    [["contacts", t("contacts")], ["timers", t("timers")], ["counters", t("counters")], ["compare", t("compare")], ["math", t("math")]].forEach(([id, label]) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.textContent = label;
+      if (state.paletteTab === id) b.classList.add("primary");
+      b.addEventListener("click", () => { state.paletteTab = id; renderPalette(); });
+      tabs.appendChild(b);
+    });
+    paletteTypes(state.paletteTab).forEach((type) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "pal-item";
+      b.textContent = symbolOf(type) + " " + type;
+      b.addEventListener("pointerenter", (ev) => { if (ev.pointerType === "mouse") showTip({ type }, ev.clientX, ev.clientY); });
+      b.addEventListener("pointerleave", hideTip);
+      bindDragNew(b, type);
+      items.appendChild(b);
+    });
+    const trash = document.createElement("div");
+    trash.className = "trash pal-item";
+    trash.id = "trashZone";
+    trash.textContent = t("trash");
+    items.appendChild(trash);
+  }
+
+  function paletteTypes(tab) {
+    return ({
+      contacts: ["NO", "NC", "OTE", "SET", "RST", "BRANCH"],
+      timers: ["TON", "TOF", "RTO", "RES"],
+      counters: ["CTU", "CTD", "RES"],
+      compare: ["EQU", "NEQ", "GRT", "GEQ", "LES", "LEQ"],
+      math: ["ADD", "SUB", "MUL", "DIV", "MOV"]
+    })[tab] || [];
+  }
+
+  function renderInspector() {
+    const box = $("inspector");
+    const found = findElem(state.selected && state.selected.id);
+    if (!found) { box.classList.remove("show"); box.innerHTML = ""; return; }
+    const el = found.el;
+    box.classList.add("show");
+    box.innerHTML = "";
+    const addField = (label, key, list) => {
+      const lab = document.createElement("label");
+      lab.textContent = label;
+      if (list) {
+        const sel = document.createElement("select");
+        sel.innerHTML = "<option value=''>" + t("noTag") + "</option>";
+        list.forEach((name) => {
+          const o = document.createElement("option");
+          o.value = name; o.textContent = name; if (el[key] === name) o.selected = true;
+          sel.appendChild(o);
+        });
+        sel.addEventListener("change", () => { el[key] = sel.value; autosave(); renderAll(); });
+        lab.appendChild(sel);
+      } else {
+        const inp = document.createElement("input");
+        inp.value = el[key] || "";
+        inp.addEventListener("change", () => { el[key] = inp.value; autosave(); renderAll(); });
+        lab.appendChild(inp);
+      }
+      box.appendChild(lab);
+    };
+    if (["NO", "NC", "OTE", "SET", "RST"].includes(el.type)) addField(t("tagName"), "tag", boolNames());
+    if (TIMERS.has(el.type) || el.type === "RES") addField(t("tagName"), "tag", timerCounterNames());
+    if (el.type === "CTU" || el.type === "CTD") addField(t("tagName"), "tag", counterNames());
+    if (CMP.has(el.type) || MATH.has(el.type)) {
+      addField(t("sourceA"), "srcA");
+      if (el.type !== "MOV") addField(t("sourceB"), "srcB");
+    }
+    if (MATH.has(el.type)) addField(t("dest"), "dest");
+    if (el.type === "BRANCH") {
+      const b = document.createElement("button");
+      b.type = "button"; b.textContent = t("addLeg");
+      b.addEventListener("click", () => { el.legs.push([]); autosave(); renderAll(); });
+      box.appendChild(b);
+    }
+  }
+
+  function boolNames() {
+    const names = [];
+    state.tags.forEach((tg) => {
+      if (tg.type === "BOOL") names.push(tg.name);
+      if (tg.type === "TIMER") names.push(tg.name + ".DN", tg.name + ".TT", tg.name + ".EN");
+      if (tg.type === "COUNTER") names.push(tg.name + ".DN", tg.name + ".CU", tg.name + ".CD");
+    });
+    return names;
+  }
+  function timerCounterNames() { return state.tags.filter((x) => x.type === "TIMER" || x.type === "COUNTER").map((x) => x.name); }
+  function counterNames() { return state.tags.filter((x) => x.type === "COUNTER").map((x) => x.name); }
+
+  function renderStatus() {
+    const errs = diagnose();
+    const ban = $("statusBanner");
+    if (!errs.length) {
+      ban.className = "status-banner show ok";
+      ban.textContent = t("diagnosticsOk");
+    } else {
+      ban.className = "status-banner show";
+      ban.textContent = t("diagnosticsBad") + ": " + errs.map(errText).join(" · ");
+    }
+  }
+
+  function updateVarsLive() {
+    state.tags.forEach((tag) => {
+      const card = document.querySelector('.tag-card[data-tag="' + tag.name + '"]');
+      if (!card) return;
+      const live = tag.type === "BOOL" ? (tag.value ? t("on") : t("off"))
+        : tag.type === "INT" ? String(tag.value)
+        : ("ACC " + formatAcc(tag) + " / PRE " + formatPre(tag));
+      const typeEl = card.querySelector(".tag-type");
+      if (typeEl) typeEl.textContent = tag.type + " · " + live;
+      const sw = card.querySelector(".switch");
+      if (sw) {
+        sw.classList.toggle("on", !!tag.value);
+        if (sw.lastChild) sw.lastChild.textContent = tag.value ? t("on") : t("off");
+      }
+      const pbtn = card.querySelector(".pbtn");
+      if (pbtn) pbtn.classList.toggle("held", !!tag.value);
+      const lamp = card.querySelector(".lamp");
+      if (lamp) {
+        const col = LAMP_COLORS[tag.color] || LAMP_COLORS.green;
+        lamp.classList.toggle("on", !!tag.value);
+        lamp.style.color = col;
+        lamp.style.background = tag.value ? col : "#222";
+      }
+      const num = card.querySelector('input[type="number"]');
+      if (num && document.activeElement !== num && tag.type === "INT") num.value = tag.value;
+    });
+  }
+
+  function paintElemLive(el) {
+    if (el.type === "BRANCH") {
+      el.legs.forEach((leg) => leg.forEach(paintElemLive));
+      return;
+    }
+    const node = document.querySelector('[data-el="' + el.id + '"]');
+    if (!node) return;
+    const hot = !!el._hot && (COND.has(el.type) ? !!el._cond : true);
+    node.classList.toggle("hot", hot);
+    const tag = tagByName(el.tag);
+    const meta = node.querySelector(".meta");
+    if (meta) {
+      if (TIMERS.has(el.type) && tag) meta.textContent = "PRE " + formatPre(tag) + " · ACC " + formatAcc(tag);
+      else if ((el.type === "CTU" || el.type === "CTD") && tag) meta.textContent = "PRE " + tag.pre + " · ACC " + tag.acc;
+      else if (CMP.has(el.type)) meta.textContent = (el.srcA || "?") + "=" + getNum(el.srcA) + " , " + (el.srcB || "?") + "=" + getNum(el.srcB) + " · " + (condTrue(el) ? t("true") : t("false"));
+      else if (MATH.has(el.type)) meta.textContent = getNum(el.srcA) + " , " + (el.type === "MOV" ? "" : getNum(el.srcB) + " → ") + (el.dest || "?") + "=" + getNum(el.dest);
+    }
+    if (tag && TIMERS.has(el.type)) {
+      const badges = node.querySelectorAll(".badge");
+      if (badges[0]) badges[0].classList.toggle("on", !!tag.en);
+      if (badges[1]) badges[1].classList.toggle("on", !!tag.tt);
+      if (badges[2]) badges[2].classList.toggle("on", !!tag.dn);
+      const bar = node.querySelector(".bar > span");
+      if (bar) bar.style.width = (tag.pre ? clamp(tag.acc / tag.pre, 0, 1) * 100 : 0) + "%";
+    }
+    if (tag && (el.type === "CTU" || el.type === "CTD")) {
+      const badges = node.querySelectorAll(".badge");
+      if (badges[0]) badges[0].classList.toggle("on", !!tag.cu);
+      if (badges[1]) badges[1].classList.toggle("on", !!tag.cd);
+      if (badges[2]) badges[2].classList.toggle("on", !!tag.dn);
+    }
+  }
+
+  function updateLadderLive() {
+    state.rungs.forEach((rung) => {
+      const row = document.querySelector('.rung[data-rung="' + rung.id + '"]');
+      if (!row) return;
+      const wires = row.querySelectorAll(".rung-body > .wire");
+      let pwr = true;
+      if (wires[0]) wires[0].classList.toggle("hot", true);
+      rung.elements.forEach((el, i) => {
+        paintElemLive(el);
+        pwr = !!el._hot;
+        if (wires[i + 1]) wires[i + 1].classList.toggle("hot", pwr);
+      });
+      if (wires[rung.elements.length + 1]) wires[rung.elements.length + 1].classList.toggle("hot", !!rung._hot);
+      row.querySelectorAll(".branch").forEach((br, bi) => {
+        const found = [];
+        walkElems(rung.elements, (el) => { if (el.type === "BRANCH") found.push(el); });
+        if (found[bi]) br.classList.toggle("hot", !!found[bi]._hot);
+      });
+    });
+  }
+
+  function renderLive() {
+    applyChrome();
+    if (!document.querySelector(".tag-card") && state.tags.length) renderVars();
+    else updateVarsLive();
+    if (drag) updateLadderLive();
+    else renderLadder();
+    renderStatus();
+    $("scanLabel").textContent = t("scan") + ": " + state.scanCount;
+  }
+  function renderAll() {
+    applyChrome();
+    renderVars();
+    renderPalette();
+    renderLadder();
+    renderInspector();
+    renderStatus();
+    renderRadial();
+  }
+
+  function applyTransform() {
+    $("world").style.transform = "translate(" + state.panX + "px," + state.panY + "px) scale(" + state.zoom + ")";
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Tooltips, glossary, modals                                          */
+  /* ------------------------------------------------------------------ */
+  function showTip(el, x, y) {
+    const tip = $("tooltip");
+    const tx = elemText(el.type);
+    let extra = "";
+    if (el.tag) extra += "<div>" + el.tag + "</div>";
+    const tag = tagByName(el.tag);
+    if (tag) {
+      extra += "<div>" + t("live") + ": " + (tag.type === "BOOL" ? (tag.value ? t("on") : t("off")) : ("ACC " + tag.acc)) + "</div>";
+      if (tag.pre) extra += "<div>" + t("preset") + ": " + tag.pre + "</div>";
+    }
+    tip.innerHTML = "<strong>" + tx[0] + "</strong><div>" + tx[1] + "</div>" + extra;
+    tip.classList.add("show");
+    tip.style.left = clamp(x + 12, 8, window.innerWidth - 280) + "px";
+    tip.style.top = clamp(y + 12, 8, window.innerHeight - 140) + "px";
+  }
+  function hideTip() { $("tooltip").classList.remove("show"); }
+
+  function openModal(html) {
+    $("modal").innerHTML = html;
+    $("modalBack").hidden = false;
+    $("modalBack").classList.add("open");
+  }
+  function closeModal() {
+    $("modalBack").classList.remove("open");
+    $("modalBack").hidden = true;
+  }
+
+  function openGlossary() {
+    const items = Object.keys(ELEM_I18N).map((type) => {
+      const tx = elemText(type);
+      const use = GLOSS_USE[type][state.lang];
+      return "<div class='gloss-item' data-g='" + (tx[0] + " " + tx[1] + " " + type).toLowerCase() + "'><strong>" + symbolOf(type) + " · " + tx[0] + "</strong><div>" + tx[1] + "</div><div>" + t("typical") + ": " + use + "</div></div>";
+    }).join("");
+    openModal("<h2>" + t("glossaryTitle") + "</h2><input id='glossSearch' type='search' placeholder='" + t("search") + "' style='width:100%;min-height:48px'><div id='glossList'>" + items + "</div><div class='modal-actions'><button type='button' id='modalClose'>" + t("close") + "</button></div>");
+    $("modalClose").onclick = closeModal;
+    $("glossSearch").oninput = (e) => {
+      const q = e.target.value.toLowerCase();
+      $("glossList").querySelectorAll(".gloss-item").forEach((n) => { n.style.display = n.dataset.g.includes(q) ? "" : "none"; });
+    };
+  }
+
+  function openTemplates() {
+    const cards = TEMPLATES.map((tp) => "<button type='button' class='template-card' data-tid='" + tp.id + "'><strong>" + tp.title[state.lang] + "</strong><div>" + tp.desc[state.lang] + "</div></button>").join("");
+    openModal("<h2>" + t("templatesTitle") + "</h2><div class='template-grid'>" + cards + "</div><div class='modal-actions'><button type='button' id='modalClose'>" + t("close") + "</button></div>");
+    $("modalClose").onclick = closeModal;
+    $("modal").querySelectorAll("[data-tid]").forEach((b) => b.addEventListener("click", () => { loadTemplate(b.dataset.tid); closeModal(); }));
+  }
+
+  function openErrors() {
+    const errs = diagnose();
+    const body = errs.length ? "<ul>" + errs.map((e) => "<li>" + errText(e) + "</li>").join("") + "</ul>" : "<p>" + t("noErrors") + "</p>";
+    openModal("<h2>" + t("errorsTitle") + "</h2>" + body + "<div class='modal-actions'><button type='button' id='modalClose'>" + t("close") + "</button></div>");
+    $("modalClose").onclick = closeModal;
+  }
+
+  function openClear() {
+    openModal("<h2>" + t("clearTitle") + "</h2><p>" + t("clearBody") + "</p><div class='modal-actions'><button type='button' id='modalCancel'>" + t("cancel") + "</button><button type='button' class='danger' id='modalOk'>" + t("confirm") + "</button></div>");
+    $("modalCancel").onclick = closeModal;
+    $("modalOk").onclick = () => {
+      state.tags = []; state.rungs = [makeRung([])]; state.hintTag = null;
+      autosave(); closeModal(); renderAll();
+    };
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Drag, pan, zoom, radial                                             */
+  /* ------------------------------------------------------------------ */
+  let drag = null;
+  function bindDragNew(node, type) {
+    node.addEventListener("pointerdown", (ev) => {
+      if (ev.button && ev.button !== 0) return;
+      drag = { kind: "new", type, x: ev.clientX, y: ev.clientY, moved: false };
+      node.setPointerCapture(ev.pointerId);
+    });
+  }
+  function bindDragElement(node, el, rungId, path) {
+    node.addEventListener("pointerdown", (ev) => {
+      if (ev.target.classList.contains("info-badge")) return;
+      drag = { kind: "move", el, rungId, path, x: ev.clientX, y: ev.clientY, moved: false };
+      node.setPointerCapture(ev.pointerId);
+    });
+  }
+
+  function onPointerMove(ev) {
+    if (drag) {
+      if (Math.hypot(ev.clientX - drag.x, ev.clientY - drag.y) > 8) drag.moved = true;
+      if (drag.moved) {
+        const g = $("ghost");
+        g.hidden = false;
+        g.style.left = ev.clientX + "px";
+        g.style.top = ev.clientY + "px";
+        g.textContent = symbolOf(drag.kind === "new" ? drag.type : drag.el.type);
+        document.querySelectorAll(".slot.over, .trash.over").forEach((n) => n.classList.remove("over"));
+        const hit = document.elementFromPoint(ev.clientX, ev.clientY);
+        if (hit && hit.classList.contains("slot")) hit.classList.add("over");
+        if (hit && (hit.id === "trashZone" || hit.closest("#trashZone"))) $("trashZone").classList.add("over");
+      }
+      return;
+    }
+    if (pan) {
+      state.panX = pan.x + (ev.clientX - pan.sx);
+      state.panY = pan.y + (ev.clientY - pan.sy);
+      applyTransform();
+    }
+    if (pinch && pointers.size === 2) {
+      const pts = [...pointers.values()];
+      const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      const cx = (pts[0].x + pts[1].x) / 2, cy = (pts[0].y + pts[1].y) / 2;
+      const factor = dist / pinch.dist;
+      zoomAt(cx, cy, pinch.zoom * factor);
+    }
+  }
+
+  function onPointerUp(ev) {
+    if (drag && drag.moved) {
+      const hit = document.elementFromPoint(ev.clientX, ev.clientY);
+      const trash = hit && (hit.id === "trashZone" || (hit.closest && hit.closest("#trashZone")));
+      if (trash && drag.kind === "move") removeElem(drag.el.id);
+      else if (hit && hit.classList.contains("slot")) dropOnSlot(hit, drag);
+      $("ghost").hidden = true;
+      document.querySelectorAll(".slot.over, .trash.over").forEach((n) => n.classList.remove("over"));
+      autosave(); renderAll();
+    }
+    drag = null;
+    pan = null;
+    $("stage").classList.remove("panning");
+  }
+
+  function listAt(rung, path) {
+    if (path.length === 1) return rung.elements;
+    // path like [branchIndex, 'L', legIndex, elemIndex]
+    let list = rung.elements;
+    for (let i = 0; i < path.length - 1; i++) {
+      const p = path[i];
+      if (p === "L") continue;
+      if (typeof p === "number" && list[p] && list[p].type === "BRANCH" && path[i + 1] === "L") {
+        list = list[p].legs[path[i + 2]];
+        i += 2;
+      }
+    }
+    return list;
+  }
+
+  function dropOnSlot(slot, d) {
+    const rung = state.rungs.find((r) => r.id === slot.dataset.rung);
+    if (!rung) return;
+    const path = JSON.parse(slot.dataset.path);
+    const list = listAt(rung, path);
+    let idx = path[path.length - 1];
+    if (d.kind === "move") {
+      const from = findElem(d.el.id);
+      if (from && from.list === list && from.index < idx) idx -= 1;
+      removeElem(d.el.id);
+    }
+    const el = d.kind === "new" ? createPlaced(d.type) : d.el;
+    list.splice(idx, 0, el);
+  }
+
+  function createPlaced(type) {
+    if (type === "BRANCH") return { id: uid("br"), type: "BRANCH", legs: [[], []] };
+    const el = makeElem(type);
+    if (["NO", "NC", "OTE", "SET", "RST"].includes(type)) el.tag = (state.tags.find((x) => x.type === "BOOL") || {}).name || "";
+    if (TIMERS.has(type)) el.tag = (state.tags.find((x) => x.type === "TIMER") || {}).name || "";
+    if (type === "CTU" || type === "CTD") el.tag = (state.tags.find((x) => x.type === "COUNTER") || {}).name || "";
+    if (type === "RES") el.tag = (state.tags.find((x) => x.type === "TIMER" || x.type === "COUNTER") || {}).name || "";
+    if (CMP.has(type) || MATH.has(type)) {
+      const n = state.tags.find((x) => x.type === "INT");
+      el.srcA = n ? n.name : "0";
+      el.srcB = "0";
+      el.dest = n ? n.name : "";
+    }
+    return el;
+  }
+
+  function findElem(id, elements, rung) {
+    elements = elements || null;
+    const search = (list, r) => {
+      for (let i = 0; i < list.length; i++) {
+        if (list[i].id === id) return { el: list[i], list, index: i, rung: r };
+        if (list[i].type === "BRANCH") {
+          for (const leg of list[i].legs) {
+            const f = search(leg, r);
+            if (f) return f;
+          }
+        }
+      }
+      return null;
+    };
+    if (elements) return search(elements, rung);
+    for (const r of state.rungs) {
+      const f = search(r.elements, r);
+      if (f) return f;
+    }
+    return null;
+  }
+  function removeElem(id) {
+    const f = findElem(id);
+    if (f) f.list.splice(f.index, 1);
+  }
+
+  let pan = null;
+  let pinch = null;
+  const pointers = new Map();
+
+  function zoomAt(cx, cy, next) {
+    const stage = $("stage").getBoundingClientRect();
+    const x = cx - stage.left, y = cy - stage.top;
+    const z = clamp(next, 0.4, 2.6);
+    const wx = (x - state.panX) / state.zoom;
+    const wy = (y - state.panY) / state.zoom;
+    state.zoom = z;
+    state.panX = x - wx * z;
+    state.panY = y - wy * z;
+    applyTransform();
+  }
+  function fitView() {
+    state.zoom = 1; state.panX = 16; state.panY = 12; applyTransform();
+  }
+
+  function renderRadial() {
+    const rad = $("radial");
+    const cats = [
+      [t("contacts"), ["NO", "NC", "OTE", "SET", "RST", "BRANCH"]],
+      [t("timers"), ["TON", "TOF", "RTO", "RES"]],
+      [t("counters"), ["CTU", "CTD", "RES"]],
+      [t("compare"), ["EQU", "NEQ", "GRT", "GEQ", "LES", "LEQ"]],
+      [t("math"), ["ADD", "SUB", "MUL", "DIV", "MOV"]]
+    ];
+    rad.innerHTML = cats.map((c) => "<h3>" + c[0] + "</h3><div class='grid'>" + c[1].map((tp) => "<button type='button' data-add='" + tp + "'>" + symbolOf(tp) + "</button>").join("") + "</div>").join("");
+    rad.querySelectorAll("[data-add]").forEach((b) => b.addEventListener("click", () => {
+      const rung = state.rungs.find((r) => r.id === state.selectedRung) || state.rungs[state.rungs.length - 1];
+      if (!rung) return;
+      rung.elements.push(createPlaced(b.dataset.add));
+      rad.classList.remove("open");
+      autosave(); renderAll();
+    }));
+  }
+
+  function openRadial(x, y) {
+    const rad = $("radial");
+    const stage = $("stage").getBoundingClientRect();
+    rad.style.left = clamp(x - stage.left, 8, stage.width - 290) + "px";
+    rad.style.top = clamp(y - stage.top, 8, stage.height - 280) + "px";
+    rad.classList.add("open");
+  }
+
+  function bindLongPress(node, el) {
+    let timer = 0;
+    node.addEventListener("pointerdown", (ev) => {
+      timer = setTimeout(() => showTip(el, ev.clientX, ev.clientY), 500);
+    });
+    const clear = () => clearTimeout(timer);
+    node.addEventListener("pointerup", clear);
+    node.addEventListener("pointercancel", clear);
+    node.addEventListener("pointermove", clear);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Idle hint                                                           */
+  /* ------------------------------------------------------------------ */
+  function markInteract() { state.idleAt = performance.now(); state.hintStarted = 0; clearHint(); }
+  function clearHint() {
+    document.querySelectorAll(".hint-blink").forEach((n) => n.classList.remove("hint-blink"));
+  }
+  function scheduleHint() {
+    state.idleAt = performance.now();
+  }
+  function tickHint(now) {
+    if (!state.hintTag) return;
+    if (now - state.idleAt < 3000) return;
+    if (!state.hintStarted) state.hintStarted = now;
+    if (now - state.hintStarted > 3500) { clearHint(); state.hintTag = null; return; }
+    const card = document.querySelector('.tag-card[data-tag="' + state.hintTag + '"]');
+    if (card && !card.classList.contains("hint-blink")) {
+      card.classList.add("hint-blink");
+      const btn = card.querySelector("button, .switch, .pbtn");
+      if (btn) btn.classList.add("hint-blink");
+    }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Main loop                                                           */
+  /* ------------------------------------------------------------------ */
+  function loop(now) {
+    if (!state.lastScan) state.lastScan = now;
+    const dt = Math.min(80, now - state.lastScan);
+    state.lastScan = now;
+    if (state.running) {
+      state.accTime += dt;
+      while (state.accTime >= SCAN_MS) {
+        scanOnce(SCAN_MS);
+        state.accTime -= SCAN_MS;
+      }
+      renderLive();
+    }
+    tickHint(now);
+    requestAnimationFrame(loop);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Events                                                              */
+  /* ------------------------------------------------------------------ */
+  function bindUi() {
+    $("btnLang").onclick = () => { state.lang = state.lang === "en" ? "he" : "en"; autosave(); renderAll(); };
+    $("btnTheme").onclick = () => { state.theme = state.theme === "crt" ? "neon" : "crt"; autosave(); renderAll(); };
+    $("btnRun").onclick = () => { state.running = !state.running; applyChrome(); };
+    $("btnStep").onclick = () => { scanOnce(SCAN_MS); renderLive(); };
+    $("btnTemplates").onclick = openTemplates;
+    $("btnGlossary").onclick = openGlossary;
+    $("btnErrors").onclick = openErrors;
+    $("btnSave").onclick = () => { autosave(); $("statusBanner").textContent = t("saved"); };
+    $("btnExport").onclick = () => {
+      const blob = new Blob([JSON.stringify(snapshot(), null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = t("fileExport"); a.click();
+    };
+    $("btnImport").onclick = () => $("fileImport").click();
+    $("fileImport").onchange = (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      const rd = new FileReader();
+      rd.onload = () => {
+        try { loadSnapshot(JSON.parse(rd.result)); renderAll(); }
+        catch (err) { alert(t("importBad")); }
+      };
+      rd.readAsText(f);
+    };
+    $("btnClear").onclick = openClear;
+    $("btnAddTag").onclick = () => {
+      const name = $("newTagName").value.trim();
+      if (!name || tagByName(name)) return;
+      state.tags.push(makeTag({ name, type: $("newTagType").value, control: $("newTagType").value === "BOOL" ? "switch" : "numeric" }));
+      $("newTagName").value = "";
+      autosave(); renderAll();
+    };
+    $("btnAddRung").onclick = () => { state.rungs.push(makeRung([])); autosave(); renderAll(); };
+    $("btnInsertRung").onclick = () => {
+      const i = Math.max(0, state.rungs.findIndex((r) => r.id === state.selectedRung));
+      state.rungs.splice(i + 1, 0, makeRung([]));
+      autosave(); renderAll();
+    };
+    $("btnZoomIn").onclick = () => zoomAt(window.innerWidth / 2, window.innerHeight / 2, state.zoom * 1.15);
+    $("btnZoomOut").onclick = () => zoomAt(window.innerWidth / 2, window.innerHeight / 2, state.zoom / 1.15);
+    $("btnFit").onclick = fitView;
+    $("btnDrawer").onclick = () => {
+      const open = $("varsPanel").classList.toggle("open");
+      $("btnDrawer").setAttribute("aria-expanded", open ? "true" : "false");
+    };
+    $("fab").onclick = (e) => openRadial(e.clientX, e.clientY);
+    $("modalBack").addEventListener("click", (e) => { if (e.target.id === "modalBack") closeModal(); });
+
+    const stage = $("stage");
+    stage.addEventListener("pointerdown", (ev) => {
+      pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+      if (pointers.size === 2) {
+        const pts = [...pointers.values()];
+        pinch = { dist: Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y), zoom: state.zoom };
+        pan = null;
+        return;
+      }
+      if (ev.target === stage || ev.target.id === "world" || ev.target.classList.contains("rung-body") || ev.target.classList.contains("wire")) {
+        pan = { sx: ev.clientX, sy: ev.clientY, x: state.panX, y: state.panY };
+        stage.classList.add("panning");
+      }
+      markInteract();
+    });
+    stage.addEventListener("pointermove", (ev) => {
+      if (pointers.has(ev.pointerId)) pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+      onPointerMove(ev);
+    });
+    const endPtr = (ev) => {
+      pointers.delete(ev.pointerId);
+      if (pointers.size < 2) pinch = null;
+      onPointerUp(ev);
+    };
+    stage.addEventListener("pointerup", endPtr);
+    stage.addEventListener("pointercancel", endPtr);
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointerup", onPointerUp);
+    stage.addEventListener("wheel", (ev) => {
+      ev.preventDefault();
+      zoomAt(ev.clientX, ev.clientY, state.zoom * (ev.deltaY < 0 ? 1.08 : 0.92));
+    }, { passive: false });
+    stage.addEventListener("contextmenu", (ev) => { ev.preventDefault(); openRadial(ev.clientX, ev.clientY); });
+    let pressT = 0;
+    stage.addEventListener("pointerdown", (ev) => {
+      pressT = setTimeout(() => openRadial(ev.clientX, ev.clientY), 650);
+    });
+    stage.addEventListener("pointerup", () => clearTimeout(pressT));
+    stage.addEventListener("pointermove", () => clearTimeout(pressT));
+
+    window.addEventListener("keydown", (ev) => {
+      if (ev.key === "+" || ev.key === "=" || ev.code === "NumpadAdd") { ev.preventDefault(); zoomAt(innerWidth / 2, innerHeight / 2, state.zoom * 1.15); }
+      if (ev.key === "-" || ev.code === "NumpadSubtract") { ev.preventDefault(); zoomAt(innerWidth / 2, innerHeight / 2, state.zoom / 1.15); }
+      if (ev.key === "0") fitView();
+      if (ev.key === " ") { ev.preventDefault(); state.running = !state.running; applyChrome(); }
+      if (ev.key === ".") { scanOnce(SCAN_MS); renderLive(); }
+      if (ev.key === "Escape") { closeModal(); $("radial").classList.remove("open"); hideTip(); }
+      if (ev.key === "Delete" && state.selected) { removeElem(state.selected.id); autosave(); renderAll(); }
+    });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Public test API                                                     */
+  /* ------------------------------------------------------------------ */
+  window.PLC = {
+    state,
+    loadTemplate,
+    scanOnce,
+    advance(ms) {
+      const steps = Math.max(1, Math.round(ms / SCAN_MS));
+      for (let i = 0; i < steps; i++) scanOnce(SCAN_MS);
+      renderLive();
+    },
+    setTag(name, value) {
+      const tag = tagByName(name);
+      if (!tag) return;
+      if (tag.type === "BOOL") tag.value = !!value;
+      else if (tag.type === "INT") tag.value = Number(value) || 0;
+    },
+    pulse(name) {
+      this.setTag(name, true); scanOnce(SCAN_MS); this.setTag(name, false); scanOnce(SCAN_MS);
+    },
+    getTag(name) {
+      const { mem } = memberOf(name);
+      if (mem) return mem === "ACC" || mem === "PRE" ? getNum(name) : getBool(name);
+      const tag = tagByName(name);
+      if (!tag) return undefined;
+      if (tag.type === "BOOL") return !!tag.value;
+      if (tag.type === "INT") return tag.value;
+      return { acc: tag.acc, pre: tag.pre, dn: tag.dn, tt: tag.tt, en: tag.en };
+    },
+    diagnose,
+    setLang(lang) { state.lang = lang; renderAll(); },
+    setTheme(theme) { state.theme = theme; renderAll(); },
+    snapshot
+  };
+
+  /* ------------------------------------------------------------------ */
+  /* Boot                                                                */
+  /* ------------------------------------------------------------------ */
+  function boot() {
+    bindUi();
+    let restored = false;
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) { loadSnapshot(JSON.parse(raw)); restored = true; }
+    } catch (e) { restored = false; }
+    if (!restored) loadTemplate(2);
+    else renderAll();
+    requestAnimationFrame(loop);
+  }
+  boot();
+})();
+</script>
+</body>
+</html>
