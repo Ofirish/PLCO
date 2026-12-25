@@ -17,6 +17,9 @@ The app is one self-contained `index.html`. There are no CDNs, fonts, or build s
 - Instant English (LTR) / Hebrew (RTL) toggle; the ladder itself stays LTR; the product name stays **PLCO** in both languages
 - Glossary, live diagnostics, 20 ready-to-simulate templates, idle hint highlighting
 - Auto-save to `localStorage` (`plco.design.v1`), manual Save, JSON export/import (`plco-design.json`, including device types), Clear All with confirmation
+- Component palette at the top, ladder in the middle, and Controls panel at the bottom
+- Help modal in English and Hebrew, plus a scan counter that explains each PLC scan cycle
+- The simulator starts paused; press Run to scan
 - Large type and ≥44×44 px hit targets for phone and tablet use
 
 ## Run locally

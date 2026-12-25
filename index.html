@@ -83,7 +83,7 @@ button.primary { border-color: var(--line); box-shadow: var(--hot-glow); }
 button.danger { border-color: var(--bad); color: #fff; }
 .app {
   display: grid;
-  grid-template-rows: auto auto 1fr auto auto auto;
+  grid-template-rows: auto auto auto minmax(220px, 1fr) auto auto;
   height: 100%;
   height: 100dvh;
 }
@@ -126,17 +126,75 @@ header h1 {
 .status-banner.ok { background: #0d2a16; color: #c8ffd8; border-color: var(--ok); }
 .workspace {
   display: grid;
-  grid-template-columns: minmax(280px, 340px) 1fr;
-  min-height: 0;
+  grid-template-columns: 1fr;
+  min-height: 220px;
   position: relative;
   overflow: hidden;
 }
+.stage-wrap { height: 100%; }
+.controls-dock {
+  background: var(--panel);
+  border-top: 2px solid var(--line-dim);
+  display: flex;
+  flex-direction: column;
+  max-height: 24vh;
+  min-height: 0;
+}
+.controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 8px;
+  border-bottom: 2px solid var(--line-dim);
+}
+.controls-bar h2 { margin: 0; font-size: 1.05rem; }
+.run-btn {
+  min-width: 140px;
+  min-height: 56px;
+  font-size: 1.25rem;
+  font-weight: 900;
+}
+.run-btn.is-paused {
+  border-color: var(--warn);
+  box-shadow: 0 0 0 3px rgba(255, 210, 74, .35);
+}
+.scan-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+  padding-inline-end: 28px;
+}
+.scan-info {
+  position: static;
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  min-height: 32px;
+}
+.help-hint {
+  position: fixed;
+  z-index: 25;
+  inset-inline-end: 16px;
+  top: 72px;
+  max-width: min(420px, calc(100vw - 24px));
+  background: var(--panel);
+  border: 3px solid var(--focus);
+  border-radius: 14px;
+  padding: 14px;
+  box-shadow: var(--shadow);
+  font-size: 1.1rem;
+}
+.help-hint p { margin: 0 0 10px; }
+.help-modal h3 { margin: 16px 0 6px; font-size: 1.2rem; }
+.help-modal p, .help-modal li { font-size: 1.08rem; }
 .vars-panel {
   background: var(--panel);
-  border-inline-end: 2px solid var(--line-dim);
   display: flex;
   flex-direction: column;
   min-height: 0;
+  flex: 1;
 }
 .vars-panel h2, .palette h2 {
   margin: 0;
@@ -151,7 +209,16 @@ header h1 {
   padding: 8px;
   border-bottom: 2px solid var(--line-dim);
 }
-.vars-list { overflow: auto; padding: 8px; flex: 1; }
+.vars-list {
+  overflow: auto;
+  padding: 8px;
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-content: flex-start;
+}
+.tag-card { min-width: min(260px, 100%); flex: 1 1 240px; margin-bottom: 0; }
 .tag-card {
   background: var(--bg2);
   border: 2px solid var(--line-dim);
@@ -418,8 +485,8 @@ header h1 {
 @keyframes hint { 50% { outline-color: transparent; box-shadow: none; } }
 .palette {
   background: var(--panel);
-  border-top: 2px solid var(--line-dim);
-  max-height: 28vh;
+  border-bottom: 2px solid var(--line-dim);
+  max-height: 16vh;
   display: flex;
   flex-direction: column;
 }
@@ -521,36 +588,22 @@ header h1 {
 /* Author display rules such as .elem { display:flex } must not override the hidden attribute. */
 [hidden] { display: none !important; }
 @media (max-width: 980px) {
-  .workspace { grid-template-columns: 1fr; }
-  .vars-panel {
-    position: absolute;
-    z-index: 6;
-    top: 0; bottom: 0;
-    inset-inline-start: 0;
-    width: min(360px, 92vw);
-    transform: translateX(-110%);
-    transition: transform .2s ease, visibility .2s ease;
-    box-shadow: var(--shadow);
-    visibility: hidden;
-    pointer-events: none;
-  }
-  html[dir="rtl"] .vars-panel { transform: translateX(110%); }
-  .vars-panel.open, html[dir="rtl"] .vars-panel.open {
-    transform: none;
-    visibility: visible;
-    pointer-events: auto;
-  }
   .drawer-toggle { display: inline-flex; }
   .stage-wrap { position: relative; }
-  .palette { max-height: 34vh; }
+  .palette { max-height: 18vh; }
+  .controls-dock { max-height: 28vh; }
+  .plant { max-height: 14vh; }
+  .controls-dock.collapsed .vars-panel { display: none; }
   header h1 { font-size: 1.1rem; }
 }
 @media (max-width: 640px) {
   :root { --font: 17px; }
   .header-actions button { padding: 8px 10px; }
   .world { min-width: 820px; }
-  .palette { max-height: 28vh; }
-  .stage { min-height: 42vh; }
+  .palette { max-height: 18vh; }
+  .stage { min-height: 28vh; }
+  .controls-dock { max-height: 26vh; }
+  .plant { max-height: 12vh; }
 }
 
 /* Device visuals and Plant / Machine view */
@@ -575,7 +628,7 @@ header h1 {
 .plant {
   background: var(--panel);
   border-top: 2px solid var(--line-dim);
-  max-height: 28vh;
+  max-height: 16vh;
   display: flex; flex-direction: column;
   min-height: 0;
 }
@@ -678,7 +731,7 @@ header h1 {
 .device.on.device-relay .arm { transform: rotate(-18deg); transform-origin: 18px 40px; transition: transform .15s ease; }
 .device-mini.on .rotor { animation: spin 0.8s linear infinite; transform-origin: 14px 14px; }
 @media (max-width: 640px) {
-  .plant { max-height: 26vh; }
+  .plant { max-height: 14vh; }
   .device { width: 64px; height: 64px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -695,14 +748,12 @@ header h1 {
 <body>
 <div class="app">
   <header class="app-header">
-    <button class="drawer-toggle" id="btnDrawer" type="button" aria-expanded="false">☰</button>
     <h1 id="appTitle">PLCO</h1>
-    <span class="app-version" id="appVersion" title="Build">v1.3.0</span>
+    <span class="app-version" id="appVersion" title="Build">v1.4.0</span>
     <div class="header-actions">
       <button type="button" id="btnLang">עברית</button>
       <button type="button" id="btnTheme">Theme</button>
-      <button type="button" id="btnRun" class="primary">Run</button>
-      <button type="button" id="btnStep">Step</button>
+      <button type="button" id="btnHelp">Help</button>
       <button type="button" id="btnTemplates">Templates</button>
       <button type="button" id="btnGlossary">Glossary</button>
       <button type="button" id="btnErrors">Errors</button>
@@ -713,21 +764,11 @@ header h1 {
     </div>
   </header>
   <div class="status-banner" id="statusBanner" role="status"></div>
+  <div class="palette" id="palettePanel">
+    <div class="palette-tabs" id="paletteTabs"></div>
+    <div class="palette-items" id="paletteItems"></div>
+  </div>
   <div class="workspace">
-    <aside class="vars-panel" id="varsPanel">
-      <h2 id="varsTitle">Variables</h2>
-      <div class="vars-toolbar">
-        <select id="newTagType" aria-label="Tag type">
-          <option value="BOOL">BOOL</option>
-          <option value="INT">INT</option>
-          <option value="TIMER">TIMER</option>
-          <option value="COUNTER">COUNTER</option>
-        </select>
-        <input id="newTagName" type="text" maxlength="24" placeholder="Tag name">
-        <button type="button" id="btnAddTag">Add</button>
-      </div>
-      <div class="vars-list" id="varsList"></div>
-    </aside>
     <section class="stage-wrap">
       <div class="canvas-toolbar">
         <button type="button" id="btnZoomOut" aria-label="Zoom out">−</button>
@@ -735,7 +776,11 @@ header h1 {
         <button type="button" id="btnFit">Fit</button>
         <button type="button" id="btnAddRung">+ Add Rung</button>
         <button type="button" id="btnInsertRung">Insert Rung</button>
-        <span id="scanLabel">Scan: 0</span>
+        <span class="scan-box" id="scanBox">
+          <span id="scanLabel">Scans: 0</span>
+          <span id="scanRate">20 ms/scan</span>
+          <button type="button" class="info-badge scan-info" id="scanInfo" aria-label="Scan help">i</button>
+        </span>
       </div>
       <div class="inspector" id="inspector"></div>
       <div class="stage" id="stage">
@@ -753,10 +798,32 @@ header h1 {
     </div>
     <div class="plant-body" id="plantBody"></div>
   </section>
-  <div class="palette">
-    <div class="palette-tabs" id="paletteTabs"></div>
-    <div class="palette-items" id="paletteItems"></div>
-  </div>
+  <section class="controls-dock" id="controlsDock">
+    <div class="controls-bar">
+      <button type="button" id="btnRun" class="run-btn primary">Run</button>
+      <button type="button" id="btnStep">Step</button>
+      <button type="button" class="drawer-toggle" id="btnDrawer" aria-expanded="true">Controls</button>
+      <h2 id="varsTitle">Variables</h2>
+    </div>
+    <aside class="vars-panel open" id="varsPanel">
+      <div class="vars-toolbar">
+        <select id="newTagType" aria-label="Tag type">
+          <option value="BOOL">BOOL</option>
+          <option value="INT">INT</option>
+          <option value="TIMER">TIMER</option>
+          <option value="COUNTER">COUNTER</option>
+        </select>
+        <input id="newTagName" type="text" maxlength="24" placeholder="Tag name">
+        <button type="button" id="btnAddTag">Add</button>
+      </div>
+      <div class="vars-list" id="varsList"></div>
+    </aside>
+  </section>
+</div>
+<div class="help-hint" id="helpHint" hidden>
+  <p id="helpHintText">New here? Open Help for a quick start.</p>
+  <button type="button" id="btnHelpHintOpen">Help</button>
+  <button type="button" id="btnHelpHintOk">Got it</button>
 </div>
 
 <div class="modal-back" id="modalBack" hidden>
@@ -774,7 +841,8 @@ header h1 {
   /* Constants and helpers                                               */
   /* ------------------------------------------------------------------ */
   const STORAGE_KEY = "plco.design.v1";
-  const APP_VERSION = "v1.3.0";
+  const APP_VERSION = "v1.4.0";
+  const HELP_HINT_KEY = "plco.helpHintSeen";
   const SCAN_MS = 20;
   const LAMP_COLORS = {
     red: "#ff3b3b", green: "#3dff7a", amber: "#ffbf3b", blue: "#3b8bff",
@@ -844,7 +912,33 @@ header h1 {
       dev_valve: "Solenoid valve", dev_diverter: "Diverter gate",
       dev_buzzer: "Buzzer / horn", dev_heater: "Heater",
       dev_traffic: "Traffic light", dev_tank: "Tank", dev_relay: "Relay / contactor",
-      sensor: "Sensor"
+      sensor: "Sensor",
+      help: "Help",
+      helpTitle: "PLCO Help",
+      helpHint: "New here? Open Help for a quick start.",
+      helpHintOk: "Got it",
+      controls: "Controls",
+      hideControls: "Hide controls",
+      showControls: "Show controls",
+      scanRate: "ms/scan",
+      scanHelpTitle: "Scan counter",
+      scanHelp: "This counts completed PLC scan cycles. Each scan reads the inputs, solves every rung from top to bottom and left to right, then writes the outputs. The rate shows the target time of one scan.",
+      helpQuick: "Quick start",
+      helpQuickBody: "Open Templates and load a circuit. The PLC starts paused. Press Run, then use the switches and pushbuttons in the Controls panel at the bottom.",
+      helpBuild: "Build a rung",
+      helpBuildBody: "Drag an instruction from the palette at the top onto a rung slot. Use OR BRANCH for parallel paths. Drag an element to Trash to delete it. Add Rung and Insert Rung create new rungs.",
+      helpView: "Zoom and pan",
+      helpViewBody: "Use the mouse wheel, the + and − buttons, or pinch to zoom. Drag empty canvas space, or use one finger, to pan. Fit resets the view.",
+      helpRun: "Run, Pause, Step, and scans",
+      helpRunBody: "Run starts continuous scanning. Pause stops it. Step runs one scan. The scan counter is the number of completed scans. Each scan reads inputs, solves the ladder, and writes outputs.",
+      helpVars: "Controls panel",
+      helpVarsBody: "A switch stays ON or OFF. A pushbutton is ON only while held. Output devices show lamps, motors, and other machine visuals. Tap the color swatch to change the glow, and pick a device type.",
+      helpErrors: "Errors",
+      helpErrorsBody: "The status banner and Errors panel list problems such as missing tags, double coils, and divide-by-zero.",
+      helpSave: "Save, export, import",
+      helpSaveBody: "The design auto-saves in this browser. Save writes it now. Export downloads a JSON file. Import restores a JSON file after checking it.",
+      helpKeys: "Keyboard",
+      helpKeysBody: "+ or − zooms, 0 fits the screen, Space runs or pauses, . steps one scan, Delete removes the selected element, and Esc closes menus."
     },
     he: {
       title: "PLCO",
@@ -896,7 +990,33 @@ header h1 {
       dev_valve: "שסתום סולנואיד", dev_diverter: "שער מסיט",
       dev_buzzer: "זמזם / צופר", dev_heater: "גוף חימום",
       dev_traffic: "רמזור", dev_tank: "מכל", dev_relay: "ממסר / מגען",
-      sensor: "חיישן"
+      sensor: "חיישן",
+      help: "עזרה",
+      helpTitle: "עזרה של PLCO",
+      helpHint: "חדשים כאן? פתחו את העזרה להתחלה מהירה.",
+      helpHintOk: "הבנתי",
+      controls: "בקרות",
+      hideControls: "הסתר בקרות",
+      showControls: "הצג בקרות",
+      scanRate: "מ״ש לסריקה",
+      scanHelpTitle: "מונה הסריקות",
+      scanHelp: "המונה סופר מחזורי סריקה שהושלמו. בכל סריקה נקראות הכניסות, הסולם נפתר מלמעלה למטה ומשמאל לימין, ואז נכתבות היציאות. הקצב מציג את זמן היעד של סריקה אחת.",
+      helpQuick: "התחלה מהירה",
+      helpQuickBody: "פתחו תבניות וטענו מעגל. הבקר מתחיל במצב השהיה. לחצו הרצה, ואז השתמשו במתגים ובלחצנים בלוח הבקרות למטה.",
+      helpBuild: "בניית שלב",
+      helpBuildBody: "גררו פקודה מהפלטה למעלה אל משבצת בשלב. השתמשו בענף OR לנתיבים מקבילים. גררו רכיב לאשפה כדי למחוק. הוסף שלב והוסף שלב באמצע יוצרים שלבים חדשים.",
+      helpView: "הגדלה והזזה",
+      helpViewBody: "השתמשו בגלגלת, בכפתורי + ו־− או בצביטה כדי להגדיל. גררו שטח ריק, או השתמשו באצבע אחת, כדי להזיז. התאם מחזיר את התצוגה.",
+      helpRun: "הרצה, השהיה, צעד וסריקות",
+      helpRunBody: "הרצה מתחילה סריקה רציפה. השהיה עוצרת. צעד מריץ סריקה אחת. מונה הסריקות הוא מספר הסריקות שהושלמו. כל סריקה קוראת כניסות, פותרת את הסולם וכותבת יציאות.",
+      helpVars: "לוח הבקרות",
+      helpVarsBody: "מתג נשאר פועל או כבוי. לחצן פועל רק כל עוד מחזיקים אותו. התקני היציאה מציגים נורות, מנועים ותצוגות מכונה אחרות. לחצו על דוגמית הצבע כדי לשנות את הזוהר, ובחרו סוג התקן.",
+      helpErrors: "שגיאות",
+      helpErrorsBody: "פס המצב ולוח השגיאות מציגים בעיות כמו תגים חסרים, סליל כפול וחלוקה באפס.",
+      helpSave: "שמירה, ייצוא וייבוא",
+      helpSaveBody: "התכנון נשמר אוטומטית בדפדפן. שמירה כותבת אותו עכשיו. ייצוא מוריד קובץ JSON. ייבוא משחזר קובץ JSON אחרי בדיקה.",
+      helpKeys: "מקלדת",
+      helpKeysBody: "+ או − משנים הגדלה, 0 מתאים למסך, רווח מריץ או משהה, נקודה מבצעת צעד, Delete מוחק את הרכיב הנבחר, ו־Esc סוגר תפריטים."
     }
   };
 
@@ -958,7 +1078,8 @@ header h1 {
   const state = {
     lang: "en",
     theme: "crt",
-    running: true,
+    running: false,
+    scanMs: 20,
     scanCount: 0,
     zoom: 1,
     panX: 20,
@@ -1298,12 +1419,14 @@ header h1 {
   }
 
   function scanOnce(dt) {
+    const t0 = performance.now();
     state.rungs.forEach((rung) => {
       rung._hot = evalSeries(rung.elements, true, dt, true);
     });
     updatePlantPhysics(dt);
     beepBuzzers();
     state.scanCount += 1;
+    state.scanMs = Math.max(1, Math.round(performance.now() - t0)) || SCAN_MS;
   }
 
   function updatePlantPhysics(dt) {
@@ -1905,6 +2028,7 @@ header h1 {
     }
     state.selected = null;
     state.scanCount = 0;
+    state.running = false;
   }
 
   function autosave() {
@@ -1921,6 +2045,7 @@ header h1 {
     state.selected = null;
     state.selectedRung = state.rungs[0] ? state.rungs[0].id : null;
     state.scanCount = 0;
+    state.running = false;
     state.tankLevel = 50;
     state.idleAt = performance.now();
     state.hintStarted = 0;
@@ -1943,7 +2068,10 @@ header h1 {
     $("btnLang").textContent = t("langBtn");
     $("btnTheme").textContent = state.theme === "crt" ? t("themeNeon") : t("themeCrt");
     $("btnRun").textContent = state.running ? t("pause") : t("run");
+    $("btnRun").classList.toggle("is-paused", !state.running);
+    $("btnRun").setAttribute("aria-pressed", state.running ? "true" : "false");
     $("btnStep").textContent = t("step");
+    $("btnHelp").textContent = t("help");
     $("btnTemplates").textContent = t("templates");
     $("btnGlossary").textContent = t("glossary");
     $("btnErrors").textContent = t("errors");
@@ -1959,7 +2087,15 @@ header h1 {
     $("btnInsertRung").textContent = t("insertRung");
     $("btnZoomIn").setAttribute("aria-label", t("zoomIn"));
     $("btnZoomOut").setAttribute("aria-label", t("zoomOut"));
+    updateScanChrome();
+    const dockOpen = !$("controlsDock").classList.contains("collapsed");
+    $("btnDrawer").textContent = dockOpen ? t("hideControls") : t("showControls");
+  }
+
+  function updateScanChrome() {
     $("scanLabel").textContent = t("scan") + ": " + state.scanCount;
+    $("scanRate").textContent = state.scanMs + " " + t("scanRate");
+    $("scanInfo").setAttribute("aria-label", t("scanHelpTitle"));
   }
 
   function renderVars() {
@@ -2428,7 +2564,7 @@ header h1 {
     else updateLadderLive();
     updatePlantLive();
     renderStatus();
-    $("scanLabel").textContent = t("scan") + ": " + state.scanCount;
+    updateScanChrome();
   }
   function renderAll() {
     hideTip();
@@ -2576,6 +2712,44 @@ header h1 {
   function closeModal() {
     $("modalBack").classList.remove("open");
     $("modalBack").hidden = true;
+  }
+
+  function openHelp() {
+    const sections = [
+      ["helpQuick", "helpQuickBody"],
+      ["helpBuild", "helpBuildBody"],
+      ["helpView", "helpViewBody"],
+      ["helpRun", "helpRunBody"],
+      ["helpVars", "helpVarsBody"],
+      ["helpErrors", "helpErrorsBody"],
+      ["helpSave", "helpSaveBody"],
+      ["helpKeys", "helpKeysBody"]
+    ];
+    const body = sections.map(([h, p]) => "<h3>" + t(h) + "</h3><p>" + t(p) + "</p>").join("");
+    openModal("<div class='help-modal'><h2>" + t("helpTitle") + "</h2>" + body + "<div class='modal-actions'><button type='button' id='modalClose'>" + t("close") + "</button></div></div>");
+    $("modalClose").onclick = closeModal;
+  }
+
+  function showScanHelp(x, y) {
+    const tip = $("tooltip");
+    tip.innerHTML = "<strong>" + t("scanHelpTitle") + "</strong><div>" + t("scanHelp") + "</div>";
+    tip.classList.add("show");
+    tip.style.left = clamp((x || 24) + 12, 8, window.innerWidth - 280) + "px";
+    tip.style.top = clamp((y || 80) + 12, 8, window.innerHeight - 140) + "px";
+  }
+
+  function maybeShowHelpHint() {
+    try {
+      if (localStorage.getItem(HELP_HINT_KEY)) return;
+    } catch (e) { /* ignore */ }
+    $("helpHintText").textContent = t("helpHint");
+    $("btnHelpHintOpen").textContent = t("help");
+    $("btnHelpHintOk").textContent = t("helpHintOk");
+    $("helpHint").hidden = false;
+  }
+  function dismissHelpHint() {
+    $("helpHint").hidden = true;
+    try { localStorage.setItem(HELP_HINT_KEY, "1"); } catch (e) { /* ignore */ }
   }
 
   function openGlossary() {
@@ -2883,6 +3057,12 @@ header h1 {
     $("btnTheme").onclick = () => { state.theme = state.theme === "crt" ? "neon" : "crt"; autosave(); renderAll(); };
     $("btnRun").onclick = () => { state.running = !state.running; applyChrome(); };
     $("btnStep").onclick = () => { scanOnce(SCAN_MS); renderLive(); };
+    $("btnHelp").onclick = () => { dismissHelpHint(); openHelp(); };
+    $("btnHelpHintOpen").onclick = () => { dismissHelpHint(); openHelp(); };
+    $("btnHelpHintOk").onclick = dismissHelpHint;
+    $("scanInfo").onclick = (ev) => { ev.stopPropagation(); showScanHelp(ev.clientX, ev.clientY); };
+    $("scanBox").addEventListener("pointerenter", (ev) => { if (ev.pointerType === "mouse") showScanHelp(ev.clientX, ev.clientY); });
+    $("scanBox").addEventListener("pointerleave", hideTip);
     $("btnTemplates").onclick = openTemplates;
     $("btnGlossary").onclick = openGlossary;
     $("btnErrors").onclick = openErrors;
@@ -2925,8 +3105,10 @@ header h1 {
     window.addEventListener("pointerdown", () => { state.userGestured = true; }, { once: false });
     window.addEventListener("keydown", () => { state.userGestured = true; });
     $("btnDrawer").onclick = () => {
-      const open = $("varsPanel").classList.toggle("open");
-      $("btnDrawer").setAttribute("aria-expanded", open ? "true" : "false");
+      const collapsed = $("controlsDock").classList.toggle("collapsed");
+      $("varsPanel").classList.toggle("open", !collapsed);
+      $("btnDrawer").setAttribute("aria-expanded", collapsed ? "false" : "true");
+      applyChrome();
     };
     $("fab").onclick = (e) => openRadial(e.clientX, e.clientY);
     $("modalBack").addEventListener("click", (e) => { if (e.target.id === "modalBack") closeModal(); });
@@ -3042,6 +3224,15 @@ header h1 {
     } catch (e) { restored = false; }
     if (!restored) loadTemplate(2);
     else renderAll();
+    state.running = false;
+    if (window.innerWidth <= 980) {
+      $("controlsDock").classList.add("collapsed");
+      $("varsPanel").classList.remove("open");
+      state.plantOpen = false;
+    }
+    applyChrome();
+    renderPlant();
+    maybeShowHelpHint();
     requestAnimationFrame(loop);
   }
   boot();
