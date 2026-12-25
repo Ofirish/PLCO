@@ -16,7 +16,7 @@
   --bg2: #101410;
   --panel: #141a14;
   --ink: #e8ffe8;
-  --muted: #b7d4b7;
+  --muted: #d4f0d4;
   --line: #3dff7a;
   --line-dim: #1d6b38;
   --hot: #7dff9a;
@@ -39,7 +39,7 @@
   --bg2: #05070d;
   --panel: #070b14;
   --ink: #e8f7ff;
-  --muted: #9ec4d8;
+  --muted: #d5eef8;
   --line: #2de2ff;
   --line-dim: #0d5f78;
   --hot: #9af3ff;
@@ -60,6 +60,8 @@ body {
   font-size: var(--font);
   line-height: 1.35;
   overflow: hidden;
+  min-height: 100vh;
+  min-height: 100svh;
 }
 button, input, select, textarea {
   font: inherit;
@@ -84,8 +86,9 @@ button.danger { border-color: var(--bad); color: #fff; }
 .app {
   display: grid;
   grid-template-rows: auto auto auto minmax(220px, 1fr) auto auto;
-  height: 100%;
+  height: 100vh;
   height: 100dvh;
+  height: 100svh;
 }
 header.app-header {
   display: flex;
@@ -136,7 +139,14 @@ header h1 {
 .elem-list.collapsed .elem-list-body { display: none; }
 .elem-list-bar { padding: 4px; }
 .elem-list-bar button { width: 100%; }
-.elem-list-body { overflow: auto; padding: 4px; }
+.elem-list-body {
+  overflow: auto;
+  padding: 4px;
+  flex: 1;
+  min-height: 0;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+}
 .elem-list-rung { font-weight: 800; margin: 6px 4px 2px; color: var(--muted); }
 .elem-list-item {
   width: 100%;
@@ -174,8 +184,17 @@ header h1 {
   border-top: 2px solid var(--line-dim);
   display: flex;
   flex-direction: column;
-  max-height: 18vh;
+  height: var(--controls-h, 28vh);
+  max-height: 70vh;
   min-height: 0;
+  overflow: hidden;
+}
+.dock-resize {
+  height: 18px;
+  cursor: ns-resize;
+  touch-action: none;
+  background: linear-gradient(var(--line-dim), var(--line-dim)) center / 72px 4px no-repeat;
+  flex: 0 0 18px;
 }
 .controls-bar {
   display: flex;
@@ -232,6 +251,7 @@ header h1 {
   flex-direction: column;
   min-height: 0;
   flex: 1;
+  overflow: hidden;
 }
 .vars-panel h2, .palette h2 {
   margin: 0;
@@ -248,14 +268,16 @@ header h1 {
   overflow-x: auto;
 }
 .vars-list {
-  overflow-x: auto;
-  overflow-y: hidden;
+  overflow: auto;
   padding: 6px;
   flex: 1;
+  min-height: 0;
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   gap: 6px;
-  align-items: stretch;
+  align-content: flex-start;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
 }
 .tag-card { min-width: 168px; flex: 0 0 180px; margin-bottom: 0; padding: 6px; }
 .tag-card {
@@ -273,7 +295,7 @@ header h1 {
   margin-bottom: 8px;
 }
 .tag-name { font-weight: 800; font-size: 1.05rem; }
-.tag-type { color: var(--muted); font-size: .9rem; }
+.tag-type { color: var(--muted); font-size: 1rem; }
 .tag-live { font-variant-numeric: tabular-nums; font-weight: 800; }
 .switch {
   display: flex;
@@ -357,7 +379,7 @@ header h1 {
   margin-top: 8px;
 }
 .palette-pop.open { display: grid; }
-.child-tags { color: var(--muted); font-size: .92rem; margin-top: 6px; }
+.child-tags { color: var(--muted); font-size: 1rem; margin-top: 6px; }
 .stage-wrap { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .stage {
   position: relative;
@@ -462,8 +484,8 @@ header h1 {
 .rung-tools .del-rung { opacity: 0; }
 .rung:hover .rung-tools .del-rung, .rung.selected .rung-tools .del-rung { opacity: 1; }
 .elem .sym { font-weight: 900; font-size: 1.15rem; letter-spacing: .04em; }
-.elem .tag { font-size: .92rem; font-weight: 700; max-width: 140px; overflow: hidden; text-overflow: ellipsis; }
-.elem .meta { font-size: .8rem; color: var(--muted); text-align: center; }
+.elem .tag { font-size: 1rem; font-weight: 700; max-width: 180px; overflow-wrap: anywhere; }
+.elem .meta { font-size: 1rem; color: var(--muted); text-align: center; overflow-wrap: anywhere; }
 .elem.coil .sym { font-size: 1.3rem; }
 .elem.coil.hot .lampdot {
   background: currentColor;
@@ -501,7 +523,7 @@ header h1 {
   padding: 1px 5px;
   border-radius: 6px;
   border: 1px solid var(--line-dim);
-  font-size: .75rem;
+  font-size: 1rem;
   font-weight: 800;
 }
 .badge.on { background: var(--hot); color: #041208; }
@@ -684,7 +706,7 @@ header h1 {
   .drawer-toggle { display: inline-flex; }
   .stage-wrap { position: relative; }
   .palette { max-height: 56px; }
-  .controls-dock { max-height: 22vh; }
+  .controls-dock { max-height: 70vh; }
   .plant { max-height: 14vh; }
   .controls-dock.collapsed .vars-panel { display: none; }
   header h1 { font-size: 1.1rem; }
@@ -695,7 +717,7 @@ header h1 {
   .world { min-width: 820px; }
   .palette { max-height: 56px; }
   .stage { min-height: 36vh; }
-  .controls-dock { max-height: 20vh; }
+  .controls-dock { max-height: 70vh; }
   .plant { max-height: 12vh; }
 }
 
@@ -721,9 +743,10 @@ header h1 {
 .plant {
   background: var(--panel);
   border-top: 2px solid var(--line-dim);
-  max-height: 16vh;
+  max-height: 22vh;
   display: flex; flex-direction: column;
   min-height: 0;
+  overflow: hidden;
 }
 .plant.collapsed { max-height: none; }
 .plant.collapsed .plant-body { display: none; }
@@ -734,7 +757,12 @@ header h1 {
 .plant-bar h2 { margin: 0; font-size: 1.05rem; flex: 1; }
 .plant-body {
   display: flex; flex-wrap: wrap; gap: 12px;
-  padding: 10px; overflow: auto;
+  padding: 10px;
+  overflow: auto;
+  flex: 1;
+  min-height: 0;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
 }
 .plant-card {
   min-width: 120px;
@@ -745,7 +773,7 @@ header h1 {
   display: flex; flex-direction: column; align-items: center; gap: 6px;
 }
 .plant-card.on { border-color: var(--hot); box-shadow: var(--hot-glow); }
-.plant-card .cap { font-weight: 800; font-size: .95rem; text-align: center; }
+.plant-card .cap { font-weight: 800; font-size: 1rem; text-align: center; overflow-wrap: anywhere; }
 .scene {
   width: min(100%, 420px);
   min-height: 120px;
@@ -842,7 +870,7 @@ header h1 {
 <div class="app">
   <header class="app-header">
     <h1 id="appTitle">PLCO</h1>
-    <span class="app-version" id="appVersion" title="Build">v1.6.0</span>
+    <span class="app-version" id="appVersion" title="Build">v1.7.0</span>
     <div class="header-actions" id="headerActions">
       <button type="button" id="btnLang">עברית</button>
       <button type="button" id="btnTheme">Theme</button>
@@ -907,6 +935,7 @@ header h1 {
       <button type="button" class="drawer-toggle" id="btnDrawer" aria-expanded="true">Controls</button>
       <h2 id="varsTitle">Variables</h2>
     </div>
+    <div class="dock-resize" id="dockResize" role="separator" aria-orientation="horizontal" aria-label="Resize controls"></div>
     <aside class="vars-panel open" id="varsPanel">
       <div class="vars-toolbar">
         <select id="newTagType" aria-label="Tag type">
@@ -945,7 +974,7 @@ header h1 {
   /* Constants and helpers                                               */
   /* ------------------------------------------------------------------ */
   const STORAGE_KEY = "plco.design.v1";
-  const APP_VERSION = "v1.6.0";
+  const APP_VERSION = "v1.7.0";
   const HELP_HINT_KEY = "plco.helpHintSeen";
   const LIST_KEY = "plco.elemListOpen";
   const SCAN_MS = 20;
@@ -3441,6 +3470,29 @@ header h1 {
     $("btnZoomOut").onclick = () => { hideTip(); zoomAt(window.innerWidth / 2, window.innerHeight / 2, state.zoom / 1.15); };
     $("btnFit").onclick = () => { hideTip(); fitView(); };
     $("btnPlantToggle").onclick = () => { state.plantOpen = !state.plantOpen; renderPlant(); };
+    (() => {
+      const handle = $("dockResize");
+      if (!handle) return;
+      let dragY = 0;
+      let startH = 0;
+      const saved = localStorage.getItem("plco.controlsH");
+      if (saved) document.documentElement.style.setProperty("--controls-h", saved);
+      handle.addEventListener("pointerdown", (ev) => {
+        dragY = ev.clientY;
+        startH = $("controlsDock").getBoundingClientRect().height;
+        handle.setPointerCapture(ev.pointerId);
+        ev.preventDefault();
+      });
+      handle.addEventListener("pointermove", (ev) => {
+        if (!handle.hasPointerCapture(ev.pointerId)) return;
+        const next = Math.max(120, Math.min(window.innerHeight * 0.7, startH + (dragY - ev.clientY)));
+        document.documentElement.style.setProperty("--controls-h", next + "px");
+      });
+      handle.addEventListener("pointerup", () => {
+        const h = getComputedStyle(document.documentElement).getPropertyValue("--controls-h").trim();
+        if (h) try { localStorage.setItem("plco.controlsH", h); } catch (e) { /* ignore */ }
+      });
+    })();
     $("btnMute").onclick = () => { state.muted = !state.muted; renderPlant(); };
     window.addEventListener("pointerdown", () => { state.userGestured = true; }, { once: false });
     window.addEventListener("keydown", () => { state.userGestured = true; });
