@@ -21,6 +21,8 @@ The app is one self-contained `index.html`. There are no CDNs, fonts, or build s
 - Help modal in English and Hebrew, plus a scan counter that explains each PLC scan cycle
 - Double-click, right-click, or long-press a placed element to edit its tag, sources, preset, and device type
 - Rename tags and edit INT, REAL, and preset values in the Controls panel
+- Undo and Redo for edits, with Ctrl+Z / Ctrl+Y and a Deleted — Undo toast
+- Counter ACC is a 16-bit INT with OV/UN wrap. REAL EQU/NEQ use a 1e-6 tolerance. Tank level is saved with the design
 - The simulator starts paused; press Run to scan
 - Large type and ≥44×44 px hit targets for phone and tablet use
 

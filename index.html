@@ -535,6 +535,23 @@ header h1 {
   font-weight: 800;
 }
 .badge.on { background: var(--hot); color: #041208; }
+.toast {
+  position: fixed;
+  z-index: 45;
+  left: 50%;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  background: var(--panel);
+  border: 2px solid var(--focus);
+  border-radius: 12px;
+  padding: 10px 12px;
+  box-shadow: var(--shadow);
+  font-size: 1rem;
+}
+#btnUndo, #btnRedo { min-width: 44px; }
 .info-badge {
   position: absolute;
   top: -10px; right: -10px;
@@ -885,12 +902,14 @@ header h1 {
 <div class="app">
   <header class="app-header">
     <h1 id="appTitle">PLCO</h1>
-    <span class="app-version" id="appVersion" title="Build">v1.9.0</span>
+    <span class="app-version" id="appVersion" title="Build">v1.10.0</span>
     <div class="header-actions" id="headerActions">
       <button type="button" id="btnPalette" aria-expanded="true" aria-controls="palettePanel">Elements</button>
       <button type="button" id="btnLang">עברית</button>
       <button type="button" id="btnTheme">Theme</button>
       <button type="button" id="btnHelp">Help</button>
+      <button type="button" id="btnUndo" aria-label="Undo">Undo</button>
+      <button type="button" id="btnRedo" aria-label="Redo">Redo</button>
       <button type="button" id="btnTemplates">Templates</button>
       <button type="button" id="btnMore" aria-expanded="false">More</button>
       <div class="more-menu" id="moreMenu">
@@ -982,6 +1001,10 @@ header h1 {
 <div class="elem-menu" id="elemMenu" hidden></div>
 <datalist id="tagChoices"></datalist>
 <div class="tooltip" id="tooltip" role="tooltip"></div>
+<div class="toast" id="toast" hidden>
+  <span id="toastText">Deleted — Undo</span>
+  <button type="button" id="toastUndo">Undo</button>
+</div>
 <input class="sr-only" id="fileImport" type="file" accept="application/json,.json">
 <div class="ghost elem" id="ghost" hidden></div>
 
@@ -993,7 +1016,7 @@ header h1 {
   /* Constants and helpers                                               */
   /* ------------------------------------------------------------------ */
   const STORAGE_KEY = "plco.design.v1";
-  const APP_VERSION = "v1.9.0";
+  const APP_VERSION = "v1.10.0";
   const HELP_HINT_KEY = "plco.helpHintSeen";
   const LIST_KEY = "plco.elemListOpen";
   const PALETTE_KEY = "plco.paletteOpen";
@@ -1045,6 +1068,10 @@ header h1 {
       missingDest: "Math instruction is missing Dest",
       divZero: "Divide by zero: DIV divisor is 0 and there is no NEQ ≠ 0 guard",
       doubleCoil: "Duplicate output coil on the same tag",
+      coilConflict: "OTE and SET/RST both write the same tag",
+      latchForever: "SET has no RST, so the bit can stay latched",
+      latchPair: "SET and RST for the same bit share a rung",
+      diagnosticsWarn: "Program warnings",
       badType: "Wrong data type for this instruction",
       emptyBranch: "Empty or dangling branch",
       hintNeed: "Try the highlighted control.",
@@ -1065,6 +1092,9 @@ header h1 {
       plant: "Machine view", hidePlant: "Hide machine view", showPlant: "Show machine view",
       plantHelp: "Shows the physical devices driven by your outputs. A device appears here automatically when an output coil uses a tag that has a device type, set in the Variables panel or the element editor.",
       paletteToggle: "Elements", hidePalette: "Hide elements",
+      undo: "Undo", redo: "Redo",
+      undoHelp: "Undo the last edit", redoHelp: "Redo the last undone edit",
+      deletedUndo: "Deleted — Undo",
       mute: "Mute sound", unmute: "Unmute sound", deviceType: "Device type",
       dev_lamp: "Pilot lamp", dev_motor: "Motor", dev_motorRev: "Reverse motor",
       dev_fan: "Fan", dev_pump: "Pump", dev_conveyor: "Conveyor",
@@ -1101,7 +1131,7 @@ header h1 {
       helpSave: "Save, export, import",
       helpSaveBody: "The design auto-saves in this browser. Save writes it now. Export downloads a JSON file. Import restores a JSON file after checking it.",
       helpKeys: "Keyboard",
-      helpKeysBody: "+ or − zooms, 0 fits the screen, Space runs or pauses, . steps one scan, Delete removes the selected element, and Esc closes menus. These shortcuts pause while you type in a field.",
+      helpKeysBody: "+ or − zooms, 0 fits the screen, Space runs or pauses, . steps one scan, Delete removes the selected element, Ctrl+Z undoes, Ctrl+Y or Ctrl+Shift+Z redoes, and Esc closes menus. These shortcuts pause while you type in a field.",
       duplicate: "Duplicate",
       deleteElem: "Delete",
       apply: "Apply",
@@ -1144,6 +1174,10 @@ header h1 {
       missingDest: "לפקודת החשבון חסר יעד Dest",
       divZero: "חלוקה באפס: המחלק ב־DIV הוא 0 ואין הגנת NEQ ≠ 0",
       doubleCoil: "סליל יציאה כפול על אותו תג",
+      coilConflict: "גם OTE וגם SET/RST כותבים לאותו תג",
+      latchForever: "יש SET בלי RST, ולכן הסיבית עלולה להישאר נעולה",
+      latchPair: "SET ו־RST של אותה סיבית נמצאים באותו שלב",
+      diagnosticsWarn: "אזהרות בתוכנית",
       badType: "סוג נתונים שגוי לפקודה זו",
       emptyBranch: "ענף ריק או תלוי",
       hintNeed: "נסו את הבקרה המודגשת.",
@@ -1164,6 +1198,9 @@ header h1 {
       plant: "תצוגת מכונה", hidePlant: "הסתר תצוגת מכונה", showPlant: "הצג תצוגת מכונה",
       plantHelp: "מציגה את ההתקנים הפיזיים שהיציאות מפעילות. התקן מופיע כאן אוטומטית כשסליל יציאה משתמש בתג שיש לו סוג התקן, שנקבע בלוח המשתנים או בעורך הרכיב.",
       paletteToggle: "רכיבים", hidePalette: "הסתר רכיבים",
+      undo: "בטל", redo: "בצע שוב",
+      undoHelp: "בטל את העריכה האחרונה", redoHelp: "בצע שוב את העריכה שבוטלה",
+      deletedUndo: "נמחק — בטל",
       mute: "השתק קול", unmute: "הפעל קול", deviceType: "סוג התקן",
       dev_lamp: "נורת סימון", dev_motor: "מנוע", dev_motorRev: "מנוע אחורי",
       dev_fan: "מאוורר", dev_pump: "משאבה", dev_conveyor: "מסוע",
@@ -1200,7 +1237,7 @@ header h1 {
       helpSave: "שמירה, ייצוא וייבוא",
       helpSaveBody: "התכנון נשמר אוטומטית בדפדפן. שמירה כותבת אותו עכשיו. ייצוא מוריד קובץ JSON. ייבוא משחזר קובץ JSON אחרי בדיקה.",
       helpKeys: "מקלדת",
-      helpKeysBody: "+ או − משנים הגדלה, 0 מתאים למסך, רווח מריץ או משהה, נקודה מבצעת צעד, Delete מוחק את הרכיב הנבחר, ו־Esc סוגר תפריטים. קיצורי הדרך מושהים בזמן הקלדה בשדה.",
+      helpKeysBody: "+ או − משנים הגדלה, 0 מתאים למסך, רווח מריץ או משהה, נקודה מבצעת צעד, Delete מוחק את הרכיב הנבחר, Ctrl+Z מבטל, Ctrl+Y או Ctrl+Shift+Z מבצע שוב, ו־Esc סוגר תפריטים. קיצורי הדרך מושהים בזמן הקלדה בשדה.",
       duplicate: "שכפול",
       deleteElem: "מחיקה",
       apply: "החלה",
@@ -1225,11 +1262,11 @@ header h1 {
     TON: { en: ["TON on-delay", "Times while the rung is true. DN turns ON after PRE. ACC clears when the rung goes false."], he: ["טיימר TON השהיית הפעלה", "סופר זמן כל עוד השלב אמיתי. DN נדלק אחרי PRE. ACC מתאפס כשהשלב כבה."] },
     TOF: { en: ["TOF off-delay", "DN is ON while the rung is true. After the rung goes false, DN stays ON for PRE."], he: ["טיימר TOF השהיית כיבוי", "DN פועל כל עוד השלב אמיתי. אחרי כיבוי השלב, DN נשאר פועל למשך PRE."] },
     RTO: { en: ["RTO retentive timer", "Like TON, but ACC is kept when the rung goes false. Use RES to clear."], he: ["טיימר RTO צובר", "כמו TON, אך ACC נשמר כשהשלב כבה. RES מאפס."] },
-    CTU: { en: ["CTU count up", "Adds 1 to ACC on each rising edge. DN when ACC ≥ PRE."], he: ["מונה CTU עולה", "מוסיף 1 ל־ACC בכל עליית שפה. DN כאשר ACC ≥ PRE."] },
-    CTD: { en: ["CTD count down", "Subtracts 1 from ACC on each rising edge. DN when ACC ≥ PRE, matching Allen-Bradley."], he: ["מונה CTD יורד", "מחסיר 1 מ־ACC בכל עליית שפה. DN כאשר ACC ≥ PRE, כמו בבקר Allen-Bradley."] },
+    CTU: { en: ["CTU count up", "Adds 1 to ACC on each rising edge. DN when ACC ≥ PRE. ACC is a 16-bit INT: overflow sets OV and wraps to -32768."], he: ["מונה CTU עולה", "מוסיף 1 ל־ACC בכל עליית שפה. DN כאשר ACC ≥ PRE. ACC הוא INT של 16 סיביות: גלישה מדליקה OV ועוטפת ל־32768-."] },
+    CTD: { en: ["CTD count down", "Subtracts 1 from ACC on each rising edge. DN when ACC ≥ PRE. ACC may go negative. Underflow sets UN and wraps to 32767."], he: ["מונה CTD יורד", "מחסיר 1 מ־ACC בכל עליית שפה. DN כאשר ACC ≥ PRE. ACC יכול להיות שלילי. גלישה למטה מדליקה UN ועוטפת ל־32767."] },
     RES: { en: ["RES reset", "Clears a timer or counter: ACC and status bits go to the reset state."], he: ["איפוס RES", "מאפס טיימר או מונה: ACC וסיביות המצב חוזרים למצב ההתחלתי."] },
-    EQU: { en: ["EQU equal", "True when Source A equals Source B."], he: ["EQU שווה", "אמת כאשר מקור א שווה למקור ב."] },
-    NEQ: { en: ["NEQ not equal", "True when Source A differs from Source B. Use NEQ 0 as a divide-by-zero guard."], he: ["NEQ שונה", "אמת כאשר מקור א שונה ממקור ב. משמש כהגנת חלוקה באפס מול 0."] },
+    EQU: { en: ["EQU equal", "True when Source A equals Source B. INT compares exactly. REAL compares within 1e-6 relative or absolute tolerance."], he: ["EQU שווה", "אמת כאשר מקור א שווה למקור ב. INT מושווה במדויק. REAL מושווה בטווח 1e-6 יחסי או מוחלט."] },
+    NEQ: { en: ["NEQ not equal", "True when Source A differs from Source B. REAL uses the same 1e-6 tolerance as EQU. Use NEQ 0 as a divide-by-zero guard."], he: ["NEQ שונה", "אמת כאשר מקור א שונה ממקור ב. REAL משתמש באותו טווח 1e-6 כמו EQU. משמש כהגנת חלוקה באפס מול 0."] },
     GRT: { en: ["GRT greater than", "True when Source A > Source B."], he: ["GRT גדול מ", "אמת כאשר מקור א גדול ממקור ב."] },
     GEQ: { en: ["GEQ greater or equal", "True when Source A ≥ Source B."], he: ["GEQ גדול או שווה", "אמת כאשר מקור א גדול או שווה למקור ב."] },
     LES: { en: ["LES less than", "True when Source A < Source B."], he: ["LES קטן מ", "אמת כאשר מקור א קטן ממקור ב."] },
@@ -1481,7 +1518,7 @@ header h1 {
       pre: partial.pre != null ? partial.pre : (type === "TIMER" ? 1000 : type === "COUNTER" ? 5 : 0),
       acc: partial.acc != null ? partial.acc : 0,
       unit: partial.unit || "s",
-      en: false, tt: false, dn: false, cu: false, cd: false,
+      en: false, tt: false, dn: false, cu: false, cd: false, ov: false, un: false,
       prevCtu: false, prevCtd: false, tofTiming: false
     };
     if (type === "COUNTER" && partial.acc == null && partial.preload) tag.acc = tag.pre;
@@ -1561,8 +1598,10 @@ header h1 {
     if (el.type === "NC") return !getBool(el.tag);
     if (CMP.has(el.type)) {
       const a = getNum(el.srcA), b = getNum(el.srcB);
-      if (el.type === "EQU") return a === b;
-      if (el.type === "NEQ") return a !== b;
+      const real = operandIsReal(el.srcA) || operandIsReal(el.srcB);
+      const eq = real ? realEqual(a, b) : a === b;
+      if (el.type === "EQU") return eq;
+      if (el.type === "NEQ") return !eq;
       if (el.type === "GRT") return a > b;
       if (el.type === "GEQ") return a >= b;
       if (el.type === "LES") return a < b;
@@ -1575,7 +1614,22 @@ header h1 {
     tag.acc = 0; tag.en = false; tag.tt = false; tag.dn = false; tag.tofTiming = false;
   }
   function resetCounter(tag) {
-    tag.acc = 0; tag.dn = false; tag.cu = false; tag.cd = false;
+    tag.acc = 0; tag.dn = false; tag.cu = false; tag.cd = false; tag.ov = false; tag.un = false;
+  }
+  function operandIsReal(name) {
+    if (!name || isNumLit(name)) return false;
+    const tag = tagByName(name);
+    return !!(tag && tag.type === "REAL" && !String(name).includes("."));
+  }
+  function realEqual(a, b) {
+    const diff = Math.abs(a - b);
+    return diff <= 1e-6 || diff <= 1e-6 * Math.max(Math.abs(a), Math.abs(b));
+  }
+  function countStep(tag, dir) {
+    let acc = (Number(tag.acc) || 0) + dir;
+    if (acc > 32767) { tag.ov = true; acc -= 65536; }
+    else if (acc < -32768) { tag.un = true; acc += 65536; }
+    tag.acc = acc;
   }
 
   function execOutput(el, power, dt) {
@@ -1629,14 +1683,14 @@ header h1 {
     }
     if (el.type === "CTU" && tag) {
       tag.cu = !!power;
-      if (power && !tag.prevCtu) tag.acc += 1;
+      if (power && !tag.prevCtu) countStep(tag, 1);
       tag.prevCtu = !!power;
       tag.dn = tag.acc >= tag.pre;
       return;
     }
     if (el.type === "CTD" && tag) {
       tag.cd = !!power;
-      if (power && !tag.prevCtd) tag.acc -= 1;
+      if (power && !tag.prevCtd) countStep(tag, -1);
       tag.prevCtd = !!power;
       tag.dn = tag.acc >= tag.pre;
       return;
@@ -1702,8 +1756,16 @@ header h1 {
 
   function updatePlantPhysics(dt) {
     if (tagByName("Fill") || tagByName("Drain")) {
+      const before = state.tankLevel;
       if (getBool("Fill")) state.tankLevel = Math.min(100, state.tankLevel + dt * 0.025);
       if (getBool("Drain")) state.tankLevel = Math.max(0, state.tankLevel - dt * 0.025);
+      if (state.tankLevel !== before) {
+        const now = performance.now();
+        if (!updatePlantPhysics.savedAt || now - updatePlantPhysics.savedAt > 800) {
+          updatePlantPhysics.savedAt = now;
+          autosave();
+        }
+      }
     }
     updateLevelSensors();
   }
@@ -1798,8 +1860,11 @@ header h1 {
             if (tg && tg.type === "BOOL" && !String(op).includes(".")) errs.push({ code: "badType", rung: ri + 1, type: el.type });
           });
         }
-        if (el.type === "OTE" && el.tag) {
-          coils[el.tag] = (coils[el.tag] || 0) + 1;
+        if (el.tag && (el.type === "OTE" || el.type === "SET" || el.type === "RST")) {
+          const slot = coils[el.tag] || (coils[el.tag] = { ote: 0, set: 0, rst: 0, setRungs: {}, rstRungs: {} });
+          if (el.type === "OTE") slot.ote += 1;
+          if (el.type === "SET") { slot.set += 1; slot.setRungs[ri] = true; }
+          if (el.type === "RST") { slot.rst += 1; slot.rstRungs[ri] = true; }
         }
         if (el.type === "DIV") {
           const b = getNum(el.srcB);
@@ -1810,7 +1875,14 @@ header h1 {
       }, rung);
     });
     Object.keys(coils).forEach((name) => {
-      if (coils[name] > 1) errs.push({ code: "doubleCoil", extra: name });
+      const slot = coils[name];
+      if (slot.ote > 1) errs.push({ code: "doubleCoil", extra: name });
+      if (slot.ote && (slot.set || slot.rst)) errs.push({ code: "coilConflict", extra: name });
+      if (slot.set && !slot.rst) errs.push({ code: "latchForever", extra: name, warn: true });
+      if (slot.set && slot.rst) {
+        const same = Object.keys(slot.setRungs).some((r) => slot.rstRungs[r]);
+        if (same) errs.push({ code: "latchPair", extra: name, warn: true });
+      }
     });
     return errs;
   }
@@ -1822,6 +1894,9 @@ header h1 {
       missingDest: t("missingDest"),
       divZero: t("divZero"),
       doubleCoil: t("doubleCoil"),
+      coilConflict: t("coilConflict"),
+      latchForever: t("latchForever"),
+      latchPair: t("latchPair"),
       badType: t("badType"),
       emptyBranch: t("emptyBranch")
     };
@@ -2024,19 +2099,21 @@ header h1 {
     {
       id: 11, hint: "Input",
       title: { en: "11 · One-Shot / Pulse Generator", he: "11 · מחולל פולס חד־פעמי" },
-      desc: { en: "Rising edge of Input produces a one-scan Pulse. PulseMem stores the previous Input.", he: "עליית שפה של Input מייצרת Pulse לסריקה אחת. PulseMem שומר את Input הקודם." },
+      desc: { en: "Rising edge of Input produces a one-scan Pulse. PulseMem stores the previous Input. ClearSeen resets the Seen latch.", he: "עליית שפה של Input מייצרת Pulse לסריקה אחת. PulseMem שומר את Input הקודם. ClearSeen מאפס את נעילת Seen." },
       build() {
         return {
           tags: [
             T("Input", "BOOL", { control: "momentary" }),
             T("PulseMem", "BOOL", { control: "switch" }),
             T("Pulse", "BOOL", { control: "lamp", color: "magenta", device: "lamp" }),
-            T("Seen", "BOOL", { control: "lamp", color: "white", device: "lamp" })
+            T("Seen", "BOOL", { control: "lamp", color: "white", device: "lamp" }),
+            T("ClearSeen", "BOOL", { control: "momentary" })
           ],
           rungs: [
             R([NO("Input"), NC("PulseMem"), OTE("Pulse")]),
             R([NO("Input"), OTE("PulseMem")]),
-            R([NO("Pulse"), SET("Seen")])
+            R([NO("Pulse"), SET("Seen")]),
+            R([NO("ClearSeen"), RST("Seen")])
           ]
         };
       }
@@ -2279,7 +2356,8 @@ header h1 {
         name: tg.name, type: tg.type, value: tg.value, color: tg.color,
         control: tg.control, device: tg.device, pre: tg.pre, acc: tg.acc, unit: tg.unit
       })),
-      rungs: state.rungs.map(serializeRung)
+      rungs: state.rungs.map(serializeRung),
+      tankLevel: state.tankLevel
     };
   }
   function serializeElem(el) {
@@ -2316,15 +2394,92 @@ header h1 {
     state.selected = null;
     state.scanCount = 0;
     state.running = false;
+    if (data.tankLevel != null && isFinite(Number(data.tankLevel))) {
+      state.tankLevel = Math.max(0, Math.min(100, Number(data.tankLevel)));
+    }
   }
 
   function autosave() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot())); } catch (e) { /* quota */ }
   }
 
+  const undoStack = [];
+  const redoStack = [];
+  let historyReady = false;
+  let historyLock = false;
+
+  function captureDesign() {
+    return JSON.parse(JSON.stringify(snapshot()));
+  }
+  function captureRuntime() {
+    const tags = {};
+    state.tags.forEach((tg) => {
+      tags[tg.name] = { type: tg.type, value: tg.value, acc: tg.acc, dn: tg.dn, ov: tg.ov, un: tg.un };
+    });
+    return { tags, tankLevel: state.tankLevel };
+  }
+  function restoreRuntime(runtime) {
+    if (!runtime) return;
+    state.tags.forEach((tg) => {
+      const prev = runtime.tags[tg.name];
+      if (!prev || prev.type !== tg.type) return;
+      if (tg.type === "BOOL") tg.value = !!prev.value;
+      if (tg.type === "TIMER" || tg.type === "COUNTER") {
+        tg.acc = prev.acc;
+        tg.dn = !!prev.dn;
+        tg.ov = !!prev.ov;
+        tg.un = !!prev.un;
+      }
+    });
+    state.tankLevel = runtime.tankLevel;
+  }
+  function updateUndoButtons() {
+    if ($("btnUndo")) $("btnUndo").disabled = !undoStack.length;
+    if ($("btnRedo")) $("btnRedo").disabled = !redoStack.length;
+  }
+  function beginEdit() {
+    if (!historyReady || historyLock) return;
+    undoStack.push(captureDesign());
+    if (undoStack.length > 100) undoStack.shift();
+    redoStack.length = 0;
+    updateUndoButtons();
+  }
+  function applyHistory(snap) {
+    const runtime = captureRuntime();
+    historyLock = true;
+    loadSnapshot(snap, true);
+    restoreRuntime(runtime);
+    historyLock = false;
+    autosave();
+    renderAll();
+    updateUndoButtons();
+  }
+  function undoEdit() {
+    if (!undoStack.length) return;
+    redoStack.push(captureDesign());
+    applyHistory(undoStack.pop());
+    hideToast();
+  }
+  function redoEdit() {
+    if (!redoStack.length) return;
+    undoStack.push(captureDesign());
+    applyHistory(redoStack.pop());
+  }
+  function showDeleteToast() {
+    const toast = $("toast");
+    if (!toast) return;
+    toast.hidden = false;
+    $("toastText").textContent = t("deletedUndo");
+    $("toastUndo").textContent = t("undo");
+  }
+  function hideToast() {
+    if ($("toast")) $("toast").hidden = true;
+  }
+
   function loadTemplate(id) {
     const tpl = TEMPLATES.find((x) => x.id === Number(id));
     if (!tpl) return;
+    beginEdit();
     const built = tpl.build();
     state.tags = built.tags;
     state.rungs = built.rungs;
@@ -2364,6 +2519,16 @@ header h1 {
       $("btnResetCircuit").setAttribute("aria-label", t("resetCircuit") + ". " + t("resetCircuitHelp"));
     }
     $("btnHelp").textContent = t("help");
+    if ($("btnUndo")) {
+      $("btnUndo").textContent = t("undo");
+      $("btnUndo").title = t("undoHelp");
+      $("btnUndo").setAttribute("aria-label", t("undoHelp"));
+    }
+    if ($("btnRedo")) {
+      $("btnRedo").textContent = t("redo");
+      $("btnRedo").title = t("redoHelp");
+      $("btnRedo").setAttribute("aria-label", t("redoHelp"));
+    }
     if ($("btnPalette")) {
       $("btnPalette").textContent = state.paletteOpen ? t("hidePalette") : t("paletteToggle");
       $("btnPalette").setAttribute("aria-expanded", state.paletteOpen ? "true" : "false");
@@ -2412,8 +2577,10 @@ header h1 {
       nameInp.setAttribute("aria-label", t("rename") + " " + tag.name);
       nameInp.title = tag.name;
       const commitName = () => {
+        if (nameInp.value.trim() === tag.name) return;
+        beginEdit();
         const err = renameTag(tag, nameInp.value);
-        if (err) { nameInp.value = tag.name; nameInp.setCustomValidity(err); nameInp.reportValidity(); return; }
+        if (err) { undoStack.pop(); nameInp.value = tag.name; nameInp.setCustomValidity(err); nameInp.reportValidity(); return; }
         nameInp.setCustomValidity("");
         autosave(); renderAll();
       };
@@ -2421,8 +2588,10 @@ header h1 {
       nameInp.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); nameInp.blur(); } });
       card.querySelector(".tag-type").textContent = tag.type + " · " + live;
       card.querySelector(".del-tag").addEventListener("click", () => {
+        beginEdit();
         state.tags = state.tags.filter((x) => x.id !== tag.id);
         autosave(); renderAll();
+        showDeleteToast();
       });
       if (tag.type === "BOOL" && tag.control === "momentary") {
         const b = document.createElement("button");
@@ -2451,13 +2620,13 @@ header h1 {
           if (tag.device === d) o.selected = true;
           sel.appendChild(o);
         });
-        sel.addEventListener("change", () => { tag.device = sel.value; autosave(); renderAll(); });
+        sel.addEventListener("change", () => { beginEdit(); tag.device = sel.value; autosave(); renderAll(); });
         const pop = document.createElement("div");
         pop.className = "palette-pop";
         Object.keys(LAMP_COLORS).forEach((c) => {
           const s = document.createElement("button");
           s.type = "button"; s.className = "swatch"; s.style.background = LAMP_COLORS[c];
-          s.addEventListener("click", () => { tag.color = c; autosave(); renderAll(); });
+          s.addEventListener("click", () => { beginEdit(); tag.color = c; autosave(); renderAll(); });
           pop.appendChild(s);
         });
         sw.addEventListener("click", () => pop.classList.toggle("open"));
@@ -2484,7 +2653,8 @@ header h1 {
         const commitVal = () => {
           const n = Number(inp.value);
           if (!isFinite(n)) { inp.value = tag.value; return; }
-          tag.value = tag.type === "INT" ? Math.trunc(n) : n;
+          beginEdit();
+          tag.value = tag.type === "INT" ? wrapInt(n) : n;
           autosave();
         };
         inp.addEventListener("change", commitVal);
@@ -2501,6 +2671,7 @@ header h1 {
         const commitPre = () => {
           const n = Number(inp.value);
           if (!isFinite(n) || n < 0) { inp.value = tag.type === "TIMER" && tag.unit === "s" ? (tag.pre / 1000) : tag.pre; return; }
+          beginEdit();
           tag.pre = tag.type === "TIMER" && tag.unit === "s" ? Math.round(n * 1000) : n;
           autosave();
         };
@@ -2511,7 +2682,7 @@ header h1 {
           const u = document.createElement("button");
           u.type = "button";
           u.textContent = tag.unit === "s" ? t("unitS") : t("unitMs");
-          u.addEventListener("click", () => { tag.unit = tag.unit === "s" ? "ms" : "s"; autosave(); renderVars(); });
+          u.addEventListener("click", () => { beginEdit(); tag.unit = tag.unit === "s" ? "ms" : "s"; autosave(); renderVars(); });
           row.appendChild(u);
         }
         card.appendChild(row);
@@ -2625,7 +2796,7 @@ header h1 {
     }
     if ((el.type === "CTU" || el.type === "CTD") && tag) {
       const badges = document.createElement("div");
-      badges.innerHTML = "<span class='badge" + (tag.cu ? " on" : "") + "'>CU</span> <span class='badge" + (tag.cd ? " on" : "") + "'>CD</span> <span class='badge" + (tag.dn ? " on" : "") + "'>DN</span>";
+      badges.innerHTML = "<span class='badge" + (tag.cu ? " on" : "") + "'>CU</span> <span class='badge" + (tag.cd ? " on" : "") + "'>CD</span> <span class='badge" + (tag.dn ? " on" : "") + "'>DN</span><span class='badge ov" + (tag.ov ? " on" : "") + "'" + (tag.ov ? "" : " hidden") + ">OV</span><span class='badge un" + (tag.un ? " on" : "") + "'" + (tag.un ? "" : " hidden") + ">UN</span>";
       node.appendChild(badges);
     }
     if ((el.type === "OTE" || el.type === "SET" || el.type === "RST") && tag && tag.type === "BOOL") {
@@ -2698,8 +2869,10 @@ header h1 {
       del.title = t("deleteRung");
       if (state.selectedRung === rung.id) row.classList.add("selected");
       del.addEventListener("click", () => {
+        beginEdit();
         state.rungs = state.rungs.filter((r) => r.id !== rung.id);
         autosave(); renderAll();
+        showDeleteToast();
       });
       const num = document.createElement("div");
       num.textContent = String(idx + 1);
@@ -2810,6 +2983,7 @@ header h1 {
           inp.value = el[key] || "";
           return;
         }
+        beginEdit();
         el[key] = next;
         autosave(); renderAll();
       };
@@ -2835,6 +3009,7 @@ header h1 {
       const commitPre = () => {
         const n = Number(inp.value);
         if (!isFinite(n) || n < 0) { inp.value = tag.type === "TIMER" && tag.unit === "s" ? tag.pre / 1000 : tag.pre; return; }
+        beginEdit();
         tag.pre = tag.type === "TIMER" && tag.unit === "s" ? Math.round(n * 1000) : n;
         autosave(); renderAll();
       };
@@ -2853,14 +3028,14 @@ header h1 {
         if (tag.device === d) o.selected = true;
         sel.appendChild(o);
       });
-      sel.addEventListener("change", () => { tag.device = sel.value; autosave(); renderAll(); });
+      sel.addEventListener("change", () => { beginEdit(); tag.device = sel.value; autosave(); renderAll(); });
       lab.appendChild(sel);
       box.appendChild(lab);
     }
     if (el.type === "BRANCH") {
       const b = document.createElement("button");
       b.type = "button"; b.textContent = t("addLeg");
-      b.addEventListener("click", () => { el.legs.push([]); autosave(); renderAll(); });
+      b.addEventListener("click", () => { beginEdit(); el.legs.push([]); autosave(); renderAll(); });
       box.appendChild(b);
     }
   }
@@ -2880,12 +3055,17 @@ header h1 {
   function renderStatus() {
     const errs = diagnose();
     const ban = $("statusBanner");
+    const hard = errs.filter((e) => !e.warn);
+    const warns = errs.filter((e) => e.warn);
     if (!errs.length) {
       ban.className = "status-banner ok";
       ban.textContent = "";
+    } else if (hard.length) {
+      ban.className = "status-banner show";
+      ban.textContent = t("diagnosticsBad") + ": " + hard.map(errText).join(" · ");
     } else {
       ban.className = "status-banner show";
-      ban.textContent = t("diagnosticsBad") + ": " + errs.map(errText).join(" · ");
+      ban.textContent = t("diagnosticsWarn") + ": " + warns.map(errText).join(" · ");
     }
   }
 
@@ -2943,6 +3123,10 @@ header h1 {
       if (badges[0]) badges[0].classList.toggle("on", !!tag.cu);
       if (badges[1]) badges[1].classList.toggle("on", !!tag.cd);
       if (badges[2]) badges[2].classList.toggle("on", !!tag.dn);
+      const ov = node.querySelector(".badge.ov");
+      const un = node.querySelector(".badge.un");
+      if (ov) { ov.hidden = !tag.ov; ov.classList.toggle("on", !!tag.ov); }
+      if (un) { un.hidden = !tag.un; un.classList.toggle("on", !!tag.un); }
     }
     const mini = node.querySelector(".device-mini");
     if (mini && tag) mini.classList.toggle("on", !!tag.value);
@@ -3340,8 +3524,10 @@ header h1 {
     openModal("<h2>" + t("clearTitle") + "</h2><p>" + t("clearBody") + "</p><div class='modal-actions'><button type='button' id='modalCancel'>" + t("cancel") + "</button><button type='button' class='danger' id='modalOk'>" + t("confirm") + "</button></div>");
     $("modalCancel").onclick = closeModal;
     $("modalOk").onclick = () => {
+      beginEdit();
       state.tags = []; state.rungs = [makeRung([])]; state.hintTag = null;
       autosave(); closeModal(); renderAll();
+      showDeleteToast();
     };
   }
 
@@ -3411,8 +3597,8 @@ header h1 {
     if (dragged) {
       const hit = document.elementFromPoint(ev.clientX, ev.clientY);
       const trash = hit && (hit.id === "trashZone" || (hit.closest && hit.closest("#trashZone")));
-      if (trash && drag.kind === "move") removeElem(drag.el.id);
-      else if (hit && hit.classList.contains("slot")) dropOnSlot(hit, drag);
+      if (trash && drag.kind === "move") { beginEdit(); removeElem(drag.el.id); showDeleteToast(); }
+      else if (hit && hit.classList.contains("slot")) { beginEdit(); dropOnSlot(hit, drag); }
       $("ghost").hidden = true;
       document.querySelectorAll(".slot.over, .trash.over").forEach((n) => n.classList.remove("over"));
       autosave(); renderAll();
@@ -3556,6 +3742,7 @@ header h1 {
   }
 
   function insertPlacedAt(type) {
+    beginEdit();
     if (!state.rungs.length) state.rungs.push(makeRung([]));
     const placed = createPlaced(type);
     const slot = state.insertAt;
@@ -3687,7 +3874,8 @@ header h1 {
     menu.style.top = clamp(y, 8, Math.max(8, window.innerHeight - h - 8)) + "px";
     menu.onpointerdown = (ev) => ev.stopPropagation();
     const commit = () => {
-      if (!applyElemMenu(el)) return;
+      beginEdit();
+      if (!applyElemMenu(el)) { undoStack.pop(); updateUndoButtons(); return; }
       closeElemMenu();
       autosave();
       renderAll();
@@ -3704,7 +3892,8 @@ header h1 {
     };
     menu.querySelectorAll("input, select").forEach((inp) => {
       inp.addEventListener("change", () => {
-        if (!applyElemMenu(el)) return;
+        beginEdit();
+        if (!applyElemMenu(el)) { undoStack.pop(); updateUndoButtons(); return; }
         autosave();
         renderLadder();
         renderVars();
@@ -3723,6 +3912,7 @@ header h1 {
     $("elemDup").onclick = () => {
       const found = findElem(el.id);
       if (!found) return;
+      beginEdit();
       const copy = el.type === "BRANCH"
         ? { id: uid("br"), type: "BRANCH", legs: el.legs.map((leg) => leg.map((child) => makeElem(child.type, child))) }
         : makeElem(el.type, { tag: el.tag, srcA: el.srcA, srcB: el.srcB, dest: el.dest });
@@ -3731,9 +3921,11 @@ header h1 {
       autosave(); renderAll();
     };
     $("elemDel").onclick = () => {
+      beginEdit();
       removeElem(el.id);
       closeElemMenu();
       autosave(); renderAll();
+      showDeleteToast();
     };
     const first = menu.querySelector("input, select");
     if (first) setTimeout(() => first.focus(), 0);
@@ -3858,23 +4050,28 @@ header h1 {
       const f = e.target.files[0]; if (!f) return;
       const rd = new FileReader();
       rd.onload = () => {
-        try { loadSnapshot(JSON.parse(rd.result)); renderAll(); }
+        try { const data = JSON.parse(rd.result); beginEdit(); loadSnapshot(data); renderAll(); }
         catch (err) { alert(t("importBad")); }
       };
       rd.readAsText(f);
     };
+    $("btnUndo").onclick = () => undoEdit();
+    $("btnRedo").onclick = () => redoEdit();
+    $("toastUndo").onclick = () => undoEdit();
     $("btnClear").onclick = openClear;
     $("btnAddTag").onclick = () => {
       const name = $("newTagName").value.trim();
       if (!validTagName(name) || tagByName(name)) return;
       const typ = $("newTagType").value;
+      beginEdit();
       state.tags.push(makeTag({ name, type: typ, control: typ === "BOOL" ? "switch" : "numeric", device: inferDevice(name, "switch") }));
       $("newTagName").value = "";
       autosave(); renderAll();
     };
-    $("btnAddRung").onclick = () => { state.rungs.push(makeRung([])); autosave(); renderAll(); };
+    $("btnAddRung").onclick = () => { beginEdit(); state.rungs.push(makeRung([])); autosave(); renderAll(); };
     $("btnInsertRung").onclick = () => {
       const i = Math.max(0, state.rungs.findIndex((r) => r.id === state.selectedRung));
+      beginEdit();
       state.rungs.splice(i + 1, 0, makeRung([]));
       autosave(); renderAll();
     };
@@ -4003,7 +4200,9 @@ header h1 {
       if (ev.key === " ") { ev.preventDefault(); state.running = !state.running; applyChrome(); }
       if (ev.key === ".") { scanOnce(SCAN_MS); renderLive(); }
       if (ev.key === "Escape") { closeModal(); closeAddMenu(); closeElemMenu(); hideTip(); }
-      if (ev.key === "Delete" && state.selected) { removeElem(state.selected.id); autosave(); renderAll(); }
+      if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "z" && !ev.shiftKey) { ev.preventDefault(); undoEdit(); return; }
+      if ((ev.ctrlKey || ev.metaKey) && (ev.key.toLowerCase() === "y" || (ev.key.toLowerCase() === "z" && ev.shiftKey))) { ev.preventDefault(); redoEdit(); return; }
+      if (ev.key === "Delete" && state.selected) { beginEdit(); removeElem(state.selected.id); autosave(); renderAll(); showDeleteToast(); }
     });
   }
 
@@ -4014,6 +4213,9 @@ header h1 {
     state,
     loadTemplate,
     restoreSnapshot(data) { loadSnapshot(data); state.running = false; renderAll(); },
+    undo: undoEdit,
+    redo: redoEdit,
+    historySize() { return undoStack.length; },
     scanOnce,
     advance(ms) {
       const steps = Math.max(1, Math.round(ms / SCAN_MS));
@@ -4036,7 +4238,7 @@ header h1 {
       if (!tag) return undefined;
       if (tag.type === "BOOL") return !!tag.value;
       if (isNumericType(tag.type)) return tag.value;
-      return { acc: tag.acc, pre: tag.pre, dn: tag.dn, tt: tag.tt, en: tag.en, cu: tag.cu, cd: tag.cd };
+      return { acc: tag.acc, pre: tag.pre, dn: tag.dn, tt: tag.tt, en: tag.en, cu: tag.cu, cd: tag.cd, ov: tag.ov, un: tag.un };
     },
     diagnose,
     setLang(lang) { state.lang = lang; renderAll(); },
@@ -4072,6 +4274,8 @@ header h1 {
       state.paletteOpen = !compactPaletteDefault();
     }
     renderPaletteChrome();
+    historyReady = true;
+    updateUndoButtons();
     if (window.innerWidth <= 980) {
       $("controlsDock").classList.add("collapsed");
       $("varsPanel").classList.remove("open");

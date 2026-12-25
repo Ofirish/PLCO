@@ -366,6 +366,99 @@ async function boot(page) {
     P.restoreSnapshot(snap);
     check(P.getTag("C1").acc === 1, "snapshot restores counter ACC");
 
+    // REAL tolerance vs INT exact
+    load(
+      [
+        { name: "RA", type: "REAL", value: 1 },
+        { name: "RB", type: "REAL", value: 1.0000004 },
+        { name: "IA", type: "INT", value: 1 },
+        { name: "EqR", type: "BOOL" },
+        { name: "NeR", type: "BOOL" },
+        { name: "EqI", type: "BOOL" }
+      ],
+      [
+        { elements: [{ type: "EQU", srcA: "RA", srcB: "RB" }, { type: "OTE", tag: "EqR" }] },
+        { elements: [{ type: "NEQ", srcA: "RA", srcB: "RB" }, { type: "OTE", tag: "NeR" }] },
+        { elements: [{ type: "EQU", srcA: "IA", srcB: "1" }, { type: "OTE", tag: "EqI" }] }
+      ]
+    );
+    check(P.getTag("EqR") === true && P.getTag("NeR") === false, "REAL EQU uses 1e-6 tolerance");
+    check(P.getTag("EqI") === true, "INT EQU stays exact");
+    P.state.tags.find((t) => t.name === "RB").value = 1.01;
+    P.scanOnce(20);
+    check(P.getTag("EqR") === false && P.getTag("NeR") === true, "REAL NEQ outside tolerance");
+
+    // Counter 16-bit wrap and negative CTD
+    load(
+      [{ name: "P", type: "BOOL" }, { name: "C1", type: "COUNTER", pre: 10, acc: 32767 }],
+      [{ elements: [{ type: "NO", tag: "P" }, { type: "CTU", tag: "C1" }] }]
+    );
+    P.setTag("P", true); P.scanOnce(20);
+    check(P.getTag("C1").acc === -32768 && P.getTag("C1").ov === true, "CTU overflow wraps and sets OV");
+    load(
+      [{ name: "P", type: "BOOL" }, { name: "C1", type: "COUNTER", pre: 10, acc: 0 }],
+      [{ elements: [{ type: "NO", tag: "P" }, { type: "CTD", tag: "C1" }] }]
+    );
+    P.setTag("P", true); P.scanOnce(20);
+    check(P.getTag("C1").acc === -1, "CTD may count below zero");
+    P.state.tags.find((t) => t.name === "C1").acc = -32768;
+    P.setTag("P", false); P.scanOnce(20);
+    P.setTag("P", true); P.scanOnce(20);
+    check(P.getTag("C1").acc === 32767 && P.getTag("C1").un === true, "CTD underflow wraps and sets UN");
+
+    // Coil diagnostics
+    for (let id = 1; id <= 20; id++) {
+      P.loadTemplate(id);
+      const d = P.diagnose();
+      check(d.length === 0, "T" + id + " diagnostics clean " + JSON.stringify(d));
+    }
+    P.loadTemplate(6);
+    check(P.diagnose().length === 0, "T6 SR latch stays clean");
+    load(
+      [{ name: "M", type: "BOOL" }],
+      [
+        { elements: [{ type: "OTE", tag: "M" }] },
+        { elements: [{ type: "SET", tag: "M" }] }
+      ]
+    );
+    check(P.diagnose().some((e) => e.code === "coilConflict" && !e.warn), "OTE plus SET is an error");
+    load(
+      [{ name: "M", type: "BOOL" }],
+      [{ elements: [{ type: "SET", tag: "M" }] }]
+    );
+    check(P.diagnose().some((e) => e.code === "latchForever" && e.warn), "SET without RST is a warning");
+
+    // Tank level persistence and backward compatible import
+    P.loadTemplate(20);
+    P.state.tankLevel = 44;
+    const tankSnap = P.snapshot();
+    check(tankSnap.tankLevel === 44, "snapshot stores tank level");
+    P.state.tankLevel = 10;
+    P.restoreSnapshot(tankSnap);
+    check(P.state.tankLevel === 44, "import restores tank level");
+    const old = P.snapshot();
+    delete old.tankLevel;
+    P.restoreSnapshot(old);
+    check(isFinite(P.state.tankLevel), "old designs without tankLevel still load");
+
+    // Undo / redo of an edit, runtime ACC preserved
+    P.loadTemplate(12);
+    pulse("Pulse");
+    const accBefore = P.getTag("C1").acc;
+    const rungsBefore = P.state.rungs.length;
+    document.getElementById("btnAddRung").click();
+    check(P.state.rungs.length === rungsBefore + 1, "add rung edits the program");
+    P.undo();
+    check(P.state.rungs.length === rungsBefore, "undo removes the added rung");
+    check(P.getTag("C1").acc === accBefore, "undo keeps runtime counter ACC");
+    P.redo();
+    check(P.state.rungs.length === rungsBefore + 1, "redo restores the added rung");
+    P.setLang("he");
+    check(document.getElementById("btnUndo").textContent === "בטל", "Hebrew undo label");
+    check(document.getElementById("btnRedo").title.indexOf("בוטלה") >= 0, "Hebrew redo tooltip");
+    P.setLang("en");
+    check(document.getElementById("btnUndo").title === "Undo the last edit", "English undo tooltip");
+
     return fails;
   });
 
