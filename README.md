@@ -7,7 +7,7 @@ The app is one self-contained `index.html`. There are no CDNs, fonts, or build s
 ## Features
 
 - Ladder editor with standard symbols: NO `] [`, NC `]/[`, Output `( )`, Set `(S)`, Reset `(R)`, TON, TOF, RTO, CTU, CTD, RES, EQU, NEQ, GRT, GEQ, LES, LEQ, ADD, SUB, MUL, DIV, MOV, and parallel OR branches
-- Continuous left-to-right, top-to-bottom scan with animated power flow
+- Continuous left-to-right, top-to-bottom scan with animated power flow. CTD Done follows Allen-Bradley: DN is on when ACC ≥ PRE. INT math wraps at 16 bits.
 - Variables panel with physical-style toggle switches, momentary pushbuttons, numeric tags, timer/counter live values, lamp color swatches, and a device type for every BOOL output
 - Animated machine devices (lamp, motor, reverse motor, fan, pump, conveyor, valve, diverter, buzzer, heater, traffic light, tank, relay) in the Variables panel, on ladder coils, and in a collapsible Machine view. Machine view shows the physical devices driven by outputs; a device appears there automatically when an output coil uses a tag with a device type
 - Drag-and-drop placement, reordering, and delete-to-trash using pointer events (finger, stylus, mouse)

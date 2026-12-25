@@ -885,7 +885,7 @@ header h1 {
 <div class="app">
   <header class="app-header">
     <h1 id="appTitle">PLCO</h1>
-    <span class="app-version" id="appVersion" title="Build">v1.8.0</span>
+    <span class="app-version" id="appVersion" title="Build">v1.9.0</span>
     <div class="header-actions" id="headerActions">
       <button type="button" id="btnPalette" aria-expanded="true" aria-controls="palettePanel">Elements</button>
       <button type="button" id="btnLang">עברית</button>
@@ -993,7 +993,7 @@ header h1 {
   /* Constants and helpers                                               */
   /* ------------------------------------------------------------------ */
   const STORAGE_KEY = "plco.design.v1";
-  const APP_VERSION = "v1.8.0";
+  const APP_VERSION = "v1.9.0";
   const HELP_HINT_KEY = "plco.helpHintSeen";
   const LIST_KEY = "plco.elemListOpen";
   const PALETTE_KEY = "plco.paletteOpen";
@@ -1041,6 +1041,7 @@ header h1 {
       importBad: "The file is not a valid PLCO design.",
       saved: "Saved locally.",
       unassigned: "Unassigned tag",
+      missingTag: "Missing tag",
       missingDest: "Math instruction is missing Dest",
       divZero: "Divide by zero: DIV divisor is 0 and there is no NEQ ≠ 0 guard",
       doubleCoil: "Duplicate output coil on the same tag",
@@ -1139,6 +1140,7 @@ header h1 {
       importBad: "הקובץ אינו תכנון PLCO תקין.",
       saved: "נשמר מקומית.",
       unassigned: "תג לא משויך",
+      missingTag: "תג חסר",
       missingDest: "לפקודת החשבון חסר יעד Dest",
       divZero: "חלוקה באפס: המחלק ב־DIV הוא 0 ואין הגנת NEQ ≠ 0",
       doubleCoil: "סליל יציאה כפול על אותו תג",
@@ -1224,7 +1226,7 @@ header h1 {
     TOF: { en: ["TOF off-delay", "DN is ON while the rung is true. After the rung goes false, DN stays ON for PRE."], he: ["טיימר TOF השהיית כיבוי", "DN פועל כל עוד השלב אמיתי. אחרי כיבוי השלב, DN נשאר פועל למשך PRE."] },
     RTO: { en: ["RTO retentive timer", "Like TON, but ACC is kept when the rung goes false. Use RES to clear."], he: ["טיימר RTO צובר", "כמו TON, אך ACC נשמר כשהשלב כבה. RES מאפס."] },
     CTU: { en: ["CTU count up", "Adds 1 to ACC on each rising edge. DN when ACC ≥ PRE."], he: ["מונה CTU עולה", "מוסיף 1 ל־ACC בכל עליית שפה. DN כאשר ACC ≥ PRE."] },
-    CTD: { en: ["CTD count down", "Subtracts 1 from ACC on each rising edge. DN when ACC ≤ 0."], he: ["מונה CTD יורד", "מחסיר 1 מ־ACC בכל עליית שפה. DN כאשר ACC ≤ 0."] },
+    CTD: { en: ["CTD count down", "Subtracts 1 from ACC on each rising edge. DN when ACC ≥ PRE, matching Allen-Bradley."], he: ["מונה CTD יורד", "מחסיר 1 מ־ACC בכל עליית שפה. DN כאשר ACC ≥ PRE, כמו בבקר Allen-Bradley."] },
     RES: { en: ["RES reset", "Clears a timer or counter: ACC and status bits go to the reset state."], he: ["איפוס RES", "מאפס טיימר או מונה: ACC וסיביות המצב חוזרים למצב ההתחלתי."] },
     EQU: { en: ["EQU equal", "True when Source A equals Source B."], he: ["EQU שווה", "אמת כאשר מקור א שווה למקור ב."] },
     NEQ: { en: ["NEQ not equal", "True when Source A differs from Source B. Use NEQ 0 as a divide-by-zero guard."], he: ["NEQ שונה", "אמת כאשר מקור א שונה ממקור ב. משמש כהגנת חלוקה באפס מול 0."] },
@@ -1530,7 +1532,10 @@ header h1 {
     if (isNumericType(tag.type)) return Number(tag.value) || 0;
     return Number(tag.acc) || 0;
   }
-
+  function wrapInt(n) {
+    const t = Math.trunc(Number(n) || 0);
+    return ((t + 32768) % 65536 + 65536) % 65536 - 32768;
+  }
   function setNum(name, value) {
     const { base, mem } = memberOf(name);
     const tag = tagByName(base);
@@ -1539,7 +1544,7 @@ header h1 {
     if (!isFinite(n)) return;
     if (mem === "ACC") tag.acc = n;
     else if (mem === "PRE") tag.pre = n;
-    else if (isNumericType(tag.type)) tag.value = tag.type === "INT" ? Math.trunc(n) : n;
+    else if (isNumericType(tag.type)) tag.value = tag.type === "INT" ? wrapInt(n) : n;
     else if (tag.type === "BOOL") tag.value = !!n;
   }
 
@@ -1633,7 +1638,7 @@ header h1 {
       tag.cd = !!power;
       if (power && !tag.prevCtd) tag.acc -= 1;
       tag.prevCtd = !!power;
-      tag.dn = tag.acc <= 0;
+      tag.dn = tag.acc >= tag.pre;
       return;
     }
     if (MATH.has(el.type) && power) {
@@ -1665,7 +1670,7 @@ header h1 {
       } else if (COND.has(el.type)) {
         const c = condTrue(el);
         p = p && c;
-        if (paint) { el._in = power; el._hot = p; el._cond = c; }
+        if (paint) { el._in = p; el._hot = p; el._cond = c; }
       } else {
         execOutput(el, p, dt);
         if (paint) { el._hot = p; }
@@ -1676,6 +1681,7 @@ header h1 {
 
   function scanOnce(dt) {
     const t0 = performance.now();
+    updateLevelSensors();
     state.rungs.forEach((rung) => {
       rung._hot = evalSeries(rung.elements, true, dt, true);
     });
@@ -1685,11 +1691,21 @@ header h1 {
     state.scanMs = Math.max(1, Math.round(performance.now() - t0)) || SCAN_MS;
   }
 
+  function updateLevelSensors() {
+    const low = tagByName("Low");
+    const high = tagByName("High");
+    if (low && low.type === "BOOL" && high && high.type === "BOOL" && (tagByName("Fill") || tagByName("Drain"))) {
+      low.value = state.tankLevel <= 25;
+      high.value = state.tankLevel >= 80;
+    }
+  }
+
   function updatePlantPhysics(dt) {
     if (tagByName("Fill") || tagByName("Drain")) {
       if (getBool("Fill")) state.tankLevel = Math.min(100, state.tankLevel + dt * 0.025);
       if (getBool("Drain")) state.tankLevel = Math.max(0, state.tankLevel - dt * 0.025);
     }
+    updateLevelSensors();
   }
 
   function beepBuzzers() {
@@ -1752,6 +1768,7 @@ header h1 {
         }
         const needsTag = ["NO", "NC", "OTE", "SET", "RST", "TON", "TOF", "RTO", "CTU", "CTD", "RES"].includes(el.type);
         if (needsTag && !el.tag) errs.push({ code: "unassigned", rung: ri + 1, type: el.type });
+        if (needsTag && el.tag && !tagByName(el.tag)) errs.push({ code: "missingTag", rung: ri + 1, type: el.type, extra: el.tag });
         if (CMP.has(el.type) && (!el.srcA || el.srcB === "")) errs.push({ code: "unassigned", rung: ri + 1, type: el.type });
         if (MATH.has(el.type)) {
           if (!el.srcA || (el.type !== "MOV" && el.srcB === "")) errs.push({ code: "unassigned", rung: ri + 1, type: el.type });
@@ -1769,10 +1786,15 @@ header h1 {
           const tg = tagByName(el.tag);
           if (tg && tg.type !== "COUNTER") errs.push({ code: "badType", rung: ri + 1, type: el.type });
         }
+        if (el.tag && el.type === "RES") {
+          const tg = tagByName(el.tag);
+          if (tg && tg.type !== "TIMER" && tg.type !== "COUNTER") errs.push({ code: "badType", rung: ri + 1, type: el.type });
+        }
         if (CMP.has(el.type)) {
           [el.srcA, el.srcB].forEach((op) => {
             if (!op || isNumLit(op)) return;
             const tg = tagByName(op);
+            if (!tg) errs.push({ code: "missingTag", rung: ri + 1, type: el.type, extra: op });
             if (tg && tg.type === "BOOL" && !String(op).includes(".")) errs.push({ code: "badType", rung: ri + 1, type: el.type });
           });
         }
@@ -1796,6 +1818,7 @@ header h1 {
   function errText(e) {
     const map = {
       unassigned: t("unassigned"),
+      missingTag: t("missingTag"),
       missingDest: t("missingDest"),
       divZero: t("divZero"),
       doubleCoil: t("doubleCoil"),
@@ -1843,7 +1866,6 @@ header h1 {
           rungs: [R([NO("Start"), NC("Stop"), OTE("Motor")])]
         };
       },
-      expect: "direct"
     },
     {
       id: 2, hint: "Start",
@@ -2054,7 +2076,7 @@ header h1 {
           rungs: [
             R([NO("Load"), MATHI("MOV", "C1.PRE", "0", "C1.ACC")]),
             R([NO("Count"), CTD("C1")]),
-            R([NO("C1.DN"), OTE("Empty")])
+            R([CMPR("LEQ", "C1.ACC", 0), OTE("Empty")])
           ]
         };
       }
@@ -2229,8 +2251,8 @@ header h1 {
       build() {
         return {
           tags: [
-            T("Low", "BOOL", { control: "momentary" }),
-            T("High", "BOOL", { control: "momentary" }),
+            T("Low", "BOOL", { control: "lamp", color: "blue", device: "lamp" }),
+            T("High", "BOOL", { control: "lamp", color: "amber", device: "lamp" }),
             T("Fill", "BOOL", { control: "lamp", color: "blue", device: "pump" }),
             T("Drain", "BOOL", { control: "lamp", color: "orange", device: "valve" })
           ],
@@ -2266,8 +2288,12 @@ header h1 {
   }
   function serializeRung(r) { return { elements: r.elements.map(serializeElem) }; }
 
+  const ELEM_TYPES = new Set(["NO", "NC", "OTE", "SET", "RST", "TON", "TOF", "RTO", "CTU", "CTD", "RES", "EQU", "NEQ", "GRT", "GEQ", "LES", "LEQ", "ADD", "SUB", "MUL", "DIV", "MOV", "BRANCH"]);
+  const TAG_TYPES = new Set(["BOOL", "INT", "REAL", "TIMER", "COUNTER"]);
+
   function reviveElem(raw) {
     if (!raw || !raw.type) throw new Error("bad elem");
+    if (!ELEM_TYPES.has(raw.type)) throw new Error("bad elem");
     if (raw.type === "BRANCH") {
       return { id: uid("br"), type: "BRANCH", legs: (raw.legs || []).map((leg) => (leg || []).map(reviveElem)) };
     }
@@ -2276,8 +2302,13 @@ header h1 {
 
   function loadSnapshot(data, keepUi) {
     if (!data || !Array.isArray(data.tags) || !Array.isArray(data.rungs)) throw new Error("bad");
-    state.tags = data.tags.map((tg) => makeTag(tg));
-    state.rungs = data.rungs.map((r) => makeRung((r.elements || []).map(reviveElem)));
+    const tags = data.tags.map((tg) => {
+      if (!tg || !tg.name || !TAG_TYPES.has(tg.type || "BOOL")) throw new Error("bad tag");
+      return makeTag(tg);
+    });
+    const rungs = data.rungs.map((r) => makeRung((r.elements || []).map(reviveElem)));
+    state.tags = tags;
+    state.rungs = rungs;
     if (!keepUi) {
       if (data.lang === "he" || data.lang === "en") state.lang = data.lang;
       if (data.theme === "crt" || data.theme === "neon") state.theme = data.theme;
@@ -2302,7 +2333,7 @@ header h1 {
     state.selectedRung = state.rungs[0] ? state.rungs[0].id : null;
     state.scanCount = 0;
     state.running = false;
-    state.tankLevel = 50;
+    state.tankLevel = Number(id) === 20 ? 20 : 50;
     state.idleAt = performance.now();
     state.hintStarted = 0;
     autosave();
@@ -2521,7 +2552,10 @@ header h1 {
     btn.addEventListener("pointerdown", down);
     btn.addEventListener("pointerup", up);
     btn.addEventListener("pointercancel", up);
-    btn.addEventListener("pointerleave", (ev) => { if (tag.value) up(ev); });
+    btn.addEventListener("pointerleave", (ev) => {
+      if (btn.hasPointerCapture && btn.hasPointerCapture(ev.pointerId)) return;
+      if (tag.value) up(ev);
+    });
     btn.addEventListener("lostpointercapture", () => { tag.value = false; btn.classList.remove("held"); });
   }
 
@@ -3328,6 +3362,7 @@ header h1 {
   }
   function bindDragElement(node, el, rungId, path) {
     node.addEventListener("pointerdown", (ev) => {
+      if (ev.button && ev.button !== 0) return;
       if (ev.target.classList.contains("info-badge")) return;
       hideTip();
       drag = { kind: "move", el, rungId, path, x: ev.clientX, y: ev.clientY, moved: false };
@@ -3762,14 +3797,16 @@ header h1 {
   /* ------------------------------------------------------------------ */
   function loop(now) {
     if (!state.lastScan) state.lastScan = now;
-    const dt = Math.min(80, now - state.lastScan);
+    const dt = Math.max(0, now - state.lastScan);
     state.lastScan = now;
     if (state.running) {
       state.accTime += dt;
       state.runElapsedMs += dt;
-      while (state.accTime >= SCAN_MS) {
+      let steps = 0;
+      while (state.accTime >= SCAN_MS && steps < 250) {
         scanOnce(SCAN_MS);
         state.accTime -= SCAN_MS;
+        steps += 1;
       }
       renderLive();
     }
@@ -3976,6 +4013,7 @@ header h1 {
   window.PLC = {
     state,
     loadTemplate,
+    restoreSnapshot(data) { loadSnapshot(data); state.running = false; renderAll(); },
     scanOnce,
     advance(ms) {
       const steps = Math.max(1, Math.round(ms / SCAN_MS));
@@ -3998,7 +4036,7 @@ header h1 {
       if (!tag) return undefined;
       if (tag.type === "BOOL") return !!tag.value;
       if (isNumericType(tag.type)) return tag.value;
-      return { acc: tag.acc, pre: tag.pre, dn: tag.dn, tt: tag.tt, en: tag.en };
+      return { acc: tag.acc, pre: tag.pre, dn: tag.dn, tt: tag.tt, en: tag.en, cu: tag.cu, cd: tag.cd };
     },
     diagnose,
     setLang(lang) { state.lang = lang; renderAll(); },
