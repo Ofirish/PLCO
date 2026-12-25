@@ -2,7 +2,7 @@
 <html lang="en" dir="ltr" data-theme="crt">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="color-scheme" content="dark">
 <title>PLCO</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23070907'/><path d='M4 8h6v16H4zm18 0h6v16h-6zM10 15h12v2H10z' fill='%233dff7a'/></svg>">
@@ -405,6 +405,11 @@ header h1 {
     linear-gradient(90deg, rgba(45,226,255,.04) 1px, transparent 1px) 0 0 / 28px 28px,
     var(--bg);
 }
+.stage, .elem, .branch, .pal-item {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
 .stage.panning { cursor: grabbing; }
 .world {
   position: absolute;
@@ -429,7 +434,7 @@ header h1 {
   flex-direction: column;
   gap: 6px;
   margin-right: 8px;
-  width: 56px;
+  width: 72px;
 }
 .rail {
   width: 10px;
@@ -465,8 +470,8 @@ header h1 {
 }
 @keyframes flow { from { background-position: 0 0; } to { background-position: 26px 0; } }
 .slot {
-  width: 22px;
-  min-height: 64px;
+  width: 28px;
+  min-height: 72px;
   border-radius: 8px;
   border: 2px dashed transparent;
   flex: 0 0 22px;
@@ -508,9 +513,18 @@ header h1 {
   justify-content: center;
   border-left: 6px solid var(--line-dim);
   border-right: 6px solid var(--line-dim);
-  padding: 6px 0;
-  min-width: 160px;
+  padding: 8px 4px;
+  min-width: 180px;
+  position: relative;
 }
+.branch.nested {
+  border-left-width: 8px;
+  border-right-width: 8px;
+  background: rgba(255,255,255,.03);
+  margin: 4px;
+}
+.leg-tools { display: flex; gap: 6px; padding: 2px 6px; }
+.leg-tools button { min-height: 44px; min-width: 44px; }
 .branch.hot { border-color: var(--hot); box-shadow: var(--hot-glow); }
 .leg {
   display: flex;
@@ -537,6 +551,58 @@ header h1 {
   font-weight: 800;
 }
 .badge.on { background: var(--hot); color: #041208; }
+.study-sheet {
+  position: fixed;
+  z-index: 38;
+  left: 0; right: 0;
+  bottom: 0;
+  height: min(78dvh, 680px);
+  background: var(--panel);
+  border-top: 2px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow);
+}
+.study-bar { display: flex; align-items: center; gap: 8px; padding: 8px; border-bottom: 2px solid var(--line-dim); }
+.study-bar h2 { margin: 0; flex: 1; font-size: 1.15rem; }
+.study-body { overflow: auto; padding: 10px; flex: 1; min-height: 0; -webkit-overflow-scrolling: touch; }
+.study-body button, .study-body input, .study-body select { min-height: 44px; }
+.tag-pick { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; }
+.tag-pick button { min-width: 72px; min-height: 48px; font-size: 1.05rem; }
+.tag-pick button.primary { border-color: var(--line); box-shadow: var(--hot-glow); }
+.stepper { display: flex; gap: 8px; align-items: center; }
+.stepper button { min-width: 52px; font-size: 1.4rem; }
+.truth { border-collapse: collapse; width: 100%; font-size: 1.05rem; }
+.truth th, .truth td { border: 2px solid var(--line-dim); padding: 8px; text-align: center; }
+.truth tr.live td { background: #16351f; color: #e8ffe8; font-weight: 800; }
+.wire-svg { width: 100%; height: auto; background: #050705; border: 2px solid var(--line-dim); border-radius: 12px; }
+.wire-svg .hotwire { stroke: var(--hot); stroke-width: 4; filter: drop-shadow(0 0 4px var(--hot)); }
+.exam-banner { margin: 8px 0; padding: 10px; border: 2px solid var(--focus); border-radius: 12px; font-size: 1.05rem; }
+.elem-menu.touch-sheet {
+  left: 8px !important;
+  right: 8px;
+  width: auto;
+  top: auto !important;
+  bottom: 8px;
+  max-height: min(70dvh, 560px);
+  display: flex;
+  flex-direction: column;
+}
+.elem-menu .menu-scroll { overflow: auto; flex: 1; min-height: 0; }
+.elem-menu .menu-actions { position: sticky; bottom: 0; background: var(--panel); padding-top: 8px; }
+.gate-card { margin: 0 0 14px; padding: 10px; border: 2px solid var(--line-dim); border-radius: 12px; background: #050705; }
+.gate-card h3 { margin: 0 0 8px; font-size: 1.1rem; }
+.gate-svg, .wire-svg { direction: ltr; unicode-bidi: isolate; }
+.gate-svg { width: 100%; height: auto; max-height: 46vh; display: block; background: #050705; }
+body.study-open .fab-add, body.study-open .canvas-fabs { visibility: hidden; }
+.gate-svg .hot { stroke: var(--hot); fill: none; filter: drop-shadow(0 0 4px var(--hot)); }
+.gate-svg .dim { stroke: #3a5544; fill: none; }
+.gate-svg .hotfill { fill: var(--hot); }
+.gate-svg .dimfill { fill: #1a2a20; }
+.gate-svg text { font-family: inherit; font-weight: 800; }
+.gate-expr { margin: 8px 0 0; font-size: 1.1rem; }
+.rung-tools .view-toggle { min-width: 44px; min-height: 36px; font-size: 0.75rem; padding: 2px 4px; }
+.view-switch { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
 .toast {
   position: fixed;
   z-index: 45;
@@ -995,7 +1061,7 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
 <div class="app">
   <header class="app-header">
     <h1 id="appTitle">PLCO</h1>
-    <span class="app-version" id="appVersion" title="Build">v1.11.0</span>
+    <span class="app-version" id="appVersion" title="Build">v1.12.0</span>
     <div class="header-actions" id="headerActions">
       <button type="button" id="btnRun" class="run-btn primary">Run</button>
       <button type="button" id="btnStep">Step</button>
@@ -1022,7 +1088,12 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
     <button type="button" id="btnResetCircuit">Reset Circuit</button>
     <button type="button" id="btnMute">Mute sound</button>
     <button type="button" id="btnElemList">Elements</button>
-    <button type="button" id="btnClear" class="danger">Clear All</button>
+      <button type="button" id="btnWiring">Wiring</button>
+      <button type="button" id="btnLogic">Truth table</button>
+      <button type="button" id="btnBool">Boolean to ladder</button>
+      <button type="button" id="btnExam">Exam practice</button>
+      <button type="button" id="btnGates">Gates</button>
+      <button type="button" id="btnClear" class="danger">Clear All</button>
   </div>
   <div class="status-banner" id="statusBanner" role="status"></div>
   <div class="palette" id="palettePanel">
@@ -1081,6 +1152,13 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
   </section>
 </div>
 <div class="trash" id="trashZone">Trash</div>
+<section class="study-sheet" id="studyPanel" hidden>
+  <div class="study-bar">
+    <h2 id="studyTitle">Study</h2>
+    <button type="button" id="studyClose">Close</button>
+  </div>
+  <div class="study-body" id="studyBody"></div>
+</section>
 <div class="help-hint" id="helpHint" hidden>
   <p id="helpHintText">New here? Open Help for a quick start.</p>
   <button type="button" id="btnHelpHintOpen">Help</button>
@@ -1109,7 +1187,7 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
   /* Constants and helpers                                               */
   /* ------------------------------------------------------------------ */
   const STORAGE_KEY = "plco.design.v1";
-  const APP_VERSION = "v1.11.0";
+  const APP_VERSION = "v1.12.0";
   const HELP_HINT_KEY = "plco.helpHintSeen";
   const LIST_KEY = "plco.elemListOpen";
   const PALETTE_KEY = "plco.paletteOpen";
@@ -1186,6 +1264,26 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
       plantHelp: "Shows the physical devices driven by your outputs. A device appears here automatically when an output coil uses a tag that has a device type, set in the Variables panel or the element editor.",
       paletteToggle: "Elements", hidePalette: "Hide elements",
       menu: "Menu",
+      wiring: "Wiring", logic: "Truth table", boolLadder: "Boolean to ladder", exam: "Exam practice",
+      gates: "Gates", ladderView: "Ladder", gatesView: "Gates",
+      iecStyle: "IEC", ansiStyle: "ANSI / US",
+      gateNote: "This rung uses a function block. Contacts stay Boolean; timers, counters, compare and math appear as labeled blocks.",
+      srLatch: "SR latch", feedback: "Feedback",
+      close: "Close", source: "SOURCE", sink: "SINK", physNo: "Physical NO", physNc: "Physical NC",
+      newTag: "New tag…", checkAnswer: "Check my answer", showAnswer: "Show answer",
+      nestedBranch: "Add a nested OR branch in this leg", removeLeg: "Remove this leg",
+      examOk: "Correct. The truth table matches the required function.",
+      examBad: "Not yet. The output truth table does not match.",
+      examNeedSource: "Set the input card to SOURCE, then check again.",
+      pressHere: "Press",
+      examStyle: "Exam-style practice, not an official exam paper.",
+      insertRungExpr: "Insert as new rung", replaceRungExpr: "Replace selected rung",
+      parseError: "Could not read that Boolean expression.",
+      tooManyInputs: "More than 6 inputs. Truth table not generated.",
+      sequentialNote: "This output depends on its own previous state, so it is sequential.",
+      skipNote: "Timers, counters and comparators are skipped in the Boolean view.",
+      wiringHelp: "SOURCE inputs use PNP devices: current flows into the input, and COM is 0V. SINK inputs use NPN devices: current flows out of the input to 0V, and COM is +24V. A physical NC button is closed at rest, so the PLC input is ON until the button is pressed. An NC stop button is usually programmed with an NO contact in the ladder.",
+      ncTip: "NC stop button: at rest the input is ON. Use an NO contact so the rung is true until Stop is pressed.",
       undo: "Undo", redo: "Redo",
       undoHelp: "Undo the last edit", redoHelp: "Redo the last undone edit",
       deletedUndo: "Deleted — Undo",
@@ -1293,6 +1391,26 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
       plantHelp: "מציגה את ההתקנים הפיזיים שהיציאות מפעילות. התקן מופיע כאן אוטומטית כשסליל יציאה משתמש בתג שיש לו סוג התקן, שנקבע בלוח המשתנים או בעורך הרכיב.",
       paletteToggle: "רכיבים", hidePalette: "הסתר רכיבים",
       menu: "תפריט",
+      wiring: "חיווט", logic: "טבלת אמת", boolLadder: "מביטוי לסולם", exam: "תרגול מבחן",
+      gates: "שערים", ladderView: "סולם", gatesView: "שערים",
+      iecStyle: "IEC", ansiStyle: "ANSI / US",
+      gateNote: "בשלב זה יש בלוק פונקציה. המגעים נשארים בוליאניים; טיימרים, מונים, השוואות וחשבון מוצגים כבלוקים מסומנים.",
+      srLatch: "נועל SR", feedback: "משוב",
+      source: "SOURCE", sink: "SINK", physNo: "התקן NO", physNc: "התקן NC",
+      newTag: "תג חדש…", checkAnswer: "בדוק את התשובה", showAnswer: "הצג תשובה",
+      nestedBranch: "הוסף ענף OR מקונן ברגל זו", removeLeg: "הסר רגל זו",
+      examOk: "נכון. טבלת האמת תואמת את הפונקציה הנדרשת.",
+      examBad: "עדיין לא. טבלת האמת של היציאה אינה תואמת.",
+      examNeedSource: "הגדירו את כרטיס הכניסות ל־SOURCE ואז בדקו שוב.",
+      pressHere: "לחץ",
+      examStyle: "תרגול בסגנון מבחן, לא שאלון רשמי.",
+      insertRungExpr: "הוסף כשלב חדש", replaceRungExpr: "החלף את השלב הנבחר",
+      parseError: "לא ניתן לקרוא את הביטוי הבוליאני.",
+      tooManyInputs: "יותר מ־6 כניסות. טבלת האמת לא נוצרה.",
+      sequentialNote: "היציאה תלויה במצב הקודם של עצמה, ולכן היא סדרתית.",
+      skipNote: "טיימרים, מונים והשוואות מדולגים בתצוגה הבוליאנית.",
+      wiringHelp: "כניסות SOURCE משתמשות בהתקני PNP: הזרם נכנס לכניסה, ו־COM הוא 0V. כניסות SINK משתמשות בהתקני NPN: הזרם יוצא מהכניסה ל־0V, ו־COM הוא ‎+24V. לחצן NC פיזי סגור במנוחה, ולכן כניסת הבקר פועלת עד שלוחצים. לחצן עצירה NC מתוכנת בדרך כלל עם מגע NO בסולם.",
+      ncTip: "לחצן עצירה NC: במנוחה הכניסה פועלת. השתמשו במגע NO כדי שהשלב יהיה אמיתי עד שלוחצים על עצירה.",
       undo: "בטל", redo: "בצע שוב",
       undoHelp: "בטל את העריכה האחרונה", redoHelp: "בצע שוב את העריכה שבוטלה",
       deletedUndo: "נמחק — בטל",
@@ -1431,7 +1549,12 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
     muted: false,
     userGestured: false,
     tankLevel: 50,
-    prevBuzz: {}
+    prevBuzz: {},
+    inputMode: "source",
+    outputMode: "source",
+    lastPointerType: "mouse",
+    examId: null,
+    gateStyle: "iec"
   };
 
 
@@ -1615,6 +1738,9 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
       pre: partial.pre != null ? partial.pre : (type === "TIMER" ? 1000 : type === "COUNTER" ? 5 : 0),
       acc: partial.acc != null ? partial.acc : 0,
       unit: partial.unit || "s",
+      phys: partial.phys === "NC" ? "NC" : "NO",
+      wireLabel: partial.wireLabel || "",
+      pressed: !!partial.pressed,
       en: false, tt: false, dn: false, cu: false, cd: false, ov: false, un: false,
       prevCtu: false, prevCtd: false, tofTiming: false
     };
@@ -2438,6 +2564,169 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
           ]
         };
       }
+    },
+    {
+      id: 21, hint: "I1", exam: true, sequential: false, refExpr: "I1 · I2",
+      title: { en: "Exam 1 · AND of two inputs", he: "מבחן 1 · AND של שתי כניסות" },
+      desc: { en: "Build Q1 = I1 · I2. Both start buttons must be pressed.", he: "בנו Q1 = I1 · I2. שני לחצני ההתנעה חייבים להיות לחוצים." },
+      explain: { en: "Series NO contacts AND the two inputs. Q1 is on only when I1 and I2 are both ON.", he: "מגעי NO בטור מבצעים AND. Q1 פועל רק כאשר I1 ו־I2 פועלים." },
+      wiring: { inputMode: "source", outputMode: "source" },
+      build() {
+        return {
+          tags: [
+            T("I1", "BOOL", { control: "momentary", wireLabel: "I1" }),
+            T("I2", "BOOL", { control: "momentary", wireLabel: "I2" }),
+            T("Q1", "BOOL", { control: "lamp", color: "green", device: "lamp", wireLabel: "Q1" })
+          ],
+          rungs: [R([])]
+        };
+      },
+      answer() { return [R([NO("I1"), NO("I2"), OTE("Q1")])]; }
+    },
+    {
+      id: 22, hint: "I1", exam: true, sequential: false, refExpr: "I1 + I2",
+      title: { en: "Exam 2 · OR of two inputs", he: "מבחן 2 · OR של שתי כניסות" },
+      desc: { en: "Build Q1 = I1 + I2. Either button turns the lamp on.", he: "בנו Q1 = I1 + I2. כל לחצן מדליק את הנורה." },
+      explain: { en: "A parallel branch ORs the two NO contacts.", he: "ענף מקבילי מבצע OR בין שני מגעי NO." },
+      wiring: { inputMode: "source", outputMode: "source" },
+      build() {
+        return {
+          tags: [
+            T("I1", "BOOL", { control: "momentary", wireLabel: "I1" }),
+            T("I2", "BOOL", { control: "momentary", wireLabel: "I2" }),
+            T("Q1", "BOOL", { control: "lamp", color: "green", device: "lamp", wireLabel: "Q1" })
+          ],
+          rungs: [R([])]
+        };
+      },
+      answer() { return [R([BR([NO("I1")], [NO("I2")]), OTE("Q1")])]; }
+    },
+    {
+      id: 23, hint: "I1", exam: true, sequential: false, refExpr: "Ī1 + Ī2",
+      title: { en: "Exam 3 · NAND", he: "מבחן 3 · NAND" },
+      desc: { en: "Build Q1 = NOT (I1 · I2). The lamp is off only when both inputs are ON.", he: "בנו Q1 = NOT (I1 · I2). הנורה כבויה רק כששתי הכניסות פועלות." },
+      explain: { en: "De Morgan: NAND is NC I1 in parallel with NC I2.", he: "דה־מורגן: NAND הוא NC של I1 במקביל ל־NC של I2." },
+      wiring: { inputMode: "source", outputMode: "source" },
+      build() {
+        return {
+          tags: [
+            T("I1", "BOOL", { control: "momentary", wireLabel: "I1" }),
+            T("I2", "BOOL", { control: "momentary", wireLabel: "I2" }),
+            T("Q1", "BOOL", { control: "lamp", color: "amber", device: "lamp", wireLabel: "Q1" })
+          ],
+          rungs: [R([])]
+        };
+      },
+      answer() { return [R([BR([NC("I1")], [NC("I2")]), OTE("Q1")])]; }
+    },
+    {
+      id: 24, hint: "I1", exam: true, sequential: false, refExpr: "Ī1 · Ī2",
+      title: { en: "Exam 4 · NOR", he: "מבחן 4 · NOR" },
+      desc: { en: "Build Q1 = NOT (I1 + I2). The lamp is on only when both inputs are OFF.", he: "בנו Q1 = NOT (I1 + I2). הנורה פועלת רק כששתי הכניסות כבויות." },
+      explain: { en: "NOR is NC I1 in series with NC I2.", he: "NOR הוא NC של I1 בטור עם NC של I2." },
+      wiring: { inputMode: "source", outputMode: "source" },
+      build() {
+        return {
+          tags: [
+            T("I1", "BOOL", { control: "momentary", wireLabel: "I1" }),
+            T("I2", "BOOL", { control: "momentary", wireLabel: "I2" }),
+            T("Q1", "BOOL", { control: "lamp", color: "amber", device: "lamp", wireLabel: "Q1" })
+          ],
+          rungs: [R([])]
+        };
+      },
+      answer() { return [R([NC("I1"), NC("I2"), OTE("Q1")])]; }
+    },
+    {
+      id: 25, hint: "I1", exam: true, sequential: false, refExpr: "(I1 · Ī2) + (Ī1 · I2)",
+      title: { en: "Exam 5 · XOR", he: "מבחן 5 · XOR" },
+      desc: { en: "Build Q1 = I1 XOR I2. The lamp is on when the inputs differ.", he: "בנו Q1 = I1 XOR I2. הנורה פועלת כשהכניסות שונות." },
+      explain: { en: "XOR is (I1 AND NOT I2) OR (NOT I1 AND I2).", he: "XOR הוא (I1 וגם לא I2) או (לא I1 וגם I2)." },
+      wiring: { inputMode: "source", outputMode: "source" },
+      build() {
+        return {
+          tags: [
+            T("I1", "BOOL", { control: "momentary", wireLabel: "I1" }),
+            T("I2", "BOOL", { control: "momentary", wireLabel: "I2" }),
+            T("Q1", "BOOL", { control: "lamp", color: "blue", device: "lamp", wireLabel: "Q1" })
+          ],
+          rungs: [R([])]
+        };
+      },
+      answer() { return [R([BR([NO("I1"), NC("I2")], [NC("I1"), NO("I2")]), OTE("Q1")])]; }
+    },
+    {
+      id: 26, hint: "I1", exam: true, sequential: true, refExpr: "(I1 + Q1) · I2",
+      title: { en: "Exam 6 · Seal-in with NC stop", he: "מבחן 6 · אטימה עם עצירת NC" },
+      desc: { en: "I1 is a NO start. I2 is a physical NC stop, so the PLC input is ON at rest. Seal Q1 with an NO contact of I2.", he: "I1 הוא התנעת NO. I2 הוא עצירת NC פיזית, ולכן כניסת הבקר פועלת במנוחה. אטמו את Q1 עם מגע NO של I2." },
+      explain: { en: "At rest the NC stop keeps I2 ON. The ladder uses an NO contact of I2 so the rung drops when Stop is pressed. Q1 seals around Start.", he: "במנוחה עצירת NC משאירה את I2 פועל. בסולם משתמשים במגע NO של I2 כדי שהשלב ייפול בלחיצה. Q1 אוטם סביב Start." },
+      wiring: { inputMode: "source", outputMode: "source" },
+      build() {
+        return {
+          tags: [
+            T("I1", "BOOL", { control: "momentary", wireLabel: "I1", phys: "NO" }),
+            T("I2", "BOOL", { control: "momentary", wireLabel: "I2", phys: "NC", value: true }),
+            T("Q1", "BOOL", { control: "lamp", color: "green", device: "motor", wireLabel: "Q1" })
+          ],
+          rungs: [R([])]
+        };
+      },
+      answer() { return [R([BR([NO("I1")], [NO("Q1")]), NO("I2"), OTE("Q1")])]; }
+    },
+    {
+      id: 27, hint: "I1", exam: true, sequential: false, refExpr: "(I1 · Ī2) + I3",
+      title: { en: "Exam 7 · Combination", he: "מבחן 7 · צירוף" },
+      desc: { en: "Build Q1 = (I1 · NOT I2) + I3.", he: "בנו Q1 = (I1 · NOT I2) + I3." },
+      explain: { en: "One branch is I1 in series with NC I2. The other branch is I3.", he: "ענף אחד הוא I1 בטור עם NC של I2. הענף השני הוא I3." },
+      wiring: { inputMode: "source", outputMode: "source" },
+      build() {
+        return {
+          tags: [
+            T("I1", "BOOL", { control: "momentary", wireLabel: "I1" }),
+            T("I2", "BOOL", { control: "momentary", wireLabel: "I2" }),
+            T("I3", "BOOL", { control: "momentary", wireLabel: "I3" }),
+            T("Q1", "BOOL", { control: "lamp", color: "green", device: "lamp", wireLabel: "Q1" })
+          ],
+          rungs: [R([])]
+        };
+      },
+      answer() { return [R([BR([NO("I1"), NC("I2")], [NO("I3")]), OTE("Q1")])]; }
+    },
+    {
+      id: 28, hint: "I1", exam: true, sequential: false, refExpr: "(I1 · I2) + (I1 · I3) + (I2 · I3)",
+      title: { en: "Exam 8 · Majority of three", he: "מבחן 8 · רוב מתוך שלוש" },
+      desc: { en: "Build Q1 when at least two of I1, I2 and I3 are ON.", he: "בנו Q1 כאשר לפחות שתיים מבין I1, I2 ו־I3 פועלות." },
+      explain: { en: "OR the three pairwise ANDs: I1·I2, I1·I3 and I2·I3.", he: "בצעו OR לשלושת זוגות ה־AND: I1·I2, I1·I3 ו־I2·I3." },
+      wiring: { inputMode: "source", outputMode: "source" },
+      build() {
+        return {
+          tags: [
+            T("I1", "BOOL", { control: "momentary", wireLabel: "I1" }),
+            T("I2", "BOOL", { control: "momentary", wireLabel: "I2" }),
+            T("I3", "BOOL", { control: "momentary", wireLabel: "I3" }),
+            T("Q1", "BOOL", { control: "lamp", color: "green", device: "lamp", wireLabel: "Q1" })
+          ],
+          rungs: [R([])]
+        };
+      },
+      answer() { return [R([BR([NO("I1"), NO("I2")], [NO("I1"), NO("I3")], [NO("I2"), NO("I3")]), OTE("Q1")])]; }
+    },
+    {
+      id: 29, hint: "I1", exam: true, sequential: false, refExpr: "I1", requireSource: true,
+      title: { en: "Exam 9 · SOURCE wiring and a single input", he: "מבחן 9 · חיווט SOURCE וכניסה אחת" },
+      desc: { en: "Set the input card to SOURCE (PNP). Wire I1 as a NO button and build Q1 = I1.", he: "הגדירו את כרטיס הכניסות ל־SOURCE (PNP). חברו את I1 כלחצן NO ובנו Q1 = I1." },
+      explain: { en: "SOURCE inputs take current from a PNP device into the input terminal. COM is 0V. Q1 follows I1.", he: "כניסות SOURCE מקבלות זרם מהתקן PNP אל הדק הכניסה. COM הוא 0V. Q1 עוקב אחרי I1." },
+      wiring: { inputMode: "sink", outputMode: "source" },
+      build() {
+        return {
+          tags: [
+            T("I1", "BOOL", { control: "momentary", wireLabel: "I1" }),
+            T("Q1", "BOOL", { control: "lamp", color: "green", device: "lamp", wireLabel: "Q1" })
+          ],
+          rungs: [R([])]
+        };
+      },
+      answer() { return [R([NO("I1"), OTE("Q1")])]; }
     }
   ];
 
@@ -2451,10 +2740,14 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
       theme: state.theme,
       tags: state.tags.map((tg) => ({
         name: tg.name, type: tg.type, value: tg.value, color: tg.color,
-        control: tg.control, device: tg.device, pre: tg.pre, acc: tg.acc, unit: tg.unit
+        control: tg.control, device: tg.device, pre: tg.pre, acc: tg.acc, unit: tg.unit,
+        phys: tg.phys || "NO", wireLabel: tg.wireLabel || ""
       })),
       rungs: state.rungs.map(serializeRung),
-      tankLevel: state.tankLevel
+      tankLevel: state.tankLevel,
+      inputMode: state.inputMode,
+      outputMode: state.outputMode,
+      gateStyle: state.gateStyle
     };
   }
   function serializeElem(el) {
@@ -2494,6 +2787,9 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
     if (data.tankLevel != null && isFinite(Number(data.tankLevel))) {
       state.tankLevel = Math.max(0, Math.min(100, Number(data.tankLevel)));
     }
+    if (data.inputMode === "sink" || data.inputMode === "source") state.inputMode = data.inputMode;
+    if (data.outputMode === "sink" || data.outputMode === "source") state.outputMode = data.outputMode;
+    if (data.gateStyle === "iec" || data.gateStyle === "ansi") state.gateStyle = data.gateStyle;
   }
 
   function autosave() {
@@ -2586,6 +2882,11 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
     state.scanCount = 0;
     state.running = false;
     state.tankLevel = Number(id) === 20 ? 20 : 50;
+    state.examId = tpl.exam ? tpl.id : null;
+    if (tpl.wiring) {
+      state.inputMode = tpl.wiring.inputMode || "source";
+      state.outputMode = tpl.wiring.outputMode || "source";
+    }
     state.idleAt = performance.now();
     state.hintStarted = 0;
     state.userZoomed = false;
@@ -2643,6 +2944,11 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
     $("btnExport").textContent = t("export");
     $("btnImport").textContent = t("import");
     $("btnClear").textContent = t("clear");
+    if ($("btnWiring")) $("btnWiring").textContent = t("wiring");
+    if ($("btnLogic")) $("btnLogic").textContent = t("logic");
+    if ($("btnBool")) $("btnBool").textContent = t("boolLadder");
+    if ($("btnExam")) $("btnExam").textContent = t("exam");
+    if ($("btnGates")) $("btnGates").textContent = t("gates");
     $("varsTitle").textContent = t("variables");
     $("btnAddTag").textContent = t("add");
     $("newTagName").placeholder = t("tagName");
@@ -2744,7 +3050,11 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
         sw.className = "switch" + (tag.value ? " on" : "");
         sw.innerHTML = "<span class='lever'></span><span class='ind'></span><span></span>";
         sw.lastChild.textContent = tag.value ? t("on") : t("off");
-        sw.addEventListener("click", () => { tag.value = !tag.value; markInteract(); autosave(); renderLive(); });
+        sw.addEventListener("click", () => {
+          tag.value = !tag.value;
+          tag.pressed = tag.phys === "NC" ? !tag.value : !!tag.value;
+          markInteract(); autosave(); renderLive();
+        });
         card.appendChild(sw);
       } else if (isNumericType(tag.type)) {
         const row = document.createElement("div");
@@ -2813,16 +3123,20 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
     return tag.unit === "s" ? (tag.acc / 1000).toFixed(2) + t("unitS") : Math.round(tag.acc) + t("unitMs");
   }
 
+  function setPhysical(tag, pressed) {
+    tag.pressed = !!pressed;
+    tag.value = tag.phys === "NC" ? !tag.pressed : !!tag.pressed;
+  }
   function bindMomentary(btn, tag) {
     const down = (ev) => {
       ev.preventDefault();
       btn.setPointerCapture(ev.pointerId);
-      tag.value = true;
+      setPhysical(tag, true);
       btn.classList.add("held");
       markInteract();
     };
     const up = (ev) => {
-      tag.value = false;
+      setPhysical(tag, false);
       btn.classList.remove("held");
       try { btn.releasePointerCapture(ev.pointerId); } catch (e) { /* ignore */ }
     };
@@ -2831,9 +3145,9 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
     btn.addEventListener("pointercancel", up);
     btn.addEventListener("pointerleave", (ev) => {
       if (btn.hasPointerCapture && btn.hasPointerCapture(ev.pointerId)) return;
-      if (tag.value) up(ev);
+      if (tag.pressed) up(ev);
     });
-    btn.addEventListener("lostpointercapture", () => { tag.value = false; btn.classList.remove("held"); });
+    btn.addEventListener("lostpointercapture", () => { setPhysical(tag, false); btn.classList.remove("held"); });
   }
 
   function symbolOf(type) {
@@ -2853,10 +3167,52 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
   function renderElem(el, rungId, path) {
     if (el.type === "BRANCH") {
       const br = document.createElement("div");
-      br.className = "branch" + (el._hot ? " hot" : "");
+      const nested = path.some((p) => p === "L");
+      br.className = "branch" + (el._hot ? " hot" : "") + (nested ? " nested" : "");
+      br.dataset.el = el.id;
+      const head = document.createElement("div");
+      head.className = "leg-tools";
+      const addLegBtn = document.createElement("button");
+      addLegBtn.type = "button";
+      addLegBtn.textContent = "+ " + t("addLeg");
+      addLegBtn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        beginEdit();
+        el.legs.push([]);
+        autosave(); renderAll();
+      });
+      head.appendChild(addLegBtn);
+      br.appendChild(head);
       el.legs.forEach((leg, li) => {
         const row = document.createElement("div");
         row.className = "leg";
+        const tools = document.createElement("div");
+        tools.className = "leg-tools";
+        const nest = document.createElement("button");
+        nest.type = "button";
+        nest.textContent = "OR";
+        nest.title = t("nestedBranch");
+        nest.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          beginEdit();
+          leg.push({ id: uid("br"), type: "BRANCH", legs: [[], []] });
+          autosave(); renderAll();
+        });
+        tools.appendChild(nest);
+        if (el.legs.length > 2) {
+          const rm = document.createElement("button");
+          rm.type = "button";
+          rm.textContent = "−";
+          rm.title = t("removeLeg");
+          rm.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            beginEdit();
+            el.legs.splice(li, 1);
+            autosave(); renderAll();
+          });
+          tools.appendChild(rm);
+        }
+        row.appendChild(tools);
         row.appendChild(slotEl(rungId, path.concat(["L", li, 0])));
         leg.forEach((child, ci) => {
           row.appendChild(renderElem(child, rungId, path.concat(["L", li, ci])));
@@ -2924,7 +3280,7 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
       ev.preventDefault();
       ev.stopPropagation();
       selectElement(el.id, rungId, path);
-      openElemMenu(el, ev.clientX, ev.clientY);
+      openElemMenu(el, ev.clientX, ev.clientY, "mouse");
     });
     let lastTap = 0;
     node.addEventListener("pointerup", (ev) => {
@@ -2933,14 +3289,14 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
       if (now - lastTap < 340) {
         lastTap = 0;
         selectElement(el.id, rungId, path);
-        openElemMenu(el, ev.clientX, ev.clientY);
+        openElemMenu(el, ev.clientX, ev.clientY, ev.pointerType);
       } else lastTap = now;
     });
     node.addEventListener("contextmenu", (ev) => {
       ev.preventDefault();
       ev.stopPropagation();
       selectElement(el.id, rungId, path);
-      openElemMenu(el, ev.clientX, ev.clientY);
+      openElemMenu(el, ev.clientX, ev.clientY, "mouse");
     });
     bindDragElement(node, el, rungId, path);
     bindLongPress(node, el);
@@ -2983,6 +3339,21 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
       const num = document.createElement("div");
       num.textContent = String(idx + 1);
       tools.appendChild(num); tools.appendChild(del);
+      if (state.selectedRung === rung.id) {
+        const sw = document.createElement("button");
+        sw.type = "button";
+        sw.className = "view-toggle";
+        sw.textContent = t("ladderView") + " | " + t("gatesView");
+        sw.title = t("gates");
+        sw.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          state.selectedRung = rung.id;
+          openStudy("gates");
+          const card = document.querySelector("[data-gate-rung='" + rung.id + "']");
+          if (card) card.scrollIntoView({ block: "nearest" });
+        });
+        tools.appendChild(sw);
+      }
       const left = document.createElement("div"); left.className = "rail";
       const body = document.createElement("div"); body.className = "rung-body";
       body.appendChild(wireEl(true));
@@ -3291,6 +3662,7 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
     updatePlantLive();
     renderStatus();
     updateScanChrome();
+    if (studyMode === "wiring" || studyMode === "logic" || studyMode === "gates") renderStudy();
   }
   function elemLiveText(el) {
     const tag = tagByName(el.tag);
@@ -3396,11 +3768,12 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
       b.addEventListener("click", () => focusElement(el.id));
       b.addEventListener("contextmenu", (ev) => {
         ev.preventDefault();
-        openElemMenu(el, ev.clientX, ev.clientY);
+        openElemMenu(el, ev.clientX, ev.clientY, "mouse");
       });
       let press = 0;
       b.addEventListener("pointerdown", (ev) => {
-        press = setTimeout(() => openElemMenu(el, ev.clientX, ev.clientY), 550);
+        state.lastPointerType = ev.pointerType || "mouse";
+        press = setTimeout(() => openElemMenu(el, ev.clientX, ev.clientY, ev.pointerType), 550);
       });
       const clear = () => clearTimeout(press);
       b.addEventListener("pointerup", clear);
@@ -3435,6 +3808,7 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
     renderStatus();
     renderAddMenu();
     refreshTagChoices();
+    renderStudy();
   }
 
   function renderPlant() {
@@ -3942,6 +4316,7 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
     const menu = $("elemMenu");
     if (!menu) return;
     menu.hidden = true;
+    menu.classList.remove("touch-sheet");
     menu.innerHTML = "";
   }
 
@@ -3989,40 +4364,68 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
     return true;
   }
 
-  function openElemMenu(el, x, y) {
+  function openElemMenu(el, x, y, pointerType) {
     hideTip();
     closeAddMenu();
     refreshTagChoices();
     const menu = $("elemMenu");
     const tag = tagByName(el.tag);
-    let fields = "";
-    const addInput = (key, label) => {
-      fields += "<label>" + label + "<input data-key='" + key + "' list='tagChoices' value='" + String(el[key] || "").replace(/'/g, "").replace(/"/g, "") + "'></label>";
+    const touch = (pointerType || state.lastPointerType || "mouse") !== "mouse";
+    const esc = (s) => String(s || "").replace(/'/g, "").replace(/"/g, "");
+    let fields = "<div class='menu-scroll'>";
+    const picker = (key, label) => {
+      const current = esc(el[key]);
+      fields += "<div class='pick-block'><div>" + label + "</div><div class='tag-pick' data-pick='" + key + "'>";
+      compatibleTags(el, key).forEach((tg) => {
+        fields += "<button type='button' data-set='" + key + "' data-val='" + esc(tg.name) + "'" + (tg.name === el[key] ? " class='primary'" : "") + ">" + esc(tg.name) + "</button>";
+      });
+      fields += "<button type='button' data-new='" + key + "'>" + t("newTag") + "</button></div>";
+      fields += "<input data-key='" + key + "' value='" + current + "'" + (touch ? " hidden" : "") + " autocomplete='off'>";
+      if ((key === "srcA" || key === "srcB") && (el[key] === "" || isNumLit(el[key]) || !el[key])) {
+        const num = isNumLit(el[key]) ? Number(el[key]) : 0;
+        fields += "<div class='stepper'><button type='button' data-nstep='" + key + "' data-d='-1'>−</button><span data-nval='" + key + "'>" + num + "</span><button type='button' data-nstep='" + key + "' data-d='1'>+</button></div>";
+      }
+      fields += "</div>";
     };
-    if (["NO", "NC", "OTE", "SET", "RST", "TON", "TOF", "RTO", "CTU", "CTD", "RES"].includes(el.type)) addInput("tag", t("tagName"));
+    if (["NO", "NC", "OTE", "SET", "RST", "TON", "TOF", "RTO", "CTU", "CTD", "RES"].includes(el.type)) picker("tag", t("tagName"));
     if (CMP.has(el.type) || MATH.has(el.type)) {
-      addInput("srcA", t("sourceA"));
-      if (el.type !== "MOV") addInput("srcB", t("sourceB"));
+      picker("srcA", t("sourceA"));
+      if (el.type !== "MOV") picker("srcB", t("sourceB"));
     }
-    if (MATH.has(el.type)) addInput("dest", t("dest"));
+    if (MATH.has(el.type)) picker("dest", t("dest"));
     if (tag && (TIMERS.has(el.type) || el.type === "CTU" || el.type === "CTD" || el.type === "RES")) {
-      fields += "<label>PRE<input data-pre='1' type='number' min='0' step='any' value='" + (tag.type === "TIMER" && tag.unit === "s" ? tag.pre / 1000 : tag.pre) + "'></label>";
+      const preVal = tag.type === "TIMER" && tag.unit === "s" ? tag.pre / 1000 : tag.pre;
+      fields += "<div>PRE</div><div class='stepper'><button type='button' id='preMinus'>−</button><input data-pre='1' type='number' min='0' step='any' value='" + preVal + "'><button type='button' id='prePlus'>+</button></div>";
     }
     if (tag && tag.type === "BOOL" && (el.type === "OTE" || el.type === "SET" || el.type === "RST")) {
       fields += "<label>" + t("deviceType") + "<select data-device='1'>" +
         DEVICE_TYPES.map((d) => "<option value='" + d + "'" + (tag.device === d ? " selected" : "") + ">" + deviceLabel(d) + "</option>").join("") +
         "</select></label>";
     }
+    if (tag && tag.type === "BOOL" && (el.type === "NO" || el.type === "NC")) {
+      fields += "<div class='tag-pick'><button type='button' id='physToggle'>" + (tag.phys === "NC" ? t("physNc") : t("physNo")) + "</button></div>";
+    }
+    fields += "</div>";
     menu.innerHTML = "<h3>" + paletteLabel(el.type) + (el.tag ? " · " + el.tag : "") + "</h3>" + fields +
       "<div class='menu-actions'><button type='button' id='elemApply'>" + t("apply") + "</button>" +
       "<button type='button' id='elemCancel'>" + t("cancel") + "</button>" +
       "<button type='button' id='elemDup'>" + t("duplicate") + "</button>" +
       "<button type='button' class='danger' id='elemDel'>" + t("deleteElem") + "</button></div>";
     menu.hidden = false;
-    const w = menu.offsetWidth || 360;
-    const h = menu.offsetHeight || 240;
-    menu.style.left = clamp(x, 8, Math.max(8, window.innerWidth - w - 8)) + "px";
-    menu.style.top = clamp(y, 8, Math.max(8, window.innerHeight - h - 8)) + "px";
+    menu.classList.toggle("touch-sheet", touch);
+    if (touch) {
+      menu.style.left = "8px";
+      menu.style.right = "8px";
+      menu.style.top = "auto";
+      menu.style.bottom = "8px";
+    } else {
+      menu.style.right = "";
+      menu.style.bottom = "";
+      const w = menu.offsetWidth || 360;
+      const h = menu.offsetHeight || 240;
+      menu.style.left = clamp(x, 8, Math.max(8, window.innerWidth - w - 8)) + "px";
+      menu.style.top = clamp(y, 8, Math.max(8, window.innerHeight - h - 8)) + "px";
+    }
     menu.onpointerdown = (ev) => ev.stopPropagation();
     const commit = () => {
       beginEdit();
@@ -4039,24 +4442,71 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
     const snap = {
       tag: el.tag, srcA: el.srcA, srcB: el.srcB, dest: el.dest,
       pre: tag ? tag.pre : null,
-      device: tag ? tag.device : null
+      device: tag ? tag.device : null,
+      phys: tag ? tag.phys : null
     };
-    menu.querySelectorAll("input, select").forEach((inp) => {
-      inp.addEventListener("change", () => {
-        beginEdit();
-        if (!applyElemMenu(el)) { undoStack.pop(); updateUndoButtons(); return; }
-        autosave();
-        renderLadder();
-        renderVars();
-        renderElemList();
-        renderInspector();
+    const liveApply = () => {
+      beginEdit();
+      if (!applyElemMenu(el)) { undoStack.pop(); updateUndoButtons(); return; }
+      autosave();
+      renderLadder();
+      renderVars();
+      renderElemList();
+      renderInspector();
+    };
+    menu.querySelectorAll("[data-set]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.set;
+        const hidden = menu.querySelector("[data-key='" + key + "']");
+        if (hidden) hidden.value = btn.dataset.val;
+        liveApply();
+        openElemMenu(el, x, y, pointerType || state.lastPointerType);
       });
+    });
+    menu.querySelectorAll("[data-new]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const field = menu.querySelector("[data-key='" + btn.dataset.new + "']");
+        if (!field) return;
+        field.hidden = false;
+        field.focus();
+      });
+    });
+    menu.querySelectorAll("[data-nstep]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.nstep;
+        const hidden = menu.querySelector("[data-key='" + key + "']");
+        const next = (Number(hidden && hidden.value) || 0) + Number(btn.dataset.d);
+        if (hidden) hidden.value = String(next);
+        liveApply();
+        openElemMenu(el, x, y, pointerType || state.lastPointerType);
+      });
+    });
+    const bumpPre = (d) => {
+      const inp = menu.querySelector("[data-pre]");
+      if (!inp) return;
+      inp.value = String(Math.max(0, (Number(inp.value) || 0) + d));
+      liveApply();
+    };
+    if ($("preMinus")) $("preMinus").onclick = () => bumpPre(-1);
+    if ($("prePlus")) $("prePlus").onclick = () => bumpPre(1);
+    if ($("physToggle") && tag) {
+      $("physToggle").onclick = () => {
+        beginEdit();
+        tag.phys = tag.phys === "NC" ? "NO" : "NC";
+        setPhysical(tag, !!tag.pressed);
+        autosave();
+        openElemMenu(el, x, y, pointerType || state.lastPointerType);
+      };
+    }
+    menu.querySelectorAll("input, select").forEach((inp) => {
+      inp.addEventListener("change", liveApply);
     });
     $("elemCancel").onclick = () => {
       el.tag = snap.tag; el.srcA = snap.srcA; el.srcB = snap.srcB; el.dest = snap.dest;
       const live = tagByName(el.tag) || tag;
       if (live && snap.pre != null) live.pre = snap.pre;
       if (live && snap.device != null) live.device = snap.device;
+      if (live && snap.phys != null) live.phys = snap.phys;
       closeElemMenu();
       renderAll();
     };
@@ -4078,8 +4528,13 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
       autosave(); renderAll();
       showDeleteToast();
     };
-    const first = menu.querySelector("input, select");
-    if (first) setTimeout(() => first.focus(), 0);
+    if (!touch) {
+      const first = menu.querySelector("button.primary, button[data-set], select");
+      if (first) setTimeout(() => first.focus(), 0);
+    } else if (document.activeElement && document.activeElement.blur) {
+      document.activeElement.blur();
+    }
+    fitOverlayToViewport();
   }
 
   function resetCircuitStats() {
@@ -4095,10 +4550,11 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
     let origin = null;
     const clear = () => { clearTimeout(timer); timer = 0; origin = null; };
     node.addEventListener("pointerdown", (ev) => {
+      state.lastPointerType = ev.pointerType || "mouse";
       origin = { x: ev.clientX, y: ev.clientY };
       timer = setTimeout(() => {
         if (drag && drag.moved) return;
-        openElemMenu(el, ev.clientX, ev.clientY);
+        openElemMenu(el, ev.clientX, ev.clientY, ev.pointerType);
       }, 550);
     });
     node.addEventListener("pointerup", () => { clear(); hideTip(); });
@@ -4158,6 +4614,862 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
   }
 
   /* ------------------------------------------------------------------ */
+  /* Exam study: wiring, Boolean, truth tables                           */
+  /* ------------------------------------------------------------------ */
+  let studyMode = null;
+
+  function closeStudy() {
+    studyMode = null;
+    if ($("studyPanel")) $("studyPanel").hidden = true;
+    document.body.classList.remove("study-open");
+  }
+
+  function openStudy(mode) {
+    closeAppMenu();
+    studyMode = mode;
+    $("studyPanel").hidden = false;
+    document.body.classList.add("study-open");
+    renderStudy();
+  }
+
+  function examTpl() {
+    return TEMPLATES.find((x) => x.id === state.examId) || null;
+  }
+
+  function ioInputs() {
+    return state.tags.filter((tg) => tg.type === "BOOL" && !isOutputTag(tg));
+  }
+  function ioOutputs() {
+    return state.tags.filter((tg) => tg.type === "BOOL" && isOutputTag(tg));
+  }
+
+  function renderStudy() {
+    if (!studyMode || !$("studyPanel") || $("studyPanel").hidden) return;
+    $("studyClose").textContent = t("close");
+    if (studyMode === "wiring") renderWiringStudy();
+    else if (studyMode === "logic") renderLogicStudy();
+    else if (studyMode === "bool") renderBoolStudy();
+    else if (studyMode === "exam") renderExamStudy();
+    else if (studyMode === "gates") renderGatesStudy();
+  }
+
+  function renderWiringStudy() {
+    $("studyTitle").textContent = t("wiring");
+    const body = $("studyBody");
+    const ins = ioInputs();
+    const outs = ioOutputs();
+    const srcIn = state.inputMode !== "sink";
+    const srcOut = state.outputMode !== "sink";
+    const plusY = 36;
+    const zeroY = 420;
+    const w = Math.max(720, 180 + Math.max(ins.length, outs.length) * 110);
+    let svg = "<svg class='wire-svg' viewBox='0 0 " + w + " 460' role='img' aria-label='" + t("wiring") + "'>";
+    svg += "<text x='16' y='24' fill='#9dffb8' font-size='16'>+24V</text>";
+    svg += "<text x='16' y='448' fill='#9dffb8' font-size='16'>0V</text>";
+    svg += "<line x1='70' y1='" + plusY + "' x2='" + (w - 20) + "' y2='" + plusY + "' stroke='#3dff7a' stroke-width='3'/>";
+    svg += "<line x1='70' y1='" + zeroY + "' x2='" + (w - 20) + "' y2='" + zeroY + "' stroke='#7aa' stroke-width='3'/>";
+    ins.forEach((tg, i) => {
+      const x = 120 + i * 110;
+      const on = !!tg.value;
+      const closed = tg.phys === "NC" ? !tg.pressed : !!tg.pressed || !!tg.value;
+      const hot = on ? " class='hotwire'" : "";
+      svg += "<g data-wire-in='" + tg.name + "'>";
+      svg += "<text x='" + x + "' y='70' fill='#e8ffe8' font-size='16' text-anchor='middle'>" + (tg.wireLabel || tg.name) + "</text>";
+      svg += "<text x='" + x + "' y='90' fill='#9ab' font-size='13' text-anchor='middle'>" + (tg.phys === "NC" ? "NC" : "NO") + "</text>";
+      if (srcIn) {
+        svg += "<line x1='" + x + "' y1='" + plusY + "' x2='" + x + "' y2='120'" + hot + " stroke='#3a5' stroke-width='3'/>";
+        svg += "<rect x='" + (x - 28) + "' y='120' width='56' height='44' rx='8' fill='" + (closed ? "#1d7a3a" : "#222") + "' stroke='#3dff7a'/>";
+        svg += "<text x='" + x + "' y='148' fill='#e8ffe8' font-size='14' text-anchor='middle'>" + t("pressHere") + "</text>";
+        svg += "<line x1='" + x + "' y1='164' x2='" + x + "' y2='230'" + hot + " stroke='#3a5' stroke-width='3'/>";
+        svg += "<circle cx='" + x + "' cy='248' r='10' fill='" + (on ? "#3dff7a" : "#222") + "' stroke='#3dff7a'/>";
+        svg += "<text x='" + x + "' y='278' fill='#e8ffe8' font-size='14' text-anchor='middle'>" + tg.name + "</text>";
+        svg += "<line x1='" + x + "' y1='258' x2='" + x + "' y2='" + zeroY + "' stroke='#7aa' stroke-width='2'/>";
+      } else {
+        svg += "<line x1='" + x + "' y1='" + plusY + "' x2='" + x + "' y2='230'" + hot + " stroke='#3a5' stroke-width='3'/>";
+        svg += "<circle cx='" + x + "' cy='248' r='10' fill='" + (on ? "#3dff7a" : "#222") + "' stroke='#3dff7a'/>";
+        svg += "<text x='" + x + "' y='278' fill='#e8ffe8' font-size='14' text-anchor='middle'>" + tg.name + "</text>";
+        svg += "<line x1='" + x + "' y1='258' x2='" + x + "' y2='300'" + hot + " stroke='#3a5' stroke-width='3'/>";
+        svg += "<rect x='" + (x - 28) + "' y='300' width='56' height='44' rx='8' fill='" + (closed ? "#1d7a3a" : "#222") + "' stroke='#3dff7a'/>";
+        svg += "<text x='" + x + "' y='328' fill='#e8ffe8' font-size='14' text-anchor='middle'>" + t("pressHere") + "</text>";
+        svg += "<line x1='" + x + "' y1='344' x2='" + x + "' y2='" + zeroY + "' stroke='#7aa' stroke-width='2'/>";
+      }
+      svg += "</g>";
+    });
+    const ox0 = 120 + Math.max(ins.length, 1) * 110 + 40;
+    outs.forEach((tg, i) => {
+      const x = ox0 + i * 110;
+      const on = !!tg.value;
+      const hot = on ? " class='hotwire'" : "";
+      svg += "<g>";
+      svg += "<text x='" + x + "' y='70' fill='#e8ffe8' font-size='16' text-anchor='middle'>" + (tg.wireLabel || tg.name) + "</text>";
+      if (srcOut) {
+        svg += "<line x1='" + x + "' y1='" + plusY + "' x2='" + x + "' y2='200'" + hot + " stroke='#3a5' stroke-width='3'/>";
+        svg += "<circle cx='" + x + "' cy='220' r='16' fill='" + (on ? "#f5d76e" : "#222") + "' stroke='#f5d76e'/>";
+        svg += "<text x='" + x + "' y='258' fill='#e8ffe8' font-size='14' text-anchor='middle'>" + tg.name + "</text>";
+        svg += "<line x1='" + x + "' y1='236' x2='" + x + "' y2='" + zeroY + "' stroke='#7aa' stroke-width='2'/>";
+      } else {
+        svg += "<line x1='" + x + "' y1='" + plusY + "' x2='" + x + "' y2='200' stroke='#7aa' stroke-width='2'/>";
+        svg += "<circle cx='" + x + "' cy='220' r='16' fill='" + (on ? "#f5d76e" : "#222") + "' stroke='#f5d76e'/>";
+        svg += "<text x='" + x + "' y='258' fill='#e8ffe8' font-size='14' text-anchor='middle'>" + tg.name + "</text>";
+        svg += "<line x1='" + x + "' y1='236' x2='" + x + "' y2='" + zeroY + "'" + hot + " stroke='#3a5' stroke-width='3'/>";
+      }
+      svg += "</g>";
+    });
+    svg += "<text x='16' y='400' fill='#9ab' font-size='13'>IN COM " + (srcIn ? "0V" : "+24V") + " · OUT COM " + (srcOut ? "0V" : "+24V") + "</text>";
+    svg += "</svg>";
+    const hasNc = ins.some((tg) => tg.phys === "NC");
+    body.innerHTML =
+      "<div class='tag-pick'>" +
+      "<button type='button' id='inSource'" + (srcIn ? " class='primary'" : "") + ">" + t("source") + " IN</button>" +
+      "<button type='button' id='inSink'" + (!srcIn ? " class='primary'" : "") + ">" + t("sink") + " IN</button>" +
+      "<button type='button' id='outSource'" + (srcOut ? " class='primary'" : "") + ">" + t("source") + " OUT</button>" +
+      "<button type='button' id='outSink'" + (!srcOut ? " class='primary'" : "") + ">" + t("sink") + " OUT</button>" +
+      "</div>" + svg +
+      "<p>" + t("wiringHelp") + "</p>" +
+      (hasNc ? "<p class='exam-banner'>" + t("ncTip") + "</p>" : "") +
+      "<div class='tag-pick' id='physPick'></div>";
+    $("inSource").onclick = () => { state.inputMode = "source"; autosave(); renderStudy(); };
+    $("inSink").onclick = () => { state.inputMode = "sink"; autosave(); renderStudy(); };
+    $("outSource").onclick = () => { state.outputMode = "source"; autosave(); renderStudy(); };
+    $("outSink").onclick = () => { state.outputMode = "sink"; autosave(); renderStudy(); };
+    const pick = $("physPick");
+    ins.forEach((tg) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = tg.name + " · " + (tg.phys === "NC" ? t("physNc") : t("physNo"));
+      b.onclick = () => {
+        beginEdit();
+        tg.phys = tg.phys === "NC" ? "NO" : "NC";
+        setPhysical(tg, !!tg.pressed);
+        autosave(); renderAll();
+      };
+      pick.appendChild(b);
+    });
+    body.querySelectorAll("[data-wire-in]").forEach((g) => {
+      const tag = tagByName(g.getAttribute("data-wire-in"));
+      if (!tag) return;
+      const down = (ev) => { ev.preventDefault(); setPhysical(tag, true); markInteract(); renderLive(); renderStudy(); };
+      const up = () => { setPhysical(tag, false); renderLive(); renderStudy(); };
+      g.addEventListener("pointerdown", down);
+      g.addEventListener("pointerup", up);
+      g.addEventListener("pointercancel", up);
+      g.addEventListener("pointerleave", up);
+    });
+  }
+
+  function astAnd(a, b) { return { op: "and", a, b }; }
+  function astOr(a, b) { return { op: "or", a, b }; }
+  function astNot(a) { return { op: "not", a }; }
+  function astVar(name) { return { op: "var", name }; }
+
+  function seriesAst(elements) {
+    const parts = [];
+    let skip = false;
+    (elements || []).forEach((el) => {
+      if (el.type === "NO" && el.tag) parts.push(astVar(el.tag));
+      else if (el.type === "NC" && el.tag) parts.push(astNot(astVar(el.tag)));
+      else if (el.type === "BRANCH") {
+        const legs = el.legs.map((leg) => seriesAst(leg));
+        if (legs.some((x) => x.skip)) skip = true;
+        const exprs = legs.map((x) => x.ast).filter(Boolean);
+        if (!exprs.length) return;
+        parts.push(exprs.reduce((a, b) => astOr(a, b)));
+        if (legs.some((x) => x.seq)) skip = skip;
+      } else if (el.type === "OTE" || el.type === "SET" || el.type === "RST") {
+        /* coil is not part of the condition */
+      } else skip = true;
+    });
+    if (!parts.length) return { ast: null, skip };
+    return { ast: parts.reduce((a, b) => astAnd(a, b)), skip };
+  }
+
+  function collectVars(ast, out) {
+    if (!ast) return;
+    if (ast.op === "var") out.add(ast.name);
+    else if (ast.op === "not") collectVars(ast.a, out);
+    else { collectVars(ast.a, out); collectVars(ast.b, out); }
+  }
+
+  function evalAst(ast, env) {
+    if (!ast) return false;
+    if (ast.op === "var") return !!env[ast.name];
+    if (ast.op === "not") return !evalAst(ast.a, env);
+    if (ast.op === "and") return evalAst(ast.a, env) && evalAst(ast.b, env);
+    if (ast.op === "or") return evalAst(ast.a, env) || evalAst(ast.b, env);
+    return false;
+  }
+
+  function overbar(name) {
+    return String(name).split("").map((ch) => ch + "\u0305").join("");
+  }
+
+  function printAst(ast, parent) {
+    if (!ast) return "0";
+    if (ast.op === "var") return ast.name;
+    if (ast.op === "not") {
+      if (ast.a && ast.a.op === "var") return overbar(ast.a.name);
+      return "NOT (" + printAst(ast.a) + ")";
+    }
+    const prec = ast.op === "and" ? 2 : 1;
+    const join = ast.op === "and" ? " · " : " + ";
+    const s = printAst(ast.a, ast.op) + join + printAst(ast.b, ast.op);
+    return parent && ((parent === "and" && ast.op === "or") || parent === "not") ? "(" + s + ")" : s;
+  }
+
+  function rungLogic(rung) {
+    const coils = [];
+    const cond = [];
+    (rung.elements || []).forEach((el) => {
+      if (el.type === "OTE" || el.type === "SET" || el.type === "RST") coils.push(el);
+      else cond.push(el);
+    });
+    const built = seriesAst(cond);
+    return { coils, ast: built.ast, skip: built.skip };
+  }
+
+  function outputAst(name) {
+    let ast = null;
+    let skip = false;
+    let sequential = false;
+    state.rungs.forEach((rung) => {
+      const info = rungLogic(rung);
+      if (info.skip) skip = true;
+      info.coils.forEach((coil) => {
+        if (coil.tag !== name || !info.ast) return;
+        const vars = new Set();
+        collectVars(info.ast, vars);
+        if (vars.has(name)) sequential = true;
+        ast = ast ? astOr(ast, info.ast) : info.ast;
+      });
+    });
+    return { ast, skip, sequential };
+  }
+
+  function parseBool(text) {
+    const src = String(text || "").replace(/·/g, "*").replace(/∙/g, "*");
+    let i = 0;
+    const peek = () => src[i];
+    const eat = () => src[i++];
+    const skip = () => { while (src[i] === " " || src[i] === "\t") i++; };
+    function parseOr() {
+      let n = parseAnd();
+      skip();
+      while (peek() === "+" || peek() === "|" || /^or\b/i.test(src.slice(i))) {
+        if (peek() === "+" || peek() === "|") eat();
+        else i += 2;
+        n = astOr(n, parseAnd());
+        skip();
+      }
+      return n;
+    }
+    function parseAnd() {
+      let n = parseNot();
+      skip();
+      while (peek() === "*" || peek() === "&" || peek() === "." || /^and\b/i.test(src.slice(i))) {
+        if (peek() === "*" || peek() === "&" || peek() === ".") eat();
+        else i += 3;
+        n = astAnd(n, parseNot());
+        skip();
+      }
+      return n;
+    }
+    function parseNot() {
+      skip();
+      if (peek() === "!" || /^not\b/i.test(src.slice(i))) {
+        if (peek() === "!") eat();
+        else i += 3;
+        return astNot(parseNot());
+      }
+      return parsePrim();
+    }
+    function parsePrim() {
+      skip();
+      if (peek() === "(") {
+        eat();
+        const n = parseOr();
+        skip();
+        if (peek() !== ")") throw new Error("paren");
+        eat();
+        skip();
+        if (peek() === "'" || peek() === "\u0305") { eat(); return astNot(n); }
+        return n;
+      }
+      const m = src.slice(i).match(/^[A-Za-z_\u0590-\u05FF][A-Za-z0-9_.\u0590-\u05FF]*/);
+      if (!m) throw new Error("token");
+      i += m[0].length;
+      let node = astVar(m[0]);
+      skip();
+      while (peek() === "'" || peek() === "\u0305") { eat(); node = astNot(node); skip(); }
+      return node;
+    }
+    const ast = parseOr();
+    skip();
+    if (i < src.length) throw new Error("tail");
+    return ast;
+  }
+
+  function astToElems(ast) {
+    if (!ast) return [];
+    if (ast.op === "var") return [makeElem("NO", { tag: ast.name })];
+    if (ast.op === "not" && ast.a && ast.a.op === "var") return [makeElem("NC", { tag: ast.a.name })];
+    if (ast.op === "not") {
+      const inner = astToElems(ast.a);
+      return inner.map((el) => {
+        if (el.type === "NO") return makeElem("NC", { tag: el.tag });
+        if (el.type === "NC") return makeElem("NO", { tag: el.tag });
+        return el;
+      });
+    }
+    if (ast.op === "and") return astToElems(ast.a).concat(astToElems(ast.b));
+    if (ast.op === "or") {
+      const legs = [];
+      const walk = (n) => {
+        if (n.op === "or") { walk(n.a); walk(n.b); }
+        else legs.push(astToElems(n));
+      };
+      walk(ast);
+      return [{ id: uid("br"), type: "BRANCH", legs }];
+    }
+    return [];
+  }
+
+  function inputNamesFor(ast) {
+    const set = new Set();
+    collectVars(ast, set);
+    return Array.from(set).filter((n) => {
+      const tg = tagByName(n);
+      return !tg || tg.type === "BOOL";
+    }).sort();
+  }
+
+  function truthRows(ast, names) {
+    const rows = [];
+    const n = names.length;
+    const total = 1 << n;
+    for (let mask = 0; mask < total; mask++) {
+      const env = {};
+      names.forEach((name, i) => { env[name] = !!(mask & (1 << (n - 1 - i))); });
+      rows.push({ env, out: evalAst(ast, env) });
+    }
+    return rows;
+  }
+
+  function simulateRows(outName, names) {
+    const saved = {};
+    state.tags.forEach((tg) => { saved[tg.name] = tg.value; });
+    const rows = [];
+    const n = names.length;
+    const total = 1 << n;
+    for (let mask = 0; mask < total; mask++) {
+      names.forEach((name, i) => {
+        const tg = tagByName(name);
+        if (tg) tg.value = !!(mask & (1 << (n - 1 - i)));
+      });
+      const out = tagByName(outName);
+      if (out) out.value = false;
+      scanOnce(SCAN_MS);
+      const env = {};
+      names.forEach((name) => { env[name] = !!(tagByName(name) && tagByName(name).value); });
+      rows.push({ env, out: !!(out && out.value) });
+    }
+    state.tags.forEach((tg) => { if (saved[tg.name] != null) tg.value = saved[tg.name]; });
+    scanOnce(SCAN_MS);
+    return rows;
+  }
+
+  function qmSimplify(ast, names) {
+    if (!ast || names.length > 6) return ast;
+    const minterms = [];
+    truthRows(ast, names).forEach((row, idx) => { if (row.out) minterms.push(idx); });
+    if (!minterms.length) return astVar("0");
+    if (minterms.length === (1 << names.length)) return astVar("1");
+    const bits = names.length;
+    let groups = minterms.map((m) => ({ mask: m, dash: 0 }));
+    const used = new Set();
+    const primes = [];
+    while (groups.length) {
+      const next = [];
+      const seen = new Set();
+      for (let i = 0; i < groups.length; i++) {
+        for (let j = i + 1; j < groups.length; j++) {
+          if (groups[i].dash !== groups[j].dash) continue;
+          const diff = groups[i].mask ^ groups[j].mask;
+          if (diff && (diff & (diff - 1)) === 0) {
+            used.add(i); used.add(j);
+            const key = (groups[i].mask & groups[j].mask) + ":" + (groups[i].dash | diff);
+            if (!seen.has(key)) {
+              seen.add(key);
+              next.push({ mask: groups[i].mask & groups[j].mask, dash: groups[i].dash | diff });
+            }
+          }
+        }
+      }
+      groups.forEach((g, i) => { if (!used.has(i)) primes.push(g); });
+      used.clear();
+      groups = next;
+    }
+    const terms = primes.map((p) => {
+      let term = null;
+      for (let b = 0; b < bits; b++) {
+        const bit = 1 << (bits - 1 - b);
+        if (p.dash & bit) continue;
+        const lit = (p.mask & bit) ? astVar(names[b]) : astNot(astVar(names[b]));
+        term = term ? astAnd(term, lit) : lit;
+      }
+      return term || astVar("1");
+    });
+    return terms.reduce((a, b) => astOr(a, b));
+  }
+
+  function liveEnv() {
+    const env = {};
+    state.tags.forEach((tg) => { if (tg.type === "BOOL") env[tg.name] = !!tg.value; });
+    return env;
+  }
+
+  function tableHtml(names, rows, outName) {
+    const env = liveEnv();
+    let html = "<table class='truth'><thead><tr>" + names.map((n) => "<th>" + n + "</th>").join("") + "<th>" + outName + "</th></tr></thead><tbody>";
+    rows.forEach((row) => {
+      const live = names.every((n) => !!row.env[n] === !!env[n]);
+      html += "<tr" + (live ? " class='live'" : "") + ">" + names.map((n) => "<td>" + (row.env[n] ? "1" : "0") + "</td>").join("") + "<td>" + (row.out ? "1" : "0") + "</td></tr>";
+    });
+    html += "</tbody></table>";
+    return html;
+  }
+
+  function renderLogicStudy() {
+    $("studyTitle").textContent = t("logic");
+    const outs = ioOutputs();
+    const body = $("studyBody");
+    if (!outs.length) {
+      body.innerHTML = "<p>" + t("skipNote") + "</p>";
+      return;
+    }
+    let html = "";
+    outs.forEach((tg) => {
+      const info = outputAst(tg.name);
+      html += "<h3>" + tg.name + "</h3>";
+      if (info.skip) html += "<p>" + t("skipNote") + "</p>";
+      if (info.sequential) html += "<p class='exam-banner'>" + t("sequentialNote") + "</p>";
+      if (!info.ast) { html += "<p>0</p>"; return; }
+      const names = inputNamesFor(info.ast).filter((n) => n !== tg.name);
+      html += "<p><strong>" + tg.name + " = " + printAst(info.ast) + "</strong></p>";
+      if (names.length > 6) html += "<p>" + t("tooManyInputs") + "</p>";
+      else {
+        const simple = qmSimplify(info.ast, names);
+        html += "<p>" + tg.name + " = " + printAst(simple) + "</p>";
+        html += tableHtml(names, truthRows(info.ast, names), tg.name);
+      }
+    });
+    body.innerHTML = html;
+  }
+
+  function applyBoolExpr(text, replace) {
+    let ast;
+    try { ast = parseBool(text); }
+    catch (e) { $("boolErr").textContent = t("parseError"); return; }
+    const out = ($("boolOut").value || "Q1").trim();
+    if (!validTagName(out)) { $("boolErr").textContent = t("invalidTag"); return; }
+    beginEdit();
+    const vars = new Set();
+    collectVars(ast, vars);
+    vars.forEach((name) => ensureTag(name.split(".")[0], "BOOL"));
+    ensureTag(out, "BOOL");
+    const q = tagByName(out);
+    if (q) { q.control = "lamp"; q.device = q.device || "lamp"; }
+    const elems = astToElems(ast).concat([makeElem("OTE", { tag: out })]);
+    if (replace && state.selectedRung) {
+      const rung = state.rungs.find((r) => r.id === state.selectedRung);
+      if (rung) rung.elements = elems;
+      else state.rungs.push(makeRung(elems));
+    } else state.rungs.push(makeRung(elems));
+    autosave(); renderAll();
+    $("boolErr").textContent = "";
+  }
+
+  function renderBoolStudy() {
+    $("studyTitle").textContent = t("boolLadder");
+    $("studyBody").innerHTML =
+      "<p>Q1 = (I1 · I2') + I3</p>" +
+      "<input id='boolExpr' type='text' inputmode='text' autocomplete='off' style='width:100%' placeholder='(I1 * !I2) + I3'>" +
+      "<label>" + t("tagName") + "<input id='boolOut' type='text' value='Q1' autocomplete='off'></label>" +
+      "<p id='boolErr' class='menu-error'></p>" +
+      "<div class='tag-pick'>" +
+      "<button type='button' id='boolInsert'>" + t("insertRungExpr") + "</button>" +
+      "<button type='button' id='boolReplace'>" + t("replaceRungExpr") + "</button>" +
+      "</div>";
+    $("boolInsert").onclick = () => applyBoolExpr($("boolExpr").value, false);
+    $("boolReplace").onclick = () => applyBoolExpr($("boolExpr").value, true);
+  }
+
+  function checkExam() {
+    const tpl = examTpl();
+    if (!tpl) return t("examBad");
+    if (tpl.requireSource && state.inputMode !== "source") return t("examNeedSource");
+    let ref;
+    try { ref = parseBool(normalizeExamExpr(tpl.refExpr)); } catch (e) { return t("examBad"); }
+    const names = inputNamesFor(ref).filter((n) => n !== "Q1");
+    const expect = truthRows(ref, names);
+    const got = simulateRows("Q1", names);
+    const same = expect.every((row, i) => !!row.out === !!got[i].out);
+    if (!same) return t("examBad");
+    if (tpl.sequential) {
+      const i1 = tagByName("I1"), i2 = tagByName("I2"), q = tagByName("Q1");
+      if (i1 && i2 && q) {
+        q.value = false; setPhysical(i1, false); setPhysical(i2, false); scanOnce(SCAN_MS);
+        setPhysical(i1, true); scanOnce(SCAN_MS);
+        setPhysical(i1, false); scanOnce(SCAN_MS);
+        if (!q.value) return t("examBad");
+        setPhysical(i2, true); scanOnce(SCAN_MS);
+        if (q.value) return t("examBad");
+        setPhysical(i2, false);
+      }
+    }
+    return t("examOk");
+  }
+
+  function normalizeExamExpr(expr) {
+    return String(expr || "")
+      .replace(/Ī1/g, "!I1").replace(/Ī2/g, "!I2").replace(/Ī3/g, "!I3")
+      .replace(/Q̄1/g, "!Q1").replace(/Q1\u0305/g, "!Q1")
+      .replace(/I1\u0305/g, "!I1").replace(/I2\u0305/g, "!I2").replace(/I3\u0305/g, "!I3");
+  }
+
+  function renderExamStudy() {
+    $("studyTitle").textContent = t("exam");
+    const cards = TEMPLATES.filter((tp) => tp.exam).map((tp) =>
+      "<button type='button' class='template-card' data-exam='" + tp.id + "'><strong>" + tp.title[state.lang] + "</strong><div>" + tp.desc[state.lang] + "</div></button>"
+    ).join("");
+    const tpl = examTpl();
+    let extra = "<p>" + t("examStyle") + "</p><div class='template-grid'>" + cards + "</div>";
+    if (tpl) {
+      extra += "<div class='exam-banner'><strong>" + tpl.title[state.lang] + "</strong><p>" + tpl.desc[state.lang] + "</p></div>";
+      extra += "<div class='tag-pick'><button type='button' id='examCheck'>" + t("checkAnswer") + "</button><button type='button' id='examShow'>" + t("showAnswer") + "</button><button type='button' id='examWire'>" + t("wiring") + "</button></div>";
+      extra += "<p id='examResult'></p>";
+    }
+    $("studyBody").innerHTML = extra;
+    $("studyBody").querySelectorAll("[data-exam]").forEach((b) => {
+      b.onclick = () => { loadTemplate(b.dataset.exam); openStudy("exam"); openStudy("wiring"); };
+    });
+    if ($("examCheck")) $("examCheck").onclick = () => { $("examResult").textContent = checkExam(); };
+    if ($("examShow")) $("examShow").onclick = () => {
+      if (!tpl || !tpl.answer) return;
+      beginEdit();
+      state.rungs = tpl.answer();
+      autosave(); renderAll();
+      $("examResult").textContent = tpl.explain[state.lang];
+    };
+    if ($("examWire")) $("examWire").onclick = () => openStudy("wiring");
+  }
+
+  function fitOverlayToViewport() {
+    const vv = window.visualViewport;
+    const menu = $("elemMenu");
+    if (menu && !menu.hidden && state.lastPointerType !== "mouse") {
+      menu.classList.add("touch-sheet");
+      const kb = vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0;
+      menu.style.bottom = (8 + kb) + "px";
+      menu.style.maxHeight = Math.max(180, (vv ? vv.height : window.innerHeight) - 16) + "px";
+    }
+    const study = $("studyPanel");
+    if (study && !study.hidden && vv) {
+      const kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+      study.style.bottom = kb + "px";
+      study.style.height = Math.min(vv.height * 0.78, 680) + "px";
+    }
+  }
+
+  function compatibleTags(el, key) {
+    if (key === "tag") {
+      if (TIMERS.has(el.type)) return state.tags.filter((tg) => tg.type === "TIMER");
+      if (el.type === "CTU" || el.type === "CTD") return state.tags.filter((tg) => tg.type === "COUNTER");
+      if (el.type === "RES") return state.tags.filter((tg) => tg.type === "TIMER" || tg.type === "COUNTER");
+      return state.tags.filter((tg) => tg.type === "BOOL");
+    }
+    if (key === "dest") return state.tags.filter((tg) => isNumericType(tg.type));
+    return state.tags.filter((tg) => isNumericType(tg.type) || tg.type === "TIMER" || tg.type === "COUNTER");
+  }
+
+  function astToGate(ast) {
+    if (!ast) return { kind: "const", value: false };
+    if (ast.op === "var") {
+      if (ast.name === "0" || ast.name === "1") return { kind: "const", value: ast.name === "1" };
+      return { kind: "in", tag: ast.name, inv: false };
+    }
+    if (ast.op === "not") {
+      if (ast.a && ast.a.op === "var") return { kind: "in", tag: ast.a.name, inv: true };
+      return { kind: "not", child: astToGate(ast.a) };
+    }
+    if (ast.op === "and") {
+      const kids = [];
+      const walk = (n) => { if (n && n.op === "and") { walk(n.a); walk(n.b); } else kids.push(astToGate(n)); };
+      walk(ast);
+      return kids.length === 1 ? kids[0] : { kind: "and", kids };
+    }
+    if (ast.op === "or") {
+      const legs = [];
+      const walk = (n) => { if (n && n.op === "or") { walk(n.a); walk(n.b); } else legs.push(astToGate(n)); };
+      walk(ast);
+      return legs.length === 1 ? legs[0] : { kind: "or", legs };
+    }
+    return { kind: "const", value: false };
+  }
+
+  function elementsToGate(elements) {
+    const kids = [];
+    (elements || []).forEach((el) => {
+      if (el.type === "NO" && el.tag) kids.push({ kind: "in", tag: el.tag, inv: false });
+      else if (el.type === "NC" && el.tag) kids.push({ kind: "in", tag: el.tag, inv: true });
+      else if (el.type === "BRANCH") {
+        const legs = el.legs.map((leg) => elementsToGate(leg));
+        kids.push(legs.length === 1 ? legs[0] : { kind: "or", legs });
+      } else if (el.type !== "OTE" && el.type !== "SET" && el.type !== "RST") {
+        kids.push({
+          kind: "fb", type: el.type, tag: el.tag || "", srcA: el.srcA || "", srcB: el.srcB || "",
+          dest: el.dest || "", id: el.id
+        });
+      }
+    });
+    if (!kids.length) return { kind: "const", value: true };
+    if (kids.length === 1) return kids[0];
+    return { kind: "and", kids };
+  }
+
+  function gateSig(node) {
+    if (!node) return "0";
+    if (node.kind === "const") return node.value ? "1" : "0";
+    if (node.kind === "in") return (node.inv ? "NOT " : "") + node.tag;
+    if (node.kind === "not") return "NOT(" + gateSig(node.child) + ")";
+    if (node.kind === "and") return "AND(" + node.kids.map(gateSig).join(",") + ")";
+    if (node.kind === "or") return "OR(" + node.legs.map(gateSig).join(",") + ")";
+    if (node.kind === "fb") return node.type + "(" + (node.tag || node.srcA || "") + ")";
+    return node.kind;
+  }
+
+  function rungGateModel(rung) {
+    const coils = [];
+    const cond = [];
+    (rung.elements || []).forEach((el) => {
+      if (el.type === "OTE" || el.type === "SET" || el.type === "RST") coils.push(el);
+      else cond.push(el);
+    });
+    const info = seriesAst(cond);
+    const tree = (!info.skip && info.ast) ? astToGate(info.ast) : elementsToGate(cond);
+    return {
+      tree,
+      coils,
+      ast: info.ast,
+      skip: info.skip,
+      expr: info.ast ? printAst(info.ast) : "",
+      sig: gateSig(tree)
+    };
+  }
+
+  function gateInputs(node, out) {
+    out = out || [];
+    if (!node) return out;
+    if (node.kind === "in") out.push(node);
+    else if (node.kind === "not") gateInputs(node.child, out);
+    else if (node.kind === "and") node.kids.forEach((k) => gateInputs(k, out));
+    else if (node.kind === "or") node.legs.forEach((k) => gateInputs(k, out));
+    return out;
+  }
+
+  function evalGate(node, env) {
+    if (!node) return false;
+    if (node.kind === "const") return !!node.value;
+    if (node.kind === "in") {
+      const v = env && Object.prototype.hasOwnProperty.call(env, node.tag) ? !!env[node.tag] : getBool(node.tag);
+      return node.inv ? !v : v;
+    }
+    if (node.kind === "not") return !evalGate(node.child, env);
+    if (node.kind === "and") return node.kids.every((k) => evalGate(k, env));
+    if (node.kind === "or") return node.legs.some((k) => evalGate(k, env));
+    if (node.kind === "fb") {
+      const found = node.id ? findElem(node.id) : null;
+      if (found && found.el) {
+        if (COND.has(found.el.type)) return condTrue(found.el);
+        return !!found.el._hot;
+      }
+      return false;
+    }
+    return false;
+  }
+
+  function measureGate(node) {
+    if (!node || node.kind === "const" || node.kind === "in") return { w: node && node.inv ? 156 : 100, h: 48 };
+    if (node.kind === "not") {
+      const c = measureGate(node.child);
+      return { w: c.w + 70, h: Math.max(48, c.h) };
+    }
+    if (node.kind === "fb") return { w: 150, h: 78 };
+    const parts = node.kind === "and" ? node.kids : node.legs;
+    let h = 0, w = 0;
+    parts.forEach((p, i) => {
+      const m = measureGate(p);
+      w = Math.max(w, m.w);
+      h += m.h + (i ? 10 : 0);
+    });
+    return { w: w + 96, h: Math.max(56, h) };
+  }
+
+  function gateStroke(hot) { return hot ? "hot" : "dim"; }
+
+  function drawGateShape(kind, x, y, w, h, hot, style) {
+    const cls = gateStroke(hot);
+    const fill = hot ? "hotfill" : "dimfill";
+    if (style === "ansi" && kind === "and") {
+      const r = h / 2;
+      return "<path class='" + cls + " " + fill + "' d='M " + x + " " + y + " H " + (x + w - r) + " A " + r + " " + r + " 0 0 1 " + (x + w - r) + " " + (y + h) + " H " + x + " Z' fill-opacity='0.25'/>";
+    }
+    if (style === "ansi" && kind === "or") {
+      return "<path class='" + cls + " " + fill + "' d='M " + x + " " + y + " Q " + (x + w * 0.45) + " " + y + " " + (x + w) + " " + (y + h / 2) + " Q " + (x + w * 0.45) + " " + (y + h) + " " + x + " " + (y + h) + " Q " + (x + w * 0.28) + " " + (y + h / 2) + " " + x + " " + y + " Z' fill-opacity='0.25'/>";
+    }
+    if (style === "ansi" && kind === "not") {
+      return "<path class='" + cls + " " + fill + "' d='M " + x + " " + y + " L " + (x + w - 12) + " " + (y + h / 2) + " L " + x + " " + (y + h) + " Z' fill-opacity='0.25'/>" +
+        "<circle class='" + cls + "' cx='" + (x + w - 6) + "' cy='" + (y + h / 2) + "' r='6' fill='#050705'/>";
+    }
+    const label = kind === "and" ? "&amp;" : kind === "or" ? "≥1" : kind === "not" ? "1" : kind;
+    let svg = "<rect class='" + cls + " " + fill + "' x='" + x + "' y='" + y + "' width='" + w + "' height='" + h + "' rx='6' fill-opacity='0.25'/>";
+    svg += "<text x='" + (x + w / 2) + "' y='" + (y + h / 2 + 6) + "' text-anchor='middle' fill='" + (hot ? "#e8ffe8" : "#8aa") + "' font-size='18'>" + label + "</text>";
+    if (kind === "not") svg += "<circle class='" + cls + "' cx='" + (x + w + 7) + "' cy='" + (y + h / 2) + "' r='6' fill='#050705'/>";
+    return svg;
+  }
+
+  function drawGate(node, x, y, env, style) {
+    const m = measureGate(node);
+    const hot = evalGate(node, env);
+    let svg = "";
+    if (!node || node.kind === "const" || node.kind === "in") {
+      const label = !node || node.kind === "const" ? (node && node.value ? "1" : "0") : node.tag;
+      const inv = node && node.inv;
+      svg += "<g class='gate-in' data-in='" + (node && node.tag ? String(node.tag).replace(/'/g, "") : "") + "'>";
+      svg += "<rect class='" + gateStroke(hot) + " " + (hot ? "hotfill" : "dimfill") + "' x='" + x + "' y='" + (y + m.h / 2 - 18) + "' width='70' height='36' rx='8' fill-opacity='0.3'/>";
+      svg += "<text x='" + (x + 35) + "' y='" + (y + m.h / 2 + 6) + "' text-anchor='middle' fill='#e8ffe8' font-size='16'>" + label + "</text>";
+      let ox = x + 70;
+      const oy = y + m.h / 2;
+      if (inv) {
+        svg += drawGateShape("not", ox + 8, oy - 16, 36, 32, hot, style);
+        ox += style === "ansi" ? 52 : 58;
+      }
+      svg += "<line class='" + gateStroke(hot) + "' x1='" + ox + "' y1='" + oy + "' x2='" + (x + m.w) + "' y2='" + oy + "' stroke-width='3'/>";
+      svg += "<text x='" + (ox + 8) + "' y='" + (oy - 8) + "' fill='" + (hot ? "#9dffb8" : "#789") + "' font-size='13'>" + (hot ? "1" : "0") + "</text>";
+      svg += "</g>";
+      return { svg, outX: x + m.w, outY: oy, h: m.h, hot };
+    }
+    if (node.kind === "not") {
+      const child = drawGate(node.child, x, y, env, style);
+      svg += child.svg;
+      const gx = child.outX + 10;
+      svg += drawGateShape("not", gx, child.outY - 16, 36, 32, hot, style);
+      const ox = gx + (style === "ansi" ? 52 : 58);
+      svg += "<line class='" + gateStroke(hot) + "' x1='" + (gx + 44) + "' y1='" + child.outY + "' x2='" + (x + m.w) + "' y2='" + child.outY + "' stroke-width='3'/>";
+      svg += "<text x='" + (x + m.w - 10) + "' y='" + (child.outY - 6) + "' fill='" + (hot ? "#9dffb8" : "#789") + "' font-size='13'>" + (hot ? "1" : "0") + "</text>";
+      return { svg, outX: x + m.w, outY: child.outY, h: m.h, hot };
+    }
+    if (node.kind === "fb") {
+      const label = node.type + (node.tag ? " " + node.tag : "");
+      const extra = [node.srcA, node.srcB, node.dest].filter(Boolean).join(" ");
+      svg += "<rect class='" + gateStroke(hot) + " " + (hot ? "hotfill" : "dimfill") + "' x='" + x + "' y='" + (y + 6) + "' width='130' height='66' rx='8' fill-opacity='0.25'/>";
+      svg += "<text x='" + (x + 65) + "' y='" + (y + 34) + "' text-anchor='middle' fill='#e8ffe8' font-size='16'>" + label + "</text>";
+      svg += "<text x='" + (x + 65) + "' y='" + (y + 54) + "' text-anchor='middle' fill='#9ab' font-size='12'>" + extra + "</text>";
+      svg += "<line class='" + gateStroke(hot) + "' x1='" + (x + 130) + "' y1='" + (y + m.h / 2) + "' x2='" + (x + m.w) + "' y2='" + (y + m.h / 2) + "' stroke-width='3'/>";
+      svg += "<text x='" + (x + m.w - 10) + "' y='" + (y + m.h / 2 - 6) + "' fill='" + (hot ? "#9dffb8" : "#789") + "' font-size='13'>" + (hot ? "1" : "0") + "</text>";
+      return { svg, outX: x + m.w, outY: y + m.h / 2, h: m.h, hot };
+    }
+    const parts = node.kind === "and" ? node.kids : node.legs;
+    let cy = y;
+    const outs = [];
+    parts.forEach((p) => {
+      const drawn = drawGate(p, x, cy, env, style);
+      svg += drawn.svg;
+      outs.push(drawn);
+      cy += drawn.h + 10;
+    });
+    const gx = x + m.w - 84;
+    const gy = y + m.h / 2 - 24;
+    outs.forEach((d, i) => {
+      const iy = gy + 12 + i * (28 / Math.max(1, outs.length - 1 || 1));
+      const pinY = outs.length === 1 ? gy + 24 : iy;
+      svg += "<path class='" + gateStroke(d.hot) + "' d='M " + d.outX + " " + d.outY + " H " + (gx - 8) + " V " + pinY + " H " + gx + "' stroke-width='3' fill='none'/>";
+    });
+    svg += drawGateShape(node.kind, gx, gy, 56, 48, hot, style);
+    const outX = gx + (style === "ansi" && node.kind === "or" ? 56 : 56);
+    svg += "<line class='" + gateStroke(hot) + "' x1='" + outX + "' y1='" + (gy + 24) + "' x2='" + (x + m.w) + "' y2='" + (gy + 24) + "' stroke-width='3'/>";
+    svg += "<text x='" + (x + m.w - 10) + "' y='" + (gy + 16) + "' fill='" + (hot ? "#9dffb8" : "#789") + "' font-size='13'>" + (hot ? "1" : "0") + "</text>";
+    return { svg, outX: x + m.w, outY: gy + 24, h: m.h, hot };
+  }
+
+  function renderRungGates(rung, idx, env) {
+    const model = rungGateModel(rung);
+    const style = state.gateStyle === "ansi" ? "ansi" : "iec";
+    const m = measureGate(model.tree);
+    const coil = model.coils[0];
+    const outName = coil ? coil.tag : "Q";
+    const outHot = coil ? !!getBool(coil.tag) : evalGate(model.tree, env);
+    const inputs = gateInputs(model.tree);
+    const feedback = !!(coil && inputs.some((n) => n.tag === coil.tag || String(n.tag).split(".")[0] === coil.tag));
+    const width = m.w + 180;
+    const height = Math.max(m.h, 90) + (feedback ? 36 : 16);
+    let svg = "<svg class='gate-svg' viewBox='0 0 " + width + " " + height + "' role='img' aria-label='" + t("gates") + " " + (idx + 1) + "'>";
+    const drawn = drawGate(model.tree, 8, 8, env, style);
+    svg += drawn.svg;
+    const bx = drawn.outX + 16;
+    const by = drawn.outY - 24;
+    if (coil && (coil.type === "SET" || coil.type === "RST")) {
+      svg += "<rect class='" + gateStroke(outHot) + " " + (outHot ? "hotfill" : "dimfill") + "' x='" + bx + "' y='" + (by - 8) + "' width='78' height='64' rx='8' fill-opacity='0.25'/>";
+      svg += "<text x='" + (bx + 39) + "' y='" + (by + 18) + "' text-anchor='middle' fill='#e8ffe8' font-size='14'>" + t("srLatch") + "</text>";
+      svg += "<text x='" + (bx + 39) + "' y='" + (by + 38) + "' text-anchor='middle' fill='#e8ffe8' font-size='14'>" + coil.type + " " + outName + "</text>";
+    } else {
+      svg += "<circle class='" + gateStroke(outHot) + " " + (outHot ? "hotfill" : "dimfill") + "' cx='" + (bx + 22) + "' cy='" + drawn.outY + "' r='18' fill-opacity='0.3'/>";
+      svg += "<text x='" + (bx + 22) + "' y='" + (drawn.outY + 6) + "' text-anchor='middle' fill='#e8ffe8' font-size='14'>" + outName + "</text>";
+    }
+    svg += "<line class='" + gateStroke(drawn.hot) + "' x1='" + drawn.outX + "' y1='" + drawn.outY + "' x2='" + bx + "' y2='" + drawn.outY + "' stroke-width='3'/>";
+    if (feedback) {
+      const fy = height - 12;
+      svg += "<path class='" + gateStroke(outHot) + "' d='M " + (bx + 40) + " " + (drawn.outY + 18) + " V " + fy + " H 20 V " + (drawn.outY) + "' stroke-width='3' fill='none' stroke-dasharray='6 4'/>";
+      svg += "<text x='28' y='" + (fy - 4) + "' fill='#9ab' font-size='12'>" + t("feedback") + "</text>";
+    }
+    svg += "</svg>";
+    let html = "<article class='gate-card' data-gate-rung='" + rung.id + "' data-gate-sig='" + model.sig.replace(/'/g, "") + "'>";
+    html += "<h3>" + (state.lang === "he" ? "שלב " : "Rung ") + (idx + 1) + (coil ? " · " + coil.type + " " + outName : "") + "</h3>";
+    if (model.skip) html += "<p>" + t("gateNote") + "</p>";
+    html += svg;
+    if (model.expr) html += "<p class='gate-expr'>" + outName + " = " + model.expr + "</p>";
+    html += "</article>";
+    return html;
+  }
+
+  function renderGatesStudy() {
+    $("studyTitle").textContent = t("gates");
+    const env = liveEnv();
+    let html = "<div class='view-switch'>" +
+      "<button type='button' id='gateIec'" + (state.gateStyle !== "ansi" ? " class='primary'" : "") + ">" + t("iecStyle") + "</button>" +
+      "<button type='button' id='gateAnsi'" + (state.gateStyle === "ansi" ? " class='primary'" : "") + ">" + t("ansiStyle") + "</button>" +
+      "</div>";
+    state.rungs.forEach((rung, idx) => { html += renderRungGates(rung, idx, env); });
+    $("studyBody").innerHTML = html;
+    $("gateIec").onclick = () => { state.gateStyle = "iec"; autosave(); renderGatesStudy(); };
+    $("gateAnsi").onclick = () => { state.gateStyle = "ansi"; autosave(); renderGatesStudy(); };
+    $("studyBody").querySelectorAll("[data-in]").forEach((g) => {
+      const name = g.getAttribute("data-in");
+      if (!name) return;
+      g.style.cursor = "pointer";
+      g.addEventListener("click", () => {
+        const base = String(name).split(".")[0];
+        const tag = tagByName(base);
+        if (!tag || tag.type !== "BOOL") return;
+        tag.value = !tag.value;
+        tag.pressed = tag.phys === "NC" ? !tag.value : !!tag.value;
+        markInteract();
+        scanOnce(SCAN_MS);
+        renderLive();
+      });
+    });
+  }
+
+  /* ------------------------------------------------------------------ */
   /* Events                                                              */
   /* ------------------------------------------------------------------ */
   function bindUi() {
@@ -4177,7 +5489,12 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
     $("btnResetCircuit").addEventListener("pointerleave", hideTip);
     $("btnHelp").onclick = () => { closeAppMenu(); dismissHelpHint(); openHelp(); };
     $("appMenu").addEventListener("click", (ev) => { if (ev.target.closest("button")) closeAppMenu(); });
-    window.addEventListener("resize", () => fitView());
+    window.addEventListener("pointerdown", (ev) => { state.lastPointerType = ev.pointerType || "mouse"; }, true);
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", fitOverlayToViewport);
+      window.visualViewport.addEventListener("scroll", fitOverlayToViewport);
+    }
+    window.addEventListener("resize", () => { fitView(); fitOverlayToViewport(); });
     window.addEventListener("orientationchange", () => setTimeout(() => fitView(), 50));
     $("btnHelpHintOpen").onclick = () => { dismissHelpHint(); openHelp(); };
     $("btnHelpHintOk").onclick = dismissHelpHint;
@@ -4217,6 +5534,12 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
     $("btnRedo").onclick = () => redoEdit();
     $("toastUndo").onclick = () => undoEdit();
     $("btnClear").onclick = openClear;
+    $("btnWiring").onclick = () => openStudy("wiring");
+    $("btnLogic").onclick = () => openStudy("logic");
+    $("btnBool").onclick = () => openStudy("bool");
+    $("btnExam").onclick = () => openStudy("exam");
+    $("btnGates").onclick = () => openStudy("gates");
+    $("studyClose").onclick = closeStudy;
     $("btnAddTag").onclick = () => {
       const name = $("newTagName").value.trim();
       if (!validTagName(name) || tagByName(name)) return;
@@ -4349,7 +5672,7 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
 
     window.addEventListener("keydown", (ev) => {
       if (isTypingTarget(ev.target)) {
-        if (ev.key === "Escape") { closeModal(); closeAddMenu(); closeElemMenu(); hideTip(); }
+        if (ev.key === "Escape") { closeModal(); closeAddMenu(); closeElemMenu(); closeStudy(); hideTip(); }
         return;
       }
       if (ev.key === "+" || ev.key === "=" || ev.code === "NumpadAdd") { ev.preventDefault(); markManualZoom(); zoomAt(innerWidth / 2, innerHeight / 2, state.zoom * 1.15); }
@@ -4357,7 +5680,7 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
       if (ev.key === "0") { state.userZoomed = false; fitView(true); }
       if (ev.key === " ") { ev.preventDefault(); state.running = !state.running; applyChrome(); }
       if (ev.key === ".") { scanOnce(SCAN_MS); renderLive(); }
-      if (ev.key === "Escape") { closeModal(); closeAddMenu(); closeElemMenu(); hideTip(); }
+      if (ev.key === "Escape") { closeModal(); closeAddMenu(); closeElemMenu(); closeStudy(); hideTip(); }
       if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "z" && !ev.shiftKey) { ev.preventDefault(); undoEdit(); return; }
       if ((ev.ctrlKey || ev.metaKey) && (ev.key.toLowerCase() === "y" || (ev.key.toLowerCase() === "z" && ev.shiftKey))) { ev.preventDefault(); redoEdit(); return; }
       if (ev.key === "Delete" && state.selected) { beginEdit(); removeElem(state.selected.id); autosave(); renderAll(); showDeleteToast(); }
@@ -4401,7 +5724,19 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
     diagnose,
     setLang(lang) { state.lang = lang; renderAll(); },
     setTheme(theme) { state.theme = theme; renderAll(); },
-    snapshot
+    snapshot,
+    parseBool,
+    printAst,
+    outputAst,
+    checkExam,
+    openStudy,
+    astToElems,
+    normalizeExamExpr,
+    astToGate,
+    rungGateModel,
+    gateSig,
+    evalGate,
+    renderGatesStudy
   };
 
   /* ------------------------------------------------------------------ */
