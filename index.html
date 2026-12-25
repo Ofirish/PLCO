@@ -507,6 +507,8 @@ header h1 {
   transform: translate(-50%, -50%);
 }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+/* Author display rules such as .elem { display:flex } must not override the hidden attribute. */
+[hidden] { display: none !important; }
 @media (max-width: 980px) {
   .workspace { grid-template-columns: 1fr; }
   .vars-panel {
@@ -2089,6 +2091,11 @@ header h1 {
     })[type] || type;
   }
 
+  function paletteLabel(type) {
+    const sym = symbolOf(type);
+    return sym === type ? type : (sym + " " + type);
+  }
+
   function renderElem(el, rungId, path) {
     if (el.type === "BRANCH") {
       const br = document.createElement("div");
@@ -2227,7 +2234,9 @@ header h1 {
       const b = document.createElement("button");
       b.type = "button";
       b.className = "pal-item";
-      b.textContent = symbolOf(type) + " " + type;
+      b.textContent = paletteLabel(type);
+      b.title = paletteLabel(type);
+      b.setAttribute("aria-label", paletteLabel(type));
       b.addEventListener("pointerenter", (ev) => { if (ev.pointerType === "mouse") showTip({ type }, ev.clientX, ev.clientY); });
       b.addEventListener("pointerleave", hideTip);
       bindDragNew(b, type);
@@ -2610,7 +2619,7 @@ header h1 {
         g.hidden = false;
         g.style.left = ev.clientX + "px";
         g.style.top = ev.clientY + "px";
-        g.textContent = symbolOf(drag.kind === "new" ? drag.type : drag.el.type);
+        g.textContent = paletteLabel(drag.kind === "new" ? drag.type : drag.el.type);
         document.querySelectorAll(".slot.over, .trash.over").forEach((n) => n.classList.remove("over"));
         const hit = document.elementFromPoint(ev.clientX, ev.clientY);
         if (hit && hit.classList.contains("slot")) hit.classList.add("over");
