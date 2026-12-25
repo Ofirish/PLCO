@@ -287,6 +287,12 @@ header h1 {
   padding: 10px;
   margin-bottom: 10px;
 }
+.tag-card .tag-name {
+  width: 100%;
+  min-height: 40px;
+  font-weight: 800;
+  font-size: 1rem;
+}
 .tag-card header {
   display: flex;
   justify-content: space-between;
@@ -295,7 +301,7 @@ header h1 {
   margin-bottom: 8px;
 }
 .tag-name { font-weight: 800; font-size: 1.05rem; }
-.tag-type { color: var(--muted); font-size: 1rem; }
+.tag-type { color: var(--muted); font-size: 1rem; overflow-wrap: anywhere; }
 .tag-live { font-variant-numeric: tabular-nums; font-weight: 800; }
 .switch {
   display: flex;
@@ -404,9 +410,11 @@ header h1 {
   left: 0; top: 0;
   transform-origin: 0 0;
   direction: ltr;
-  padding: 24px 28px 80px;
+  padding: 24px 28px 32px;
   min-width: 980px;
 }
+.world.focus-anim { transition: transform .22s ease; }
+.elem.selected { outline: 3px solid var(--focus); outline-offset: 2px; }
 .rung {
   display: flex;
   align-items: stretch;
@@ -558,6 +566,10 @@ header h1 {
   max-height: 56px;
   overflow-x: auto;
 }
+.palette.collapsed { display: none; }
+.palette.drag-open { display: flex; }
+.palette-tabs, .palette-items { flex: 0 0 auto; }
+.pal-item { flex: 0 0 auto; }
 .palette-tabs, .palette-items {
   display: flex;
   flex-wrap: nowrap;
@@ -577,21 +589,11 @@ header h1 {
   min-width: 120px;
 }
 .trash.over { background: #4a1010; }
-.fab {
-  position: absolute;
-  right: 16px;
-  bottom: 16px;
-  width: 44px; height: 44px;
-  border-radius: 50%;
-  font-size: 1.6rem;
-  z-index: 5;
-  box-shadow: var(--hot-glow);
-}
-.radial {
+.add-menu {
   position: fixed;
   z-index: 35;
   display: none;
-  width: min(320px, calc(100vw - 16px));
+  width: min(340px, calc(100vw - 16px));
   max-height: min(70vh, 520px);
   overflow: auto;
   background: var(--panel);
@@ -599,6 +601,8 @@ header h1 {
   border-radius: 16px;
   padding: 10px;
   box-shadow: var(--shadow);
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
 }
 .elem-menu {
   position: fixed;
@@ -623,9 +627,12 @@ header h1 {
   padding: 6px 8px;
 }
 .elem-menu .menu-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.radial.open { display: block; }
-.radial h3 { margin: 6px 0; font-size: 1rem; }
-.radial .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.elem-menu .menu-error { color: var(--bad); font-weight: 800; margin: 0 0 8px; }
+.elem-menu input, .elem-menu select, .inspector input, .inspector select { font-size: 1rem; }
+.add-menu.open { display: block; }
+.add-menu h3 { margin: 6px 0; font-size: 1rem; }
+.add-menu .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.inspector .menu-actions { display: flex; gap: 8px; align-items: end; }
 .drawer-toggle { display: none; }
 .modal-back {
   display: none;
@@ -705,7 +712,8 @@ header h1 {
   .elem-list { width: 180px; }
   .drawer-toggle { display: inline-flex; }
   .stage-wrap { position: relative; }
-  .palette { max-height: 56px; }
+  .palette { max-height: none; flex-wrap: wrap; }
+  .palette-tabs, .palette-items { flex: 1 1 100%; width: 100%; }
   .controls-dock { max-height: 70vh; }
   .plant { max-height: 14vh; }
   .controls-dock.collapsed .vars-panel { display: none; }
@@ -715,13 +723,13 @@ header h1 {
   :root { --font: 17px; }
   .header-actions button { padding: 8px 10px; }
   .world { min-width: 820px; }
-  .palette { max-height: 56px; }
+  .palette { max-height: none; min-height: 52px; }
   .stage { min-height: 36vh; }
   .controls-dock { max-height: 70vh; }
   .plant { max-height: 12vh; }
 }
 
-/* Device visuals and Plant / Machine view */
+/* Device visuals and Machine view */
 .device {
   --dev: #3dff7a;
   width: 72px; height: 72px;
@@ -754,7 +762,14 @@ header h1 {
   display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
   padding: 8px; border-bottom: 2px solid var(--line-dim);
 }
-.plant-bar h2 { margin: 0; font-size: 1.05rem; flex: 1; }
+.plant-bar h2 { margin: 0; font-size: 1.05rem; }
+.plant-sub {
+  margin: 0;
+  flex: 1 1 220px;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.3;
+}
 .plant-body {
   display: flex; flex-wrap: wrap; gap: 12px;
   padding: 10px;
@@ -870,8 +885,9 @@ header h1 {
 <div class="app">
   <header class="app-header">
     <h1 id="appTitle">PLCO</h1>
-    <span class="app-version" id="appVersion" title="Build">v1.7.0</span>
+    <span class="app-version" id="appVersion" title="Build">v1.8.0</span>
     <div class="header-actions" id="headerActions">
+      <button type="button" id="btnPalette" aria-expanded="true" aria-controls="palettePanel">Elements</button>
       <button type="button" id="btnLang">עברית</button>
       <button type="button" id="btnTheme">Theme</button>
       <button type="button" id="btnHelp">Help</button>
@@ -915,14 +931,15 @@ header h1 {
       <div class="inspector" id="inspector"></div>
       <div class="stage" id="stage">
         <div class="world" id="world"></div>
-        <button class="fab" id="fab" type="button" aria-label="Instruction wheel">◎</button>
       </div>
     </section>
   </div>
   <section class="plant" id="plantPanel">
     <div class="plant-bar">
-      <h2 id="plantTitle">Plant / Machine</h2>
-      <button type="button" id="btnPlantToggle">Hide plant</button>
+      <h2 id="plantTitle">Machine view</h2>
+      <button type="button" class="info-badge scan-info" id="plantInfo" aria-label="Machine view help">i</button>
+      <p class="plant-sub" id="plantSub">Shows the physical devices driven by your outputs.</p>
+      <button type="button" id="btnPlantToggle">Hide machine view</button>
       <button type="button" id="btnMute">Mute sound</button>
     </div>
     <div class="plant-body" id="plantBody"></div>
@@ -941,6 +958,7 @@ header h1 {
         <select id="newTagType" aria-label="Tag type">
           <option value="BOOL">BOOL</option>
           <option value="INT">INT</option>
+          <option value="REAL">REAL</option>
           <option value="TIMER">TIMER</option>
           <option value="COUNTER">COUNTER</option>
         </select>
@@ -960,8 +978,9 @@ header h1 {
 <div class="modal-back" id="modalBack" hidden>
   <div class="modal" id="modal" role="dialog" aria-modal="true"></div>
 </div>
-<div class="radial" id="radial"></div>
+<div class="add-menu" id="addMenu" hidden></div>
 <div class="elem-menu" id="elemMenu" hidden></div>
+<datalist id="tagChoices"></datalist>
 <div class="tooltip" id="tooltip" role="tooltip"></div>
 <input class="sr-only" id="fileImport" type="file" accept="application/json,.json">
 <div class="ghost elem" id="ghost" hidden></div>
@@ -974,9 +993,10 @@ header h1 {
   /* Constants and helpers                                               */
   /* ------------------------------------------------------------------ */
   const STORAGE_KEY = "plco.design.v1";
-  const APP_VERSION = "v1.7.0";
+  const APP_VERSION = "v1.8.0";
   const HELP_HINT_KEY = "plco.helpHintSeen";
   const LIST_KEY = "plco.elemListOpen";
+  const PALETTE_KEY = "plco.paletteOpen";
   const SCAN_MS = 20;
   const LAMP_COLORS = {
     red: "#ff3b3b", green: "#3dff7a", amber: "#ffbf3b", blue: "#3b8bff",
@@ -1041,7 +1061,9 @@ header h1 {
       diagnosticsOk: "Scan healthy",
       diagnosticsBad: "Program errors",
       fileExport: "plco-design.json",
-      plant: "Plant / Machine", hidePlant: "Hide plant", showPlant: "Show plant",
+      plant: "Machine view", hidePlant: "Hide machine view", showPlant: "Show machine view",
+      plantHelp: "Shows the physical devices driven by your outputs. A device appears here automatically when an output coil uses a tag that has a device type, set in the Variables panel or the element editor.",
+      paletteToggle: "Elements", hidePalette: "Hide elements",
       mute: "Mute sound", unmute: "Unmute sound", deviceType: "Device type",
       dev_lamp: "Pilot lamp", dev_motor: "Motor", dev_motorRev: "Reverse motor",
       dev_fan: "Fan", dev_pump: "Pump", dev_conveyor: "Conveyor",
@@ -1062,28 +1084,35 @@ header h1 {
       helpQuick: "Quick start",
       helpQuickBody: "Open Templates and load a circuit. The PLC starts paused. Press Run, then use the switches and pushbuttons in the Controls panel at the bottom.",
       helpBuild: "Build a rung",
-      helpBuildBody: "Drag an instruction from the palette at the top onto a rung slot. Use OR BRANCH for parallel paths. Drag an element to Trash to delete it. Add Rung and Insert Rung create new rungs.",
+      helpBuildBody: "Press Elements in the top bar to open the instruction palette, then drag an instruction onto a rung slot. Right-click empty canvas, or long-press empty canvas on touch, to insert an instruction at that spot. Use OR BRANCH for parallel paths. Drag an element to Trash to delete it. Add Rung and Insert Rung create new rungs.",
+      helpMachine: "Machine view",
+      helpMachineBody: "Machine view shows the physical devices driven by your outputs. A device appears there automatically when you use an output coil whose tag has a device type. Set the device type in the Variables panel or in the element editor.",
       helpView: "Zoom and pan",
       helpViewBody: "Use the mouse wheel, the + and − buttons, or pinch to zoom. Drag empty canvas space, or use one finger, to pan. Fit resets the view.",
       helpRun: "Run, Pause, Step, and scans",
       helpRunBody: "Run starts continuous scanning. Pause stops it. Step runs one scan. The scan counter is the number of completed scans. Each scan reads inputs, solves the ladder, and writes outputs. Reset Circuit clears only those run statistics. It does not change counter ACC or DN values, timers, inputs, or latches.",
       helpEdit: "Edit an element",
-      helpEditBody: "Right-click a placed element, or long-press it on touch, to change its tag, sources, destination, preset, or device type, and to duplicate or delete it. Right-click empty canvas to open the instruction menu.",
+      helpEditBody: "Double-click a placed element, right-click it, or long-press it on touch, to open the editor. Change the tag, sources, destination, preset, or device type, then press Apply. Cancel closes the editor without saving. You can also rename tags and edit INT, REAL, and preset values in the Controls panel.",
       helpVars: "Controls panel",
-      helpVarsBody: "A switch stays ON or OFF. A pushbutton is ON only while held. Output devices show lamps, motors, and other machine visuals. Tap the color swatch to change the glow, and pick a device type.",
+      helpVarsBody: "A switch stays ON or OFF. A pushbutton is ON only while held. Type a new name to rename a tag. Edit INT and REAL values, and timer or counter presets, in each card. Output devices show lamps, motors, and other machine visuals. Tap the color swatch to change the glow, and pick a device type.",
       helpErrors: "Errors",
       helpErrorsBody: "The status banner and Errors panel list problems such as missing tags, double coils, and divide-by-zero.",
       helpSave: "Save, export, import",
       helpSaveBody: "The design auto-saves in this browser. Save writes it now. Export downloads a JSON file. Import restores a JSON file after checking it.",
       helpKeys: "Keyboard",
-      helpKeysBody: "+ or − zooms, 0 fits the screen, Space runs or pauses, . steps one scan, Delete removes the selected element, and Esc closes menus.",
+      helpKeysBody: "+ or − zooms, 0 fits the screen, Space runs or pauses, . steps one scan, Delete removes the selected element, and Esc closes menus. These shortcuts pause while you type in a field.",
       duplicate: "Duplicate",
       deleteElem: "Delete",
       apply: "Apply",
       more: "More",
       elements: "Elements",
       hideElements: "Hide list",
-      showElements: "Elements"
+      showElements: "Elements",
+      rename: "Rename",
+      addHere: "Add instruction",
+      invalidTag: "Use a tag name with letters, digits, dot, or underscore.",
+      invalidValue: "Enter a valid number.",
+      tagExists: "That tag name is already used."
     },
     he: {
       title: "PLCO",
@@ -1130,7 +1159,9 @@ header h1 {
       diagnosticsOk: "הסריקה תקינה",
       diagnosticsBad: "שגיאות בתוכנית",
       fileExport: "plco-design.json",
-      plant: "מפעל / מכונה", hidePlant: "הסתר מפעל", showPlant: "הצג מפעל",
+      plant: "תצוגת מכונה", hidePlant: "הסתר תצוגת מכונה", showPlant: "הצג תצוגת מכונה",
+      plantHelp: "מציגה את ההתקנים הפיזיים שהיציאות מפעילות. התקן מופיע כאן אוטומטית כשסליל יציאה משתמש בתג שיש לו סוג התקן, שנקבע בלוח המשתנים או בעורך הרכיב.",
+      paletteToggle: "רכיבים", hidePalette: "הסתר רכיבים",
       mute: "השתק קול", unmute: "הפעל קול", deviceType: "סוג התקן",
       dev_lamp: "נורת סימון", dev_motor: "מנוע", dev_motorRev: "מנוע אחורי",
       dev_fan: "מאוורר", dev_pump: "משאבה", dev_conveyor: "מסוע",
@@ -1151,28 +1182,35 @@ header h1 {
       helpQuick: "התחלה מהירה",
       helpQuickBody: "פתחו תבניות וטענו מעגל. הבקר מתחיל במצב השהיה. לחצו הרצה, ואז השתמשו במתגים ובלחצנים בלוח הבקרות למטה.",
       helpBuild: "בניית שלב",
-      helpBuildBody: "גררו פקודה מהפלטה למעלה אל משבצת בשלב. השתמשו בענף OR לנתיבים מקבילים. גררו רכיב לאשפה כדי למחוק. הוסף שלב והוסף שלב באמצע יוצרים שלבים חדשים.",
+      helpBuildBody: "לחצו על רכיבים בסרגל העליון כדי לפתוח את פלטת הפקודות, ואז גררו פקודה אל משבצת בשלב. לחצו לחיצה ימנית על שטח ריק, או לחצו לחיצה ארוכה במגע, כדי להוסיף פקודה באותו מקום. השתמשו בענף OR לנתיבים מקבילים. גררו רכיב לאשפה כדי למחוק. הוסף שלב והוסף שלב באמצע יוצרים שלבים חדשים.",
+      helpMachine: "תצוגת מכונה",
+      helpMachineBody: "תצוגת המכונה מציגה את ההתקנים הפיזיים שהיציאות מפעילות. התקן מופיע שם אוטומטית כשמשתמשים בסליל יציאה שהתג שלו כולל סוג התקן. קבעו את סוג ההתקן בלוח המשתנים או בעורך הרכיב.",
       helpView: "הגדלה והזזה",
       helpViewBody: "השתמשו בגלגלת, בכפתורי + ו־− או בצביטה כדי להגדיל. גררו שטח ריק, או השתמשו באצבע אחת, כדי להזיז. התאם מחזיר את התצוגה.",
       helpRun: "הרצה, השהיה, צעד וסריקות",
       helpRunBody: "הרצה מתחילה סריקה רציפה. השהיה עוצרת. צעד מריץ סריקה אחת. מונה הסריקות הוא מספר הסריקות שהושלמו. כל סריקה קוראת כניסות, פותרת את הסולם וכותבת יציאות. איפוס מעגל מנקה רק את סטטיסטיקת הריצה. הוא לא משנה ערכי ACC או DN של מונים, טיימרים, כניסות או נעילות.",
       helpEdit: "עריכת רכיב",
-      helpEditBody: "לחצו לחיצה ימנית על רכיב בסולם, או לחצו לחיצה ארוכה במגע, כדי לשנות תג, מקורות, יעד, ערך קבוע או סוג התקן, וכדי לשכפל או למחוק. לחיצה ימנית על שטח ריק פותחת את תפריט הפקודות.",
+      helpEditBody: "לחצו לחיצה כפולה על רכיב, לחצו לחיצה ימנית, או לחצו לחיצה ארוכה במגע, כדי לפתוח את העורך. שנו תג, מקורות, יעד, ערך קבוע או סוג התקן, ואז לחצו החלה. ביטול סוגר בלי לשמור. אפשר גם לשנות שמות תגים ולערוך ערכי INT, REAL וערכים קבועים בלוח הבקרות.",
       helpVars: "לוח הבקרות",
-      helpVarsBody: "מתג נשאר פועל או כבוי. לחצן פועל רק כל עוד מחזיקים אותו. התקני היציאה מציגים נורות, מנועים ותצוגות מכונה אחרות. לחצו על דוגמית הצבע כדי לשנות את הזוהר, ובחרו סוג התקן.",
+      helpVarsBody: "מתג נשאר פועל או כבוי. לחצן פועל רק כל עוד מחזיקים אותו. הקלידו שם חדש כדי לשנות שם תג. ערכו ערכי INT ו־REAL וערכים קבועים של טיימר או מונה בכל כרטיס. התקני היציאה מציגים נורות, מנועים ותצוגות מכונה אחרות. לחצו על דוגמית הצבע כדי לשנות את הזוהר, ובחרו סוג התקן.",
       helpErrors: "שגיאות",
       helpErrorsBody: "פס המצב ולוח השגיאות מציגים בעיות כמו תגים חסרים, סליל כפול וחלוקה באפס.",
       helpSave: "שמירה, ייצוא וייבוא",
       helpSaveBody: "התכנון נשמר אוטומטית בדפדפן. שמירה כותבת אותו עכשיו. ייצוא מוריד קובץ JSON. ייבוא משחזר קובץ JSON אחרי בדיקה.",
       helpKeys: "מקלדת",
-      helpKeysBody: "+ או − משנים הגדלה, 0 מתאים למסך, רווח מריץ או משהה, נקודה מבצעת צעד, Delete מוחק את הרכיב הנבחר, ו־Esc סוגר תפריטים.",
+      helpKeysBody: "+ או − משנים הגדלה, 0 מתאים למסך, רווח מריץ או משהה, נקודה מבצעת צעד, Delete מוחק את הרכיב הנבחר, ו־Esc סוגר תפריטים. קיצורי הדרך מושהים בזמן הקלדה בשדה.",
       duplicate: "שכפול",
       deleteElem: "מחיקה",
       apply: "החלה",
       more: "עוד",
       elements: "רכיבים",
       hideElements: "הסתר רשימה",
-      showElements: "רכיבים"
+      showElements: "רכיבים",
+      rename: "שינוי שם",
+      addHere: "הוספת פקודה",
+      invalidTag: "השתמשו בשם תג עם אותיות, ספרות, נקודה או קו תחתון.",
+      invalidValue: "הזינו מספר תקין.",
+      tagExists: "שם התג כבר בשימוש."
     }
   };
 
@@ -1253,6 +1291,7 @@ header h1 {
     accTime: 0,
     plantOpen: false,
     elemListOpen: true,
+    paletteOpen: true,
     muted: false,
     userGestured: false,
     tankLevel: 50,
@@ -1367,6 +1406,65 @@ header h1 {
     const base = String(name).split(".")[0];
     return state.tags.find((x) => x.name === base) || null;
   }
+  function isNumericType(type) { return type === "INT" || type === "REAL"; }
+  function canvasElem(id) {
+    if (!id) return null;
+    return document.querySelector('#world .elem[data-el="' + String(id).replace(/"/g, "") + '"]');
+  }
+  function isTypingTarget(node) {
+    if (!node || node === document.body || node === document.documentElement) return false;
+    const tag = node.tagName;
+    return tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || !!node.isContentEditable;
+  }
+  function validTagName(name) {
+    return /^[A-Za-z_\u0590-\u05FF][A-Za-z0-9_.\u0590-\u05FF]*$/.test(String(name || ""));
+  }
+  function refreshTagChoices() {
+    const dl = $("tagChoices");
+    if (!dl) return;
+    dl.innerHTML = state.tags.map((tg) => "<option value=\"" + String(tg.name).replace(/"/g, "") + "\">").join("");
+  }
+  function tagTypeForElem(el) {
+    if (TIMERS.has(el.type)) return "TIMER";
+    if (el.type === "CTU" || el.type === "CTD") return "COUNTER";
+    if (el.type === "RES") return "COUNTER";
+    if (MATH.has(el.type)) return "INT";
+    return "BOOL";
+  }
+  function ensureTag(name, type) {
+    const existing = tagByName(name);
+    if (existing) return existing;
+    const tag = makeTag({
+      name,
+      type,
+      control: type === "BOOL" ? "switch" : "numeric",
+      device: type === "BOOL" ? inferDevice(name, "switch") : undefined
+    });
+    state.tags.push(tag);
+    return tag;
+  }
+  function rewriteRef(val, prev, next) {
+    if (!val) return val;
+    if (val === prev) return next;
+    if (String(val).indexOf(prev + ".") === 0) return next + String(val).slice(prev.length);
+    return val;
+  }
+  function renameTag(tag, next) {
+    next = String(next || "").trim();
+    if (!validTagName(next)) return t("invalidTag");
+    if (next === tag.name) return "";
+    if (state.tags.some((x) => x.id !== tag.id && x.name === next)) return t("tagExists");
+    const prev = tag.name;
+    tag.name = next;
+    state.rungs.forEach((rung) => walkElems(rung.elements, (el) => {
+      el.tag = rewriteRef(el.tag, prev, next);
+      el.srcA = rewriteRef(el.srcA, prev, next);
+      el.srcB = rewriteRef(el.srcB, prev, next);
+      el.dest = rewriteRef(el.dest, prev, next);
+    }));
+    if (state.hintTag === prev) state.hintTag = next;
+    return "";
+  }
 
   function makeTag(partial) {
     const type = partial.type || "BOOL";
@@ -1429,7 +1527,7 @@ header h1 {
     if (mem === "ACC") return Number(tag.acc) || 0;
     if (mem === "PRE") return Number(tag.pre) || 0;
     if (tag.type === "BOOL") return tag.value ? 1 : 0;
-    if (tag.type === "INT") return Number(tag.value) || 0;
+    if (isNumericType(tag.type)) return Number(tag.value) || 0;
     return Number(tag.acc) || 0;
   }
 
@@ -1441,7 +1539,7 @@ header h1 {
     if (!isFinite(n)) return;
     if (mem === "ACC") tag.acc = n;
     else if (mem === "PRE") tag.pre = n;
-    else if (tag.type === "INT") tag.value = n;
+    else if (isNumericType(tag.type)) tag.value = tag.type === "INT" ? Math.trunc(n) : n;
     else if (tag.type === "BOOL") tag.value = !!n;
   }
 
@@ -2235,6 +2333,11 @@ header h1 {
       $("btnResetCircuit").setAttribute("aria-label", t("resetCircuit") + ". " + t("resetCircuitHelp"));
     }
     $("btnHelp").textContent = t("help");
+    if ($("btnPalette")) {
+      $("btnPalette").textContent = state.paletteOpen ? t("hidePalette") : t("paletteToggle");
+      $("btnPalette").setAttribute("aria-expanded", state.paletteOpen ? "true" : "false");
+      $("btnPalette").title = t("paletteToggle");
+    }
     if ($("btnMore")) $("btnMore").textContent = t("more");
     $("btnTemplates").textContent = t("templates");
     $("btnGlossary").textContent = t("glossary");
@@ -2270,10 +2373,21 @@ header h1 {
       card.className = "tag-card";
       card.dataset.tag = tag.name;
       const live = tag.type === "BOOL" ? (tag.value ? t("on") : t("off"))
-        : tag.type === "INT" ? String(tag.value)
+        : isNumericType(tag.type) ? String(tag.value)
         : ("ACC " + formatAcc(tag) + " / PRE " + formatPre(tag));
-      card.innerHTML = "<header><div><div class='tag-name'></div><div class='tag-type'></div></div><button type='button' class='del-tag' aria-label='delete'>✕</button></header>";
-      card.querySelector(".tag-name").textContent = tag.name;
+      card.innerHTML = "<header><div><input class='tag-name' type='text' maxlength='24'><div class='tag-type'></div></div><button type='button' class='del-tag' aria-label='delete'>✕</button></header>";
+      const nameInp = card.querySelector(".tag-name");
+      nameInp.value = tag.name;
+      nameInp.setAttribute("aria-label", t("rename") + " " + tag.name);
+      nameInp.title = tag.name;
+      const commitName = () => {
+        const err = renameTag(tag, nameInp.value);
+        if (err) { nameInp.value = tag.name; nameInp.setCustomValidity(err); nameInp.reportValidity(); return; }
+        nameInp.setCustomValidity("");
+        autosave(); renderAll();
+      };
+      nameInp.addEventListener("change", commitName);
+      nameInp.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); nameInp.blur(); } });
       card.querySelector(".tag-type").textContent = tag.type + " · " + live;
       card.querySelector(".del-tag").addEventListener("click", () => {
         state.tags = state.tags.filter((x) => x.id !== tag.id);
@@ -2326,13 +2440,25 @@ header h1 {
         sw.lastChild.textContent = tag.value ? t("on") : t("off");
         sw.addEventListener("click", () => { tag.value = !tag.value; markInteract(); autosave(); renderLive(); });
         card.appendChild(sw);
-      } else if (tag.type === "INT") {
+      } else if (isNumericType(tag.type)) {
         const row = document.createElement("div");
         row.className = "num-row";
+        const lab = document.createElement("span");
+        lab.textContent = t("initial");
         const inp = document.createElement("input");
-        inp.type = "number"; inp.value = tag.value;
-        inp.addEventListener("change", () => { tag.value = Number(inp.value) || 0; autosave(); });
-        row.appendChild(inp); card.appendChild(row);
+        inp.type = "number";
+        inp.step = tag.type === "REAL" ? "any" : "1";
+        inp.value = tag.value;
+        inp.setAttribute("aria-label", tag.name + " " + t("initial"));
+        const commitVal = () => {
+          const n = Number(inp.value);
+          if (!isFinite(n)) { inp.value = tag.value; return; }
+          tag.value = tag.type === "INT" ? Math.trunc(n) : n;
+          autosave();
+        };
+        inp.addEventListener("change", commitVal);
+        inp.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); inp.blur(); } });
+        row.appendChild(lab); row.appendChild(inp); card.appendChild(row);
       } else {
         const row = document.createElement("div");
         row.className = "num-row";
@@ -2341,11 +2467,14 @@ header h1 {
         const inp = document.createElement("input");
         inp.type = "number";
         inp.value = tag.type === "TIMER" && tag.unit === "s" ? (tag.pre / 1000) : tag.pre;
-        inp.addEventListener("change", () => {
-          const n = Number(inp.value) || 0;
+        const commitPre = () => {
+          const n = Number(inp.value);
+          if (!isFinite(n) || n < 0) { inp.value = tag.type === "TIMER" && tag.unit === "s" ? (tag.pre / 1000) : tag.pre; return; }
           tag.pre = tag.type === "TIMER" && tag.unit === "s" ? Math.round(n * 1000) : n;
           autosave();
-        });
+        };
+        inp.addEventListener("change", commitPre);
+        inp.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); inp.blur(); } });
         row.appendChild(lab); row.appendChild(inp);
         if (tag.type === "TIMER") {
           const u = document.createElement("button");
@@ -2476,10 +2605,30 @@ header h1 {
     node.appendChild(info);
     node.addEventListener("pointerenter", (ev) => { if (ev.pointerType === "mouse") showTip(el, ev.clientX, ev.clientY); });
     node.addEventListener("pointerleave", hideTip);
-    node.addEventListener("click", () => { state.selected = { id: el.id, rungId, path }; renderInspector(); renderLadder(); });
+    node.addEventListener("click", (ev) => {
+      if (ev.target.classList.contains("info-badge")) return;
+      selectElement(el.id, rungId, path);
+    });
+    node.addEventListener("dblclick", (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      selectElement(el.id, rungId, path);
+      openElemMenu(el, ev.clientX, ev.clientY);
+    });
+    let lastTap = 0;
+    node.addEventListener("pointerup", (ev) => {
+      if (ev.pointerType === "mouse") return;
+      const now = performance.now();
+      if (now - lastTap < 340) {
+        lastTap = 0;
+        selectElement(el.id, rungId, path);
+        openElemMenu(el, ev.clientX, ev.clientY);
+      } else lastTap = now;
+    });
     node.addEventListener("contextmenu", (ev) => {
       ev.preventDefault();
       ev.stopPropagation();
+      selectElement(el.id, rungId, path);
       openElemMenu(el, ev.clientX, ev.clientY);
     });
     bindDragElement(node, el, rungId, path);
@@ -2540,8 +2689,31 @@ header h1 {
     applyTransform();
   }
 
+  function compactPaletteDefault() {
+    const portrait = window.innerHeight > window.innerWidth;
+    return window.innerWidth <= 640 || (portrait && window.innerWidth <= 1280);
+  }
+  function setPaletteOpen(open, persist) {
+    state.paletteOpen = !!open;
+    if (persist !== false) {
+      try { localStorage.setItem(PALETTE_KEY, state.paletteOpen ? "1" : "0"); } catch (e) { /* ignore */ }
+    }
+    renderPaletteChrome();
+  }
+  function renderPaletteChrome() {
+    const panel = $("palettePanel");
+    if (!panel) return;
+    const show = state.paletteOpen || panel.classList.contains("drag-open");
+    panel.classList.toggle("collapsed", !show);
+    panel.hidden = !show;
+    if ($("btnPalette")) {
+      $("btnPalette").textContent = state.paletteOpen ? t("hidePalette") : t("paletteToggle");
+      $("btnPalette").setAttribute("aria-expanded", state.paletteOpen ? "true" : "false");
+    }
+  }
   function renderPalette() {
     hideTip();
+    renderPaletteChrome();
     const tabs = $("paletteTabs");
     const items = $("paletteItems");
     tabs.innerHTML = ""; items.innerHTML = "";
@@ -2588,35 +2760,69 @@ header h1 {
     const el = found.el;
     box.classList.add("show");
     box.innerHTML = "";
-    const addField = (label, key, list) => {
+    const addField = (label, key) => {
       const lab = document.createElement("label");
       lab.textContent = label;
-      if (list) {
-        const sel = document.createElement("select");
-        sel.innerHTML = "<option value=''>" + t("noTag") + "</option>";
-        list.forEach((name) => {
-          const o = document.createElement("option");
-          o.value = name; o.textContent = name; if (el[key] === name) o.selected = true;
-          sel.appendChild(o);
-        });
-        sel.addEventListener("change", () => { el[key] = sel.value; autosave(); renderAll(); });
-        lab.appendChild(sel);
-      } else {
-        const inp = document.createElement("input");
-        inp.value = el[key] || "";
-        inp.addEventListener("change", () => { el[key] = inp.value; autosave(); renderAll(); });
-        lab.appendChild(inp);
-      }
+      const inp = document.createElement("input");
+      inp.value = el[key] || "";
+      inp.setAttribute("list", "tagChoices");
+      inp.dataset.key = key;
+      const commit = () => {
+        const next = inp.value.trim();
+        if (key === "tag" || key === "dest") {
+          if (next && !validTagName(next.split(".")[0])) { inp.value = el[key] || ""; return; }
+          if (next) ensureTag(next.split(".")[0], key === "dest" ? "INT" : tagTypeForElem(el));
+        } else if (next && !isNumLit(next) && !validTagName(next.split(".")[0])) {
+          inp.value = el[key] || "";
+          return;
+        }
+        el[key] = next;
+        autosave(); renderAll();
+      };
+      inp.addEventListener("change", commit);
+      inp.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); inp.blur(); } });
+      lab.appendChild(inp);
       box.appendChild(lab);
     };
-    if (["NO", "NC", "OTE", "SET", "RST"].includes(el.type)) addField(t("tagName"), "tag", boolNames());
-    if (TIMERS.has(el.type) || el.type === "RES") addField(t("tagName"), "tag", timerCounterNames());
-    if (el.type === "CTU" || el.type === "CTD") addField(t("tagName"), "tag", counterNames());
+    refreshTagChoices();
+    if (["NO", "NC", "OTE", "SET", "RST", "TON", "TOF", "RTO", "CTU", "CTD", "RES"].includes(el.type)) addField(t("tagName"), "tag");
     if (CMP.has(el.type) || MATH.has(el.type)) {
       addField(t("sourceA"), "srcA");
       if (el.type !== "MOV") addField(t("sourceB"), "srcB");
     }
     if (MATH.has(el.type)) addField(t("dest"), "dest");
+    const tag = tagByName(el.tag);
+    if (tag && (TIMERS.has(el.type) || el.type === "CTU" || el.type === "CTD" || el.type === "RES")) {
+      const lab = document.createElement("label");
+      lab.textContent = "PRE";
+      const inp = document.createElement("input");
+      inp.type = "number";
+      inp.value = tag.type === "TIMER" && tag.unit === "s" ? tag.pre / 1000 : tag.pre;
+      const commitPre = () => {
+        const n = Number(inp.value);
+        if (!isFinite(n) || n < 0) { inp.value = tag.type === "TIMER" && tag.unit === "s" ? tag.pre / 1000 : tag.pre; return; }
+        tag.pre = tag.type === "TIMER" && tag.unit === "s" ? Math.round(n * 1000) : n;
+        autosave(); renderAll();
+      };
+      inp.addEventListener("change", commitPre);
+      inp.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); inp.blur(); } });
+      lab.appendChild(inp);
+      box.appendChild(lab);
+    }
+    if (tag && tag.type === "BOOL" && (el.type === "OTE" || el.type === "SET" || el.type === "RST")) {
+      const lab = document.createElement("label");
+      lab.textContent = t("deviceType");
+      const sel = document.createElement("select");
+      DEVICE_TYPES.forEach((d) => {
+        const o = document.createElement("option");
+        o.value = d; o.textContent = deviceLabel(d);
+        if (tag.device === d) o.selected = true;
+        sel.appendChild(o);
+      });
+      sel.addEventListener("change", () => { tag.device = sel.value; autosave(); renderAll(); });
+      lab.appendChild(sel);
+      box.appendChild(lab);
+    }
     if (el.type === "BRANCH") {
       const b = document.createElement("button");
       b.type = "button"; b.textContent = t("addLeg");
@@ -2654,10 +2860,12 @@ header h1 {
       const card = document.querySelector('.tag-card[data-tag="' + tag.name + '"]');
       if (!card) return;
       const live = tag.type === "BOOL" ? (tag.value ? t("on") : t("off"))
-        : tag.type === "INT" ? String(tag.value)
+        : isNumericType(tag.type) ? String(tag.value)
         : ("ACC " + formatAcc(tag) + " / PRE " + formatPre(tag));
       const typeEl = card.querySelector(".tag-type");
       if (typeEl) typeEl.textContent = tag.type + " · " + live;
+      const nameInp = card.querySelector(".tag-name");
+      if (nameInp && document.activeElement !== nameInp) nameInp.value = tag.name;
       const sw = card.querySelector(".switch");
       if (sw) {
         sw.classList.toggle("on", !!tag.value);
@@ -2667,7 +2875,7 @@ header h1 {
       if (pbtn) pbtn.classList.toggle("held", !!tag.value);
       card.querySelectorAll(".device").forEach((d) => d.classList.toggle("on", !!tag.value));
       const num = card.querySelector('input[type="number"]');
-      if (num && document.activeElement !== num && tag.type === "INT") num.value = tag.value;
+      if (num && document.activeElement !== num && isNumericType(tag.type)) num.value = tag.value;
     });
   }
 
@@ -2676,7 +2884,7 @@ header h1 {
       el.legs.forEach((leg) => leg.forEach(paintElemLive));
       return;
     }
-    const node = document.querySelector('[data-el="' + el.id + '"]');
+    const node = canvasElem(el.id);
     if (!node) return;
     const hot = !!el._hot && (COND.has(el.type) ? !!el._cond : true);
     node.classList.toggle("hot", hot);
@@ -2734,7 +2942,7 @@ header h1 {
     if (!document.querySelector(".rung") && state.rungs.length) renderLadder();
     else updateLadderLive();
     document.querySelectorAll(".elem-list-item").forEach((b) => {
-      const found = findElem(b.dataset.el);
+      const found = findElem(b.dataset.listEl);
       if (found && b.children[1]) b.children[1].textContent = elemLiveText(found.el);
     });
     updatePlantLive();
@@ -2752,6 +2960,60 @@ header h1 {
     return el._hot ? t("on") : t("off");
   }
 
+  function saneView() {
+    if (!isFinite(state.zoom) || state.zoom < 0.4 || state.zoom > 2.6) state.zoom = 1;
+    if (!isFinite(state.panX)) state.panX = 16;
+    if (!isFinite(state.panY)) state.panY = 12;
+  }
+  function elementInStage(node) {
+    if (!node) return false;
+    const stage = $("stage").getBoundingClientRect();
+    const r = node.getBoundingClientRect();
+    if (!(r.width > 0 && r.height > 0 && stage.width > 0 && stage.height > 0)) return false;
+    const visW = Math.min(r.right, stage.right) - Math.max(r.left, stage.left);
+    const visH = Math.min(r.bottom, stage.bottom) - Math.max(r.top, stage.top);
+    return visW >= Math.min(24, r.width) && visH >= Math.min(24, r.height);
+  }
+  function centerCanvasElement(id) {
+    const stageEl = $("stage");
+    const world = $("world");
+    if (!stageEl || !world) return false;
+    world.classList.remove("focus-anim");
+    saneView();
+    if (state.zoom < 0.75 || state.zoom > 1.35) state.zoom = 1;
+    applyTransform();
+    const node = canvasElem(id);
+    if (!node) return false;
+    const stage = stageEl.getBoundingClientRect();
+    const r = node.getBoundingClientRect();
+    if (!(stage.width > 0 && stage.height > 0 && r.width > 0 && r.height > 0)) return false;
+    const dx = (stage.left + stage.width / 2) - (r.left + r.width / 2);
+    const dy = (stage.top + stage.height / 2) - (r.top + r.height / 2);
+    if (!isFinite(dx) || !isFinite(dy)) return false;
+    const from = world.style.transform;
+    state.panX += dx;
+    state.panY += dy;
+    saneView();
+    applyTransform();
+    const to = world.style.transform;
+    if (from && from !== to) {
+      world.style.transform = from;
+      world.classList.add("focus-anim");
+      requestAnimationFrame(() => { world.style.transform = to; });
+      clearTimeout(centerCanvasElement._t);
+      centerCanvasElement._t = setTimeout(() => world.classList.remove("focus-anim"), 260);
+    }
+    return elementInStage(canvasElem(id));
+  }
+  function selectElement(id, rungId, path) {
+    state.selected = { id: id, rungId: rungId, path: path };
+    state.selectedRung = rungId;
+    document.querySelectorAll("#world .elem.selected").forEach((n) => n.classList.remove("selected"));
+    const node = canvasElem(id);
+    if (node) node.classList.add("selected");
+    document.querySelectorAll(".elem-list-item").forEach((b) => b.classList.toggle("selected", b.dataset.listEl === id));
+    renderInspector();
+  }
   function focusElement(id) {
     const found = findElem(id);
     if (!found) return;
@@ -2759,13 +3021,11 @@ header h1 {
     state.selectedRung = found.rung.id;
     renderLadder();
     renderElemList();
-    const node = document.querySelector('[data-el="' + id + '"]');
-    const stage = $("stage").getBoundingClientRect();
-    if (!node) return;
-    const r = node.getBoundingClientRect();
-    state.panX += (stage.left + stage.width / 2) - (r.left + r.width / 2);
-    state.panY += (stage.top + stage.height / 2) - (r.top + r.height / 2);
-    applyTransform();
+    renderInspector();
+    if (!centerCanvasElement(id)) {
+      fitView();
+      centerCanvasElement(id);
+    }
   }
 
   function renderElemList() {
@@ -2784,7 +3044,7 @@ header h1 {
       const b = document.createElement("button");
       b.type = "button";
       b.className = "elem-list-item" + (state.selected && state.selected.id === el.id ? " selected" : "");
-      b.dataset.el = el.id;
+      b.dataset.listEl = el.id;
       b.innerHTML = "<span></span><span></span>";
       b.children[0].textContent = symbolOf(el.type) + " " + (el.tag || el.dest || el.type);
       b.children[1].textContent = elemLiveText(el);
@@ -2828,7 +3088,8 @@ header h1 {
     renderPlant();
     renderInspector();
     renderStatus();
-    renderRadial();
+    renderAddMenu();
+    refreshTagChoices();
   }
 
   function renderPlant() {
@@ -2836,6 +3097,8 @@ header h1 {
     if (!panel) return;
     panel.classList.toggle("collapsed", !state.plantOpen);
     $("plantTitle").textContent = t("plant");
+    if ($("plantSub")) $("plantSub").textContent = t("plantHelp");
+    if ($("plantInfo")) $("plantInfo").setAttribute("aria-label", t("plant") + ". " + t("plantHelp"));
     $("btnPlantToggle").textContent = state.plantOpen ? t("hidePlant") : t("showPlant");
     $("btnMute").textContent = state.muted ? t("unmute") : t("mute");
     const body = $("plantBody");
@@ -2975,6 +3238,7 @@ header h1 {
       ["helpRun", "helpRunBody"],
       ["helpEdit", "helpEditBody"],
       ["helpVars", "helpVarsBody"],
+      ["helpMachine", "helpMachineBody"],
       ["helpErrors", "helpErrorsBody"],
       ["helpSave", "helpSaveBody"],
       ["helpKeys", "helpKeysBody"]
@@ -3057,6 +3321,8 @@ header h1 {
       if (ev.button && ev.button !== 0) return;
       hideTip();
       drag = { kind: "new", type, x: ev.clientX, y: ev.clientY, moved: false };
+      $("palettePanel").classList.add("drag-open");
+      renderPaletteChrome();
       node.setPointerCapture(ev.pointerId);
     });
   }
@@ -3065,6 +3331,8 @@ header h1 {
       if (ev.target.classList.contains("info-badge")) return;
       hideTip();
       drag = { kind: "move", el, rungId, path, x: ev.clientX, y: ev.clientY, moved: false };
+      $("palettePanel").classList.add("drag-open");
+      renderPaletteChrome();
       node.setPointerCapture(ev.pointerId);
     });
   }
@@ -3104,7 +3372,8 @@ header h1 {
   }
 
   function onPointerUp(ev) {
-    if (drag && drag.moved) {
+    const dragged = !!(drag && drag.moved);
+    if (dragged) {
       const hit = document.elementFromPoint(ev.clientX, ev.clientY);
       const trash = hit && (hit.id === "trashZone" || (hit.closest && hit.closest("#trashZone")));
       if (trash && drag.kind === "move") removeElem(drag.el.id);
@@ -3118,6 +3387,14 @@ header h1 {
     drag = null;
     pan = null;
     $("stage").classList.remove("panning");
+    if ($("palettePanel")) {
+      $("palettePanel").classList.remove("drag-open");
+      if (dragged && compactPaletteDefault()) {
+        state.paletteOpen = false;
+        try { localStorage.setItem(PALETTE_KEY, "0"); } catch (e) { /* ignore */ }
+      }
+      renderPaletteChrome();
+    }
   }
 
   function listAt(rung, path) {
@@ -3158,7 +3435,7 @@ header h1 {
     if (type === "CTU" || type === "CTD") el.tag = (state.tags.find((x) => x.type === "COUNTER") || {}).name || "";
     if (type === "RES") el.tag = (state.tags.find((x) => x.type === "TIMER" || x.type === "COUNTER") || {}).name || "";
     if (CMP.has(type) || MATH.has(type)) {
-      const n = state.tags.find((x) => x.type === "INT");
+      const n = state.tags.find((x) => isNumericType(x.type));
       el.srcA = n ? n.name : "0";
       el.srcB = "0";
       el.dest = n ? n.name : "";
@@ -3211,8 +3488,20 @@ header h1 {
     state.zoom = 1; state.panX = 16; state.panY = 12; applyTransform();
   }
 
-  function renderRadial() {
-    const rad = $("radial");
+  function nearestSlot(x, y) {
+    let best = null;
+    let bestD = Infinity;
+    document.querySelectorAll("#world .slot").forEach((slot) => {
+      const r = slot.getBoundingClientRect();
+      const d = Math.hypot((r.left + r.right) / 2 - x, (r.top + r.bottom) / 2 - y);
+      if (d < bestD) { bestD = d; best = slot; }
+    });
+    return best;
+  }
+
+  function renderAddMenu() {
+    const menu = $("addMenu");
+    if (!menu) return;
     const cats = [
       [t("contacts"), ["NO", "NC", "OTE", "SET", "RST", "BRANCH"]],
       [t("timers"), ["TON", "TOF", "RTO", "RES"]],
@@ -3220,36 +3509,57 @@ header h1 {
       [t("compare"), ["EQU", "NEQ", "GRT", "GEQ", "LES", "LEQ"]],
       [t("math"), ["ADD", "SUB", "MUL", "DIV", "MOV"]]
     ];
-    rad.innerHTML = cats.map((c) => "<h3>" + c[0] + "</h3><div class='grid'>" + c[1].map((tp) => "<button type='button' data-add='" + tp + "'>" + symbolOf(tp) + "</button>").join("") + "</div>").join("");
-    rad.querySelectorAll("[data-add]").forEach((b) => {
-      const place = (ev) => {
+    menu.innerHTML = "<h3>" + t("addHere") + "</h3>" + cats.map((c) => "<h3>" + c[0] + "</h3><div class='grid'>" + c[1].map((tp) => "<button type='button' data-add='" + tp + "'>" + paletteLabel(tp) + "</button>").join("") + "</div>").join("");
+    menu.querySelectorAll("[data-add]").forEach((b) => {
+      b.addEventListener("click", (ev) => {
         ev.preventDefault();
         ev.stopPropagation();
-        const rung = state.rungs.find((r) => r.id === state.selectedRung) || state.rungs[state.rungs.length - 1];
-        if (!rung) return;
-        rung.elements.push(createPlaced(b.dataset.add));
-        closeRadial();
-        autosave(); renderAll();
-      };
-      b.addEventListener("click", place);
+        insertPlacedAt(b.dataset.add);
+      });
     });
-    rad.onpointerdown = (ev) => ev.stopPropagation();
+    menu.onpointerdown = (ev) => ev.stopPropagation();
   }
 
-  function closeRadial() {
-    $("radial").classList.remove("open");
+  function insertPlacedAt(type) {
+    if (!state.rungs.length) state.rungs.push(makeRung([]));
+    const placed = createPlaced(type);
+    const slot = state.insertAt;
+    const rung = slot && state.rungs.find((r) => r.id === slot.rungId);
+    if (rung && slot.path) {
+      const list = listAt(rung, slot.path);
+      const idx = slot.path[slot.path.length - 1];
+      list.splice(idx, 0, placed);
+      state.selectedRung = rung.id;
+    } else {
+      const fallback = state.rungs.find((r) => r.id === state.selectedRung) || state.rungs[state.rungs.length - 1];
+      fallback.elements.push(placed);
+    }
+    closeAddMenu();
+    autosave();
+    renderAll();
   }
 
-  function openRadial(x, y) {
+  function closeAddMenu() {
+    const menu = $("addMenu");
+    if (!menu) return;
+    menu.classList.remove("open");
+    menu.hidden = true;
+  }
+
+  function openAddMenu(x, y) {
     hideTip();
     closeElemMenu();
-    const rad = $("radial");
-    rad.classList.add("open");
+    const slot = nearestSlot(x, y);
+    state.insertAt = slot ? { rungId: slot.dataset.rung, path: JSON.parse(slot.dataset.path) } : null;
+    const menu = $("addMenu");
+    renderAddMenu();
+    menu.hidden = false;
+    menu.classList.add("open");
     const place = () => {
-      const w = rad.offsetWidth || 320;
-      const h = Math.min(rad.scrollHeight || rad.offsetHeight || 280, window.innerHeight - 16);
-      rad.style.left = clamp(x, 8, Math.max(8, window.innerWidth - w - 8)) + "px";
-      rad.style.top = clamp(y, 8, Math.max(8, window.innerHeight - h - 8)) + "px";
+      const w = menu.offsetWidth || 320;
+      const h = Math.min(menu.scrollHeight || menu.offsetHeight || 280, window.innerHeight - 16);
+      menu.style.left = clamp(x, 8, Math.max(8, window.innerWidth - w - 8)) + "px";
+      menu.style.top = clamp(y, 8, Math.max(8, window.innerHeight - h - 8)) + "px";
     };
     place();
     requestAnimationFrame(place);
@@ -3262,30 +3572,68 @@ header h1 {
     menu.innerHTML = "";
   }
 
+  function showMenuError(menu, msg) {
+    let err = menu.querySelector(".menu-error");
+    if (!err) {
+      err = document.createElement("p");
+      err.className = "menu-error";
+      menu.insertBefore(err, menu.firstChild.nextSibling);
+    }
+    err.textContent = msg;
+  }
+
+  function applyElemMenu(el) {
+    const menu = $("elemMenu");
+    const next = {};
+    menu.querySelectorAll("[data-key]").forEach((inp) => { next[inp.dataset.key] = inp.value.trim(); });
+    if (next.tag != null) {
+      if (next.tag && !validTagName(next.tag.split(".")[0])) { showMenuError(menu, t("invalidTag")); return false; }
+      if (next.tag) ensureTag(next.tag.split(".")[0], tagTypeForElem(el));
+      el.tag = next.tag;
+    }
+    if (next.srcA != null) {
+      if (next.srcA && !isNumLit(next.srcA) && !validTagName(next.srcA.split(".")[0])) { showMenuError(menu, t("invalidTag")); return false; }
+      el.srcA = next.srcA;
+    }
+    if (next.srcB != null) {
+      if (next.srcB && !isNumLit(next.srcB) && !validTagName(next.srcB.split(".")[0])) { showMenuError(menu, t("invalidTag")); return false; }
+      el.srcB = next.srcB;
+    }
+    if (next.dest != null) {
+      if (next.dest && !validTagName(next.dest.split(".")[0])) { showMenuError(menu, t("invalidTag")); return false; }
+      if (next.dest) ensureTag(next.dest.split(".")[0], "INT");
+      el.dest = next.dest;
+    }
+    const tag = tagByName(el.tag);
+    const pre = menu.querySelector("[data-pre]");
+    if (pre && tag) {
+      const n = Number(pre.value);
+      if (!isFinite(n) || n < 0) { showMenuError(menu, t("invalidValue")); return false; }
+      tag.pre = tag.type === "TIMER" && tag.unit === "s" ? Math.round(n * 1000) : n;
+    }
+    const dev = menu.querySelector("[data-device]");
+    if (dev && tag) tag.device = dev.value;
+    return true;
+  }
+
   function openElemMenu(el, x, y) {
     hideTip();
-    closeRadial();
+    closeAddMenu();
+    refreshTagChoices();
     const menu = $("elemMenu");
     const tag = tagByName(el.tag);
     let fields = "";
-    const addSelect = (key, label, names) => {
-      fields += "<label>" + label + "<select data-key='" + key + "'><option value=''>" + t("noTag") + "</option>" +
-        names.map((n) => "<option value='" + n + "'" + (el[key] === n ? " selected" : "") + ">" + n + "</option>").join("") +
-        "</select></label>";
-    };
     const addInput = (key, label) => {
-      fields += "<label>" + label + "<input data-key='" + key + "' value='" + String(el[key] || "").replace(/'/g, "") + "'></label>";
+      fields += "<label>" + label + "<input data-key='" + key + "' list='tagChoices' value='" + String(el[key] || "").replace(/'/g, "").replace(/"/g, "") + "'></label>";
     };
-    if (["NO", "NC", "OTE", "SET", "RST"].includes(el.type)) addSelect("tag", t("tagName"), boolNames());
-    if (TIMERS.has(el.type) || el.type === "RES") addSelect("tag", t("tagName"), timerCounterNames());
-    if (el.type === "CTU" || el.type === "CTD") addSelect("tag", t("tagName"), counterNames());
+    if (["NO", "NC", "OTE", "SET", "RST", "TON", "TOF", "RTO", "CTU", "CTD", "RES"].includes(el.type)) addInput("tag", t("tagName"));
     if (CMP.has(el.type) || MATH.has(el.type)) {
       addInput("srcA", t("sourceA"));
       if (el.type !== "MOV") addInput("srcB", t("sourceB"));
     }
     if (MATH.has(el.type)) addInput("dest", t("dest"));
     if (tag && (TIMERS.has(el.type) || el.type === "CTU" || el.type === "CTD" || el.type === "RES")) {
-      fields += "<label>PRE<input data-pre='1' type='number' value='" + (tag.type === "TIMER" && tag.unit === "s" ? tag.pre / 1000 : tag.pre) + "'></label>";
+      fields += "<label>PRE<input data-pre='1' type='number' min='0' step='any' value='" + (tag.type === "TIMER" && tag.unit === "s" ? tag.pre / 1000 : tag.pre) + "'></label>";
     }
     if (tag && tag.type === "BOOL" && (el.type === "OTE" || el.type === "SET" || el.type === "RST")) {
       fields += "<label>" + t("deviceType") + "<select data-device='1'>" +
@@ -3294,24 +3642,48 @@ header h1 {
     }
     menu.innerHTML = "<h3>" + paletteLabel(el.type) + (el.tag ? " · " + el.tag : "") + "</h3>" + fields +
       "<div class='menu-actions'><button type='button' id='elemApply'>" + t("apply") + "</button>" +
+      "<button type='button' id='elemCancel'>" + t("cancel") + "</button>" +
       "<button type='button' id='elemDup'>" + t("duplicate") + "</button>" +
       "<button type='button' class='danger' id='elemDel'>" + t("deleteElem") + "</button></div>";
     menu.hidden = false;
     const w = menu.offsetWidth || 360;
     const h = menu.offsetHeight || 240;
-    menu.style.left = clamp(x, 8, window.innerWidth - w - 8) + "px";
-    menu.style.top = clamp(y, 8, window.innerHeight - h - 8) + "px";
-    $("elemApply").onclick = () => {
-      menu.querySelectorAll("[data-key]").forEach((inp) => { el[inp.dataset.key] = inp.value; });
-      const pre = menu.querySelector("[data-pre]");
-      if (pre && tag) {
-        const n = Number(pre.value) || 0;
-        tag.pre = tag.type === "TIMER" && tag.unit === "s" ? Math.round(n * 1000) : n;
-      }
-      const dev = menu.querySelector("[data-device]");
-      if (dev && tag) tag.device = dev.value;
+    menu.style.left = clamp(x, 8, Math.max(8, window.innerWidth - w - 8)) + "px";
+    menu.style.top = clamp(y, 8, Math.max(8, window.innerHeight - h - 8)) + "px";
+    menu.onpointerdown = (ev) => ev.stopPropagation();
+    const commit = () => {
+      if (!applyElemMenu(el)) return;
       closeElemMenu();
-      autosave(); renderAll();
+      autosave();
+      renderAll();
+    };
+    $("elemApply").onclick = commit;
+    menu.onkeydown = (ev) => {
+      if (ev.key === "Enter") { ev.preventDefault(); commit(); }
+      if (ev.key === "Escape") { ev.preventDefault(); closeElemMenu(); }
+    };
+    const snap = {
+      tag: el.tag, srcA: el.srcA, srcB: el.srcB, dest: el.dest,
+      pre: tag ? tag.pre : null,
+      device: tag ? tag.device : null
+    };
+    menu.querySelectorAll("input, select").forEach((inp) => {
+      inp.addEventListener("change", () => {
+        if (!applyElemMenu(el)) return;
+        autosave();
+        renderLadder();
+        renderVars();
+        renderElemList();
+        renderInspector();
+      });
+    });
+    $("elemCancel").onclick = () => {
+      el.tag = snap.tag; el.srcA = snap.srcA; el.srcB = snap.srcB; el.dest = snap.dest;
+      const live = tagByName(el.tag) || tag;
+      if (live && snap.pre != null) live.pre = snap.pre;
+      if (live && snap.device != null) live.device = snap.device;
+      closeElemMenu();
+      renderAll();
     };
     $("elemDup").onclick = () => {
       const found = findElem(el.id);
@@ -3328,6 +3700,8 @@ header h1 {
       closeElemMenu();
       autosave(); renderAll();
     };
+    const first = menu.querySelector("input, select");
+    if (first) setTimeout(() => first.focus(), 0);
   }
 
   function resetCircuitStats() {
@@ -3433,6 +3807,7 @@ header h1 {
       $("btnMore").setAttribute("aria-expanded", open ? "true" : "false");
     };
     $("btnElemList").onclick = () => setElemListOpen(!state.elemListOpen);
+    $("btnPalette").onclick = () => setPaletteOpen(!state.paletteOpen);
     $("btnGlossary").onclick = openGlossary;
     $("btnErrors").onclick = openErrors;
     $("btnSave").onclick = () => { autosave(); $("statusBanner").textContent = t("saved"); };
@@ -3454,7 +3829,7 @@ header h1 {
     $("btnClear").onclick = openClear;
     $("btnAddTag").onclick = () => {
       const name = $("newTagName").value.trim();
-      if (!name || tagByName(name)) return;
+      if (!validTagName(name) || tagByName(name)) return;
       const typ = $("newTagType").value;
       state.tags.push(makeTag({ name, type: typ, control: typ === "BOOL" ? "switch" : "numeric", device: inferDevice(name, "switch") }));
       $("newTagName").value = "";
@@ -3470,6 +3845,19 @@ header h1 {
     $("btnZoomOut").onclick = () => { hideTip(); zoomAt(window.innerWidth / 2, window.innerHeight / 2, state.zoom / 1.15); };
     $("btnFit").onclick = () => { hideTip(); fitView(); };
     $("btnPlantToggle").onclick = () => { state.plantOpen = !state.plantOpen; renderPlant(); };
+    $("plantInfo").onclick = (ev) => {
+      ev.stopPropagation();
+      const tip = $("tooltip");
+      tip.innerHTML = "<strong>" + t("plant") + "</strong><div>" + t("plantHelp") + "</div>";
+      tip.classList.add("show");
+      tip.style.left = clamp(ev.clientX + 12, 8, window.innerWidth - 320) + "px";
+      tip.style.top = clamp(ev.clientY + 12, 8, window.innerHeight - 160) + "px";
+    };
+    $("plantInfo").addEventListener("pointerenter", (ev) => {
+      if (ev.pointerType !== "mouse") return;
+      $("plantInfo").click();
+    });
+    $("plantInfo").addEventListener("pointerleave", hideTip);
     (() => {
       const handle = $("dockResize");
       if (!handle) return;
@@ -3502,7 +3890,6 @@ header h1 {
       $("btnDrawer").setAttribute("aria-expanded", collapsed ? "false" : "true");
       applyChrome();
     };
-    $("fab").onclick = (e) => openRadial(e.clientX, e.clientY);
     $("modalBack").addEventListener("click", (e) => { if (e.target.id === "modalBack") closeModal(); });
 
     const stage = $("stage");
@@ -3542,20 +3929,21 @@ header h1 {
     stage.addEventListener("contextmenu", (ev) => {
       ev.preventDefault();
       hideTip();
-      if (ev.target.closest && (ev.target.closest(".elem") || ev.target.closest("#radial") || ev.target.closest("#elemMenu"))) return;
-      openRadial(ev.clientX, ev.clientY);
+      if (ev.target.closest && (ev.target.closest(".elem") || ev.target.closest("#addMenu") || ev.target.closest("#elemMenu"))) return;
+      openAddMenu(ev.clientX, ev.clientY);
     });
     let pressT = 0;
     stage.addEventListener("pointerdown", (ev) => {
-      if (ev.target.closest && (ev.target.closest(".elem") || ev.target.closest("#radial") || ev.target.closest(".fab"))) return;
+      if (ev.target.closest && (ev.target.closest(".elem") || ev.target.closest("#addMenu"))) return;
       pressT = setTimeout(() => {
-        if (drag) return;
+        if (drag && drag.moved) return;
+        if (pan && (Math.abs(state.panX - pan.x) > 6 || Math.abs(state.panY - pan.y) > 6)) return;
         hideTip();
-        openRadial(ev.clientX, ev.clientY);
+        openAddMenu(ev.clientX, ev.clientY);
       }, 650);
     });
     document.addEventListener("pointerdown", (ev) => {
-      if ($("radial").classList.contains("open") && !ev.target.closest("#radial") && ev.target.id !== "fab") closeRadial();
+      if ($("addMenu").classList.contains("open") && !ev.target.closest("#addMenu")) closeAddMenu();
       if (!$("elemMenu").hidden && !ev.target.closest("#elemMenu")) closeElemMenu();
     });
     stage.addEventListener("pointerup", () => clearTimeout(pressT));
@@ -3568,12 +3956,16 @@ header h1 {
     $("plantBody").addEventListener("scroll", hideTip);
 
     window.addEventListener("keydown", (ev) => {
+      if (isTypingTarget(ev.target)) {
+        if (ev.key === "Escape") { closeModal(); closeAddMenu(); closeElemMenu(); hideTip(); }
+        return;
+      }
       if (ev.key === "+" || ev.key === "=" || ev.code === "NumpadAdd") { ev.preventDefault(); zoomAt(innerWidth / 2, innerHeight / 2, state.zoom * 1.15); }
       if (ev.key === "-" || ev.code === "NumpadSubtract") { ev.preventDefault(); zoomAt(innerWidth / 2, innerHeight / 2, state.zoom / 1.15); }
       if (ev.key === "0") fitView();
       if (ev.key === " ") { ev.preventDefault(); state.running = !state.running; applyChrome(); }
       if (ev.key === ".") { scanOnce(SCAN_MS); renderLive(); }
-      if (ev.key === "Escape") { closeModal(); closeRadial(); closeElemMenu(); hideTip(); }
+      if (ev.key === "Escape") { closeModal(); closeAddMenu(); closeElemMenu(); hideTip(); }
       if (ev.key === "Delete" && state.selected) { removeElem(state.selected.id); autosave(); renderAll(); }
     });
   }
@@ -3594,7 +3986,7 @@ header h1 {
       const tag = tagByName(name);
       if (!tag) return;
       if (tag.type === "BOOL") tag.value = !!value;
-      else if (tag.type === "INT") tag.value = Number(value) || 0;
+      else if (isNumericType(tag.type)) tag.value = Number(value) || 0;
     },
     pulse(name) {
       this.setTag(name, true); scanOnce(SCAN_MS); this.setTag(name, false); scanOnce(SCAN_MS);
@@ -3605,7 +3997,7 @@ header h1 {
       const tag = tagByName(name);
       if (!tag) return undefined;
       if (tag.type === "BOOL") return !!tag.value;
-      if (tag.type === "INT") return tag.value;
+      if (isNumericType(tag.type)) return tag.value;
       return { acc: tag.acc, pre: tag.pre, dn: tag.dn, tt: tag.tt, en: tag.en };
     },
     diagnose,
@@ -3634,6 +4026,14 @@ header h1 {
     } catch (e) {
       state.elemListOpen = window.innerWidth > 980;
     }
+    try {
+      const savedPal = localStorage.getItem(PALETTE_KEY);
+      if (savedPal === "0" || savedPal === "1") state.paletteOpen = savedPal === "1";
+      else state.paletteOpen = !compactPaletteDefault();
+    } catch (e) {
+      state.paletteOpen = !compactPaletteDefault();
+    }
+    renderPaletteChrome();
     if (window.innerWidth <= 980) {
       $("controlsDock").classList.add("collapsed");
       $("varsPanel").classList.remove("open");
