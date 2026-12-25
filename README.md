@@ -26,6 +26,10 @@ The app is one self-contained `index.html`. There are no CDNs, fonts, or build s
 - Rename tags and edit INT, REAL, and preset values in the Controls panel
 - Undo and Redo for edits, with Ctrl+Z / Ctrl+Y and a Deleted — Undo toast
 - Counter ACC is a 16-bit INT with OV/UN wrap. REAL EQU/NEQ use a 1e-6 tolerance. Tank level is saved with the design
+- Advanced instructions: ONS/OSR/OSF, LIM, MEQ, NEG, CLR, CTUD, BSL/BSR, bit-of-word addressing, JMP/LBL, MCR, SQO, FFL/FFU, and PID
+- Analog sliders and gauges for INT/REAL/DINT tags, rung comments, tag descriptions, a watch table, and I/O forces with an orange F badge
+- Share by link with an in-house QR code, PNG/SVG export, print stylesheet, and an installable offline PWA
+- Graded Code School with 12 bilingual lessons and saved progress
 - The simulator starts paused; press Run to scan
 - Large type and ≥44×44 px hit targets for phone and tablet use
 

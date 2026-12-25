@@ -6,6 +6,8 @@
 <meta name="color-scheme" content="dark">
 <title>PLCO</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23070907'/><path d='M4 8h6v16H4zm18 0h6v16h-6zM10 15h12v2H10z' fill='%233dff7a'/></svg>">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#070907">
 <style>
 /* =====================================================================
    PLCO — single-file offline ladder editor + simulator
@@ -424,6 +426,7 @@ header h1 {
 .elem.selected { outline: 3px solid var(--focus); outline-offset: 2px; }
 .rung {
   display: flex;
+  flex-wrap: wrap;
   align-items: stretch;
   margin: 0 0 22px;
   min-height: 92px;
@@ -1052,6 +1055,27 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
   .device.on { outline: 3px solid var(--dev); }
 }
 
+
+.force-badge { display:inline-block; min-width:22px; padding:0 6px; border-radius:8px; background:#ff8a3b; color:#1a0c00; font-weight:900; }
+.forces-warn { color:#ff8a3b; font-weight:900; margin-inline-start:8px; }
+.slider-wrap { display:flex; flex-direction:column; gap:6px; width:100%; }
+.slider-wrap input[type=range] { width:100%; min-height:44px; }
+.gauge { height:12px; border:2px solid var(--line-dim); border-radius:8px; overflow:hidden; background:#111; }
+.gauge span { display:block; height:100%; background:var(--hot); }
+.watch-panel { position:fixed; z-index:33; top:56px; inset-inline-end:0; width:min(360px, 92vw); height:calc(100dvh - 108px); background:var(--panel); border-inline-start:2px solid var(--line); display:flex; flex-direction:column; }
+.watch-row { display:flex; flex-wrap:wrap; gap:6px; align-items:center; padding:8px; border-bottom:1px solid var(--line-dim); }
+.watch-row.forced { outline:2px solid #ff8a3b; }
+.rung-comment { flex: 1 0 100%; width:100%; margin:0 0 6px; padding:6px 8px; min-height:44px; border:2px dashed var(--line-dim); border-radius:10px; color:var(--ink); background:transparent; }
+.bit-row { display:flex; flex-wrap:wrap; gap:4px; }
+.bit-row span { min-width:28px; min-height:28px; display:inline-flex; align-items:center; justify-content:center; border:2px solid var(--line-dim); border-radius:6px; }
+.bit-row span.on { background:var(--hot); color:#041208; }
+.trend { background:#050705; border:2px solid var(--line-dim); border-radius:8px; }
+.qr { background:#fff; fill:#000; }
+@media print {
+  .app-header, .app-menu, .palette, .elem-list, .sheet-tabs, .plant, .controls-dock, .canvas-fabs, .fab-add, .study-sheet, .watch-panel, .inspector { display:none !important; }
+  body, .app, .stage, .world { background:#fff !important; color:#000 !important; }
+  .rung, .elem { break-inside: avoid; }
+}
 @media (prefers-reduced-motion: reduce) {
   .wire.hot::after, .hint-blink { animation: none; }
 }
@@ -1061,12 +1085,13 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
 <div class="app">
   <header class="app-header">
     <h1 id="appTitle">PLCO</h1>
-    <span class="app-version" id="appVersion" title="Build">v1.12.0</span>
+    <span class="app-version" id="appVersion" title="Build">v1.13.0</span>
     <div class="header-actions" id="headerActions">
       <button type="button" id="btnRun" class="run-btn primary">Run</button>
       <button type="button" id="btnStep">Step</button>
       <button type="button" id="btnUndo" aria-label="Undo">Undo</button>
       <button type="button" id="btnRedo" aria-label="Redo">Redo</button>
+      <span class="forces-warn" id="forcesWarn" hidden>Forces active</span>
       <span class="scan-box" id="scanBox">
         <span id="scanLabel">Scan 0</span>
         <span id="scanRate" hidden>20 ms/scan</span>
@@ -1093,6 +1118,14 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
       <button type="button" id="btnBool">Boolean to ladder</button>
       <button type="button" id="btnExam">Exam practice</button>
       <button type="button" id="btnGates">Gates</button>
+      <button type="button" id="btnWatch">Watch</button>
+      <button type="button" id="btnShare">Share</button>
+      <button type="button" id="btnPrint">Print</button>
+      <button type="button" id="btnExportPng">PNG</button>
+      <button type="button" id="btnExportSvg">SVG</button>
+      <button type="button" id="btnSchool">Code School</button>
+      <button type="button" id="btnForces">Forces</button>
+      <button type="button" id="btnClearForces">Clear forces</button>
       <button type="button" id="btnClear" class="danger">Clear All</button>
   </div>
   <div class="status-banner" id="statusBanner" role="status"></div>
@@ -1143,6 +1176,10 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
           <option value="REAL">REAL</option>
           <option value="TIMER">TIMER</option>
           <option value="COUNTER">COUNTER</option>
+          <option value="DINT">DINT</option>
+          <option value="ARRAY">ARRAY</option>
+          <option value="CONTROL">CONTROL</option>
+          <option value="PID">PID</option>
         </select>
         <input id="newTagName" type="text" maxlength="24" placeholder="Tag name">
         <button type="button" id="btnAddTag">Add</button>
@@ -1172,6 +1209,10 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
 <div class="elem-menu" id="elemMenu" hidden></div>
 <datalist id="tagChoices"></datalist>
 <div class="tooltip" id="tooltip" role="tooltip"></div>
+<aside class="watch-panel" id="watchPanel" hidden>
+  <div class="study-bar"><h2 id="watchTitle">Watch</h2><button type="button" id="watchClose">Close</button></div>
+  <div class="study-body" id="watchBody"></div>
+</aside>
 <div class="toast" id="toast" hidden>
   <span id="toastText">Deleted — Undo</span>
   <button type="button" id="toastUndo">Undo</button>
@@ -1187,7 +1228,7 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
   /* Constants and helpers                                               */
   /* ------------------------------------------------------------------ */
   const STORAGE_KEY = "plco.design.v1";
-  const APP_VERSION = "v1.12.0";
+  const APP_VERSION = "v1.13.0";
   const HELP_HINT_KEY = "plco.helpHintSeen";
   const LIST_KEY = "plco.elemListOpen";
   const PALETTE_KEY = "plco.paletteOpen";
@@ -1196,10 +1237,10 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
     red: "#ff3b3b", green: "#3dff7a", amber: "#ffbf3b", blue: "#3b8bff",
     cyan: "#3be0ff", magenta: "#ff3be0", orange: "#ff8a3b", white: "#f4f4f4"
   };
-  const COND = new Set(["NO", "NC", "EQU", "NEQ", "GRT", "GEQ", "LES", "LEQ"]);
-  const OUTS = new Set(["OTE", "SET", "RST", "TON", "TOF", "RTO", "CTU", "CTD", "RES", "ADD", "SUB", "MUL", "DIV", "MOV"]);
-  const MATH = new Set(["ADD", "SUB", "MUL", "DIV", "MOV"]);
-  const CMP = new Set(["EQU", "NEQ", "GRT", "GEQ", "LES", "LEQ"]);
+  const COND = new Set(["NO", "NC", "ONS", "EQU", "NEQ", "GRT", "GEQ", "LES", "LEQ", "LIM", "MEQ"]);
+  const OUTS = new Set(["OTE", "SET", "RST", "TON", "TOF", "RTO", "CTU", "CTD", "CTUD", "RES", "ADD", "SUB", "MUL", "DIV", "MOV", "NEG", "CLR", "OSR", "OSF", "BSL", "BSR", "JMP", "LBL", "MCR", "SQO", "FFL", "FFU", "PID"]);
+  const MATH = new Set(["ADD", "SUB", "MUL", "DIV", "MOV", "NEG", "CLR"]);
+  const CMP = new Set(["EQU", "NEQ", "GRT", "GEQ", "LES", "LEQ", "LIM", "MEQ"]);
   const TIMERS = new Set(["TON", "TOF", "RTO"]);
 
   const uid = (() => { let n = 1; return (p) => p + "_" + (n++) + "_" + Math.random().toString(36).slice(2, 7); })();
@@ -1225,7 +1266,7 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
       addRung: "+ Add Rung", insertRung: "Insert Rung", deleteRung: "Delete rung",
       scan: "Scan", trash: "Trash",
       contacts: "Contacts & Coils", timers: "Timers", counters: "Counters",
-      compare: "Compare", math: "Math", other: "Other",
+      compare: "Compare", math: "Math", other: "Other", program: "Program", advanced: "Advanced", oneshot: "One-shot",
       glossaryTitle: "Instruction glossary", search: "Search",
       templatesTitle: "Template library", load: "Load",
       errorsTitle: "Live diagnostics", noErrors: "No errors. The program can scan.",
@@ -1269,6 +1310,16 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
       iecStyle: "IEC", ansiStyle: "ANSI / US",
       gateNote: "This rung uses a function block. Contacts stay Boolean; timers, counters, compare and math appear as labeled blocks.",
       srLatch: "SR latch", feedback: "Feedback",
+      watch: "Watch", share: "Share", shareHelp: "Scan the QR code or copy the link. The whole design is stored in the URL.",
+      shareOverwrite: "Load the shared design and replace the current program?",
+      school: "Code School", grade: "Grade", hint: "Hint", check: "Check", pass: "Pass", fail: "Fail",
+      lessonPass: "Lesson passed.", lessonFail: "Not yet. Read the hint and try again.",
+      forces: "Forces", forcesActive: "Forces active", clearForces: "Clear forces",
+      printLadder: "Print", exportPng: "PNG", exportSvg: "SVG",
+      comment: "Comment", watchAdd: "Watch", forceOn: "Force ON", forceOff: "Force OFF", forceClear: "Unforce",
+      updateReady: "A new PLCO version is ready. Reload now?",
+      dupLabel: "Duplicate label", missingLabel: "Jump target label is missing", badBit: "Bit address is out of range",
+
       close: "Close", source: "SOURCE", sink: "SINK", physNo: "Physical NO", physNc: "Physical NC",
       newTag: "New tag…", checkAnswer: "Check my answer", showAnswer: "Show answer",
       nestedBranch: "Add a nested OR branch in this leg", removeLeg: "Remove this leg",
@@ -1352,7 +1403,7 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
       addRung: "+ הוסף שלב", insertRung: "הוסף שלב באמצע", deleteRung: "מחק שלב",
       scan: "סריקה", trash: "אשפה",
       contacts: "מגעים וסלילים", timers: "טיימרים", counters: "מונים",
-      compare: "השוואה", math: "חשבון", other: "אחר",
+      compare: "השוואה", math: "חשבון", other: "אחר", program: "תוכנית", advanced: "מתקדם", oneshot: "פעימה",
       glossaryTitle: "מילון פקודות", search: "חיפוש",
       templatesTitle: "ספריית תבניות", load: "טען",
       errorsTitle: "אבחון חי", noErrors: "אין שגיאות. אפשר לסרוק את התוכנית.",
@@ -1396,6 +1447,16 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
       iecStyle: "IEC", ansiStyle: "ANSI / US",
       gateNote: "בשלב זה יש בלוק פונקציה. המגעים נשארים בוליאניים; טיימרים, מונים, השוואות וחשבון מוצגים כבלוקים מסומנים.",
       srLatch: "נועל SR", feedback: "משוב",
+      watch: "מעקב", share: "שיתוף", shareHelp: "סרקו את קוד ה־QR או העתיקו את הקישור. כל התכנון שמור בכתובת.",
+      shareOverwrite: "לטעון את התכנון המשותף ולהחליף את התוכנית הנוכחית?",
+      school: "בית ספר לקוד", grade: "בדיקה", hint: "רמז", check: "בדיקה", pass: "עבר", fail: "נכשל",
+      lessonPass: "השיעור עבר.", lessonFail: "עדיין לא. קראו את הרמז ונסו שוב.",
+      forces: "כפייה", forcesActive: "כפייה פעילה", clearForces: "נקה כפיות",
+      printLadder: "הדפסה", exportPng: "PNG", exportSvg: "SVG",
+      comment: "הערה", watchAdd: "מעקב", forceOn: "כפה פועל", forceOff: "כפה כבוי", forceClear: "בטל כפייה",
+      updateReady: "גרסה חדשה של PLCO מוכנה. לרענן עכשיו?",
+      dupLabel: "תווית כפולה", missingLabel: "תווית היעד של הקפיצה חסרה", badBit: "כתובת הסיבית מחוץ לטווח",
+
       source: "SOURCE", sink: "SINK", physNo: "התקן NO", physNc: "התקן NC",
       newTag: "תג חדש…", checkAnswer: "בדוק את התשובה", showAnswer: "הצג תשובה",
       nestedBranch: "הוסף ענף OR מקונן ברגל זו", removeLeg: "הסר רגל זו",
@@ -1489,6 +1550,24 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
     MUL: { en: ["MUL multiply", "Dest = Source A × Source B while the rung is true."], he: ["MUL כפל", "יעד = מקור א × מקור ב כל עוד השלב אמיתי."] },
     DIV: { en: ["DIV divide", "Dest = Source A ÷ Source B. Blocked when Source B is 0."], he: ["DIV חילוק", "יעד = מקור א ÷ מקור ב. נחסם כאשר מקור ב הוא 0."] },
     MOV: { en: ["MOV move", "Copies Source A into Dest while the rung is true."], he: ["MOV העברה", "מעתיק את מקור א אל היעד כל עוד השלב אמיתי."] },
+
+    ONS: { en: ["ONS one-shot", "True for one scan when the rung-in condition rises. Needs a BOOL storage bit."], he: ["ONS פעימה", "אמת לסריקה אחת כשתנאי הכניסה עולה. דורש סיבית אחסון BOOL."] },
+    OSR: { en: ["OSR rising one-shot", "Sets the output bit for one scan on a false-to-true rung transition."], he: ["OSR פעימת עלייה", "מדליק את סיבית היציאה לסריקה אחת במעבר משקר לאמת."] },
+    OSF: { en: ["OSF falling one-shot", "Sets the output bit for one scan on a true-to-false rung transition."], he: ["OSF פעימת ירידה", "מדליק את סיבית היציאה לסריקה אחת במעבר מאמת לשקר."] },
+    LIM: { en: ["LIM limit", "True when Low ≤ Test ≤ High. If Low > High, the test wraps: true when Test ≥ Low or Test ≤ High."], he: ["LIM גבול", "אמת כאשר Low ≤ Test ≤ High. אם Low > High הבדיקה נכרכת: אמת כש־Test ≥ Low או Test ≤ High."] },
+    MEQ: { en: ["MEQ masked equal", "True when (Source AND Mask) equals (Compare AND Mask)."], he: ["MEQ שוויון עם מסכה", "אמת כאשר (מקור AND מסכה) שווה ל־(השוואה AND מסכה)."] },
+    NEG: { en: ["NEG negate", "Dest = −Source while the rung is true."], he: ["NEG שלילה", "יעד = −מקור כל עוד השלב אמיתי."] },
+    CLR: { en: ["CLR clear", "Writes 0 to Dest while the rung is true."], he: ["CLR איפוס", "כותב 0 ליעד כל עוד השלב אמיתי."] },
+    CTUD: { en: ["CTUD up/down counter", "CU counts up and CD counts down. DN when ACC ≥ PRE. RES clears ACC."], he: ["CTUD מונה עולה/יורד", "CU סופר למעלה ו־CD למטה. DN כאשר ACC ≥ PRE. RES מאפס."] },
+    BSL: { en: ["BSL bit shift left", "On a rising edge, shifts the file left, loads the source bit, and unloads into UL."], he: ["BSL הזזה שמאלה", "בעליית שפה מזיז את הקובץ שמאלה, טוען את סיבית המקור ופורק ל־UL."] },
+    BSR: { en: ["BSR bit shift right", "On a rising edge, shifts the file right, loads the source bit, and unloads into UL."], he: ["BSR הזזה ימינה", "בעליית שפה מזיז את הקובץ ימינה, טוען את סיבית המקור ופורק ל־UL."] },
+    JMP: { en: ["JMP jump", "When true, skips to the matching LBL. A scan guard stops backward infinite loops."], he: ["JMP קפיצה", "כשאמת, מדלג אל LBL התואם. מגן סריקה עוצר לולאות אינסופיות לאחור."] },
+    LBL: { en: ["LBL label", "Target of a JMP. Does not change rung power."], he: ["LBL תווית", "יעד של JMP. לא משנה את מתח השלב."] },
+    MCR: { en: ["MCR zone", "Starts or ends a master-control zone. Outputs in a false zone are de-energized."], he: ["MCR אזור", "מתחיל או מסיים אזור בקרת מאסטר. יציאות באזור שקרי מכובות."] },
+    SQO: { en: ["SQO sequencer", "On a rising edge, copies File[step] AND Mask into Dest and advances the step."], he: ["SQO סיקוונסר", "בעליית שפה מעתיק File[step] AND Mask אל Dest ומקדם את הצעד."] },
+    FFL: { en: ["FFL FIFO load", "On a rising edge, loads Source into the next FIFO slot."], he: ["FFL טעינת FIFO", "בעליית שפה טוען את המקור לתא הבא ב־FIFO."] },
+    FFU: { en: ["FFU FIFO unload", "On a rising edge, unloads the oldest FIFO value into Dest."], he: ["FFU פריקת FIFO", "בעליית שפה פורק את הערך הוותיק ב־FIFO אל Dest."] },
+    PID: { en: ["PID loop", "Simple PID with Kp/Ki/Kd, SP/PV/CV, auto/manual, clamp, and a live trend."], he: ["PID בקר", "PID פשוט עם Kp/Ki/Kd, SP/PV/CV, אוטו/ידני, הגבלה ומגמה חיה."] },
     BRANCH: { en: ["Parallel OR branch", "Power passes if any parallel leg is true."], he: ["ענף OR מקבילי", "המתח עובר אם לפחות ענף מקבילי אחד אמיתי."] }
   };
 
@@ -1515,6 +1594,24 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
     MUL: { en: "Scale a count into engineering units.", he: "המרת ספירה ליחידות הנדסיות." },
     DIV: { en: "Averages and unit conversion, always with a zero guard.", he: "ממוצעים והמרת יחידות, תמיד עם הגנת אפס." },
     MOV: { en: "Load a preset into a working register.", he: "טעינת ערך קבוע לרגיסטר עבודה." },
+
+    ONS: { en: "Detect a start pulse without holding the output.", he: "זיהוי פעימת התנעה בלי להחזיק את היציאה." },
+    OSR: { en: "Trigger a one-scan action on a rising input.", he: "הפעלת פעולה של סריקה אחת בעליית כניסה." },
+    OSF: { en: "Trigger a one-scan action when a signal drops.", he: "הפעלת פעולה של סריקה אחת כשאות יורד." },
+    LIM: { en: "In-range checks, including wrap-around windows.", he: "בדיקת תחום, כולל חלון נכרך." },
+    MEQ: { en: "Compare selected bits of two words.", he: "השוואת סיביות נבחרות של שתי מילים." },
+    NEG: { en: "Reverse a signed value.", he: "היפוך ערך מסומן." },
+    CLR: { en: "Zero a register at the start of a batch.", he: "איפוס רגיסטר בתחילת מנה." },
+    CTUD: { en: "Parts in minus parts out.", he: "חלקים נכנסים פחות חלקים יוצאים." },
+    BSL: { en: "Track a bit through a shift register.", he: "מעקב סיבית באוגר הזזה." },
+    BSR: { en: "Shift a status word toward bit 0.", he: "הזזת מילת מצב לכיוון סיבית 0." },
+    JMP: { en: "Skip unused rungs.", he: "דילוג על שלבים שאינם בשימוש." },
+    LBL: { en: "Landing point for a jump.", he: "נקודת נחיתה לקפיצה." },
+    MCR: { en: "Disable a block of outputs together.", he: "כיבוי משותף של קבוצת יציאות." },
+    SQO: { en: "Step through a recipe table.", he: "מעבר על טבלת מתכון." },
+    FFL: { en: "Queue a part number.", he: "תור של מספר חלק." },
+    FFU: { en: "Take the oldest queued value.", he: "לקיחת הערך הוותיק בתור." },
+    PID: { en: "Hold tank level with a modulating valve.", he: "שמירת מפלס מכל עם שסתום מווסת." },
     BRANCH: { en: "Start OR seal-in, multi-station start.", he: "התנעה או אטימה, התנעה מכמה עמדות." }
   };
 
@@ -1554,7 +1651,10 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
     outputMode: "source",
     lastPointerType: "mouse",
     examId: null,
-    gateStyle: "iec"
+    gateStyle: "iec",
+    watch: [],
+    watchOpen: false,
+    forcesEnabled: true
   };
 
 
@@ -1665,7 +1765,7 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
     const base = String(name).split(".")[0];
     return state.tags.find((x) => x.name === base) || null;
   }
-  function isNumericType(type) { return type === "INT" || type === "REAL"; }
+  function isNumericType(type) { return type === "INT" || type === "REAL" || type === "DINT"; }
   function canvasElem(id) {
     if (!id) return null;
     return document.querySelector('#world .elem[data-el="' + String(id).replace(/"/g, "") + '"]');
@@ -1685,8 +1785,10 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
   }
   function tagTypeForElem(el) {
     if (TIMERS.has(el.type)) return "TIMER";
-    if (el.type === "CTU" || el.type === "CTD") return "COUNTER";
+    if (el.type === "CTU" || el.type === "CTD" || el.type === "CTUD") return "COUNTER";
     if (el.type === "RES") return "COUNTER";
+    if (["OSR", "OSF", "BSL", "BSR", "SQO", "FFL", "FFU"].includes(el.type)) return "CONTROL";
+    if (el.type === "PID") return "PID";
     if (MATH.has(el.type)) return "INT";
     return "BOOL";
   }
@@ -1719,6 +1821,7 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
       el.tag = rewriteRef(el.tag, prev, next);
       el.srcA = rewriteRef(el.srcA, prev, next);
       el.srcB = rewriteRef(el.srcB, prev, next);
+      el.srcC = rewriteRef(el.srcC, prev, next);
       el.dest = rewriteRef(el.dest, prev, next);
     }));
     if (state.hintTag === prev) state.hintTag = next;
@@ -1741,6 +1844,20 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
       phys: partial.phys === "NC" ? "NC" : "NO",
       wireLabel: partial.wireLabel || "",
       pressed: !!partial.pressed,
+      desc: partial.desc || "",
+      min: partial.min, max: partial.max, step: partial.step,
+      slider: !!partial.slider,
+      forced: !!partial.forced, forceValue: partial.forceValue,
+      data: Array.isArray(partial.data) ? partial.data.slice() : [],
+      len: partial.len || 8,
+      prev: false, out: false, ul: false, pos: 0,
+      kp: partial.kp != null ? partial.kp : 1.2,
+      ki: partial.ki != null ? partial.ki : 0.05,
+      kd: partial.kd != null ? partial.kd : 0.02,
+      sp: partial.sp != null ? partial.sp : 50,
+      pv: partial.pv != null ? partial.pv : 0,
+      cv: 0, integ: 0, prevErr: 0, manual: false, manCv: 0,
+      lo: 0, hi: 100, trend: [],
       en: false, tt: false, dn: false, cu: false, cd: false, ov: false, un: false,
       prevCtu: false, prevCtd: false, tofTiming: false
     };
@@ -1749,11 +1866,11 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
   }
 
   function makeElem(type, extra) {
-    return Object.assign({ id: uid("el"), type, tag: "", srcA: "", srcB: "", dest: "" }, extra || {});
+    return Object.assign({ id: uid("el"), type, tag: "", srcA: "", srcB: "", srcC: "", dest: "", length: "", mask: "" }, extra || {});
   }
 
   function makeRung(elements) {
-    return { id: uid("rung"), elements: elements || [] };
+    return { id: uid("rung"), elements: elements || [], comment: "", commentOpen: true };
   }
 
   /* ------------------------------------------------------------------ */
@@ -1772,7 +1889,10 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
     const tag = tagByName(base);
     if (!tag) return false;
     if (!mem) return tag.type === "BOOL" ? !!tag.value : !!tag.dn;
+    if (/^\d+$/.test(mem)) return getBit(name);
     if (mem === "DN" || mem === "Q") return !!tag.dn;
+    if (mem === "UL") return !!tag.ul;
+    if (mem === "OUT") return !!tag.out;
     if (mem === "TT") return !!tag.tt;
     if (mem === "EN") return !!tag.en;
     if (mem === "CU") return !!tag.cu;
@@ -1790,6 +1910,8 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
     if (mem === "PRE") return Number(tag.pre) || 0;
     if (tag.type === "BOOL") return tag.value ? 1 : 0;
     if (isNumericType(tag.type)) return Number(tag.value) || 0;
+    if (tag.type === "ARRAY") return Number((tag.data || [])[0]) || 0;
+    if (tag.type === "PID") return Number(tag.cv) || 0;
     return Number(tag.acc) || 0;
   }
   function wrapInt(n) {
@@ -1804,11 +1926,14 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
     if (!isFinite(n)) return;
     if (mem === "ACC") tag.acc = n;
     else if (mem === "PRE") tag.pre = n;
-    else if (isNumericType(tag.type)) tag.value = tag.type === "INT" ? wrapInt(n) : n;
+    else if (tag.type === "INT") tag.value = wrapInt(n);
+    else if (tag.type === "DINT") tag.value = wrapDint(n);
+    else if (tag.type === "REAL") tag.value = n;
     else if (tag.type === "BOOL") tag.value = !!n;
   }
 
   function setBool(name, value) {
+    if (isBitRef(name)) { setBit(name, value); return; }
     const tag = tagByName(name);
     if (tag && tag.type === "BOOL") tag.value = !!value;
   }
@@ -1819,6 +1944,7 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
   function condTrue(el) {
     if (el.type === "NO") return getBool(el.tag);
     if (el.type === "NC") return !getBool(el.tag);
+    if (el.type === "ONS") return !!el._ons;
     if (CMP.has(el.type)) {
       const a = getNum(el.srcA), b = getNum(el.srcB);
       const real = operandIsReal(el.srcA) || operandIsReal(el.srcB);
@@ -1829,6 +1955,11 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
       if (el.type === "GEQ") return a >= b;
       if (el.type === "LES") return a < b;
       if (el.type === "LEQ") return a <= b;
+    }
+    if (el.type === "LIM") return limTrue(getNum(el.srcA), getNum(el.srcB), getNum(el.srcC));
+    if (el.type === "MEQ") {
+      const src = getNum(el.srcA) | 0, mask = getNum(el.srcB) | 0, cmp = getNum(el.srcC) | 0;
+      return (src & mask) === (cmp & mask);
     }
     return false;
   }
@@ -1857,9 +1988,14 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
 
   function execOutput(el, power, dt) {
     const tag = tagByName(el.tag);
-    if (el.type === "OTE") { if (tag) tag.value = !!power; return; }
-    if (el.type === "SET") { if (power && tag) tag.value = true; return; }
-    if (el.type === "RST") { if (power && tag) tag.value = false; return; }
+    if (!mcrEnable && (el.type === "OTE" || el.type === "TON")) {
+      if (el.type === "OTE") setBool(el.tag, false);
+      if (el.type === "TON" && tag) resetTimer(tag);
+      return;
+    }
+    if (el.type === "OTE") { setBool(el.tag, !!power); return; }
+    if (el.type === "SET") { if (power) setBool(el.tag, true); return; }
+    if (el.type === "RST") { if (power) setBool(el.tag, false); return; }
     if (el.type === "RES") {
       if (power && tag) {
         if (tag.type === "TIMER") resetTimer(tag);
@@ -1918,7 +2054,11 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
       tag.dn = tag.acc >= tag.pre;
       return;
     }
-    if (MATH.has(el.type) && power) {
+    if (["OSR", "OSF", "CTUD", "NEG", "CLR", "BSL", "BSR", "JMP", "LBL", "MCR", "SQO", "FFL", "FFU", "PID"].includes(el.type)) {
+      execAdvanced(el, power, dt);
+      return;
+    }
+    if (MATH.has(el.type) && power && el.type !== "NEG" && el.type !== "CLR") {
       if (!el.dest) return;
       const a = getNum(el.srcA), b = getNum(el.srcB);
       if (el.type === "MOV") setNum(el.dest, a);
@@ -1944,6 +2084,18 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
         });
         p = any;
         if (paint) el._hot = p;
+      } else if (el.type === "ONS") {
+        const st = tagByName(el.tag);
+        const rise = !!p && !(st && st.prevOns);
+        if (st) st.prevOns = !!p;
+        el._ons = rise;
+        const c = rise;
+        p = p && c;
+        if (paint) { el._in = p; el._hot = p; el._cond = c; }
+      } else if (el.type === "CTUD") {
+        el._cd = getBool(el.srcA);
+        execOutput(el, p, dt);
+        if (paint) el._hot = p;
       } else if (COND.has(el.type)) {
         const c = condTrue(el);
         p = p && c;
@@ -1958,10 +2110,10 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
 
   function scanOnce(dt) {
     const t0 = performance.now();
+    applyForces();
     updateLevelSensors();
-    state.rungs.forEach((rung) => {
-      rung._hot = evalSeries(rung.elements, true, dt, true);
-    });
+    scanProgram(dt);
+    applyForces();
     updatePlantPhysics(dt);
     beepBuzzers();
     state.scanCount += 1;
@@ -1978,6 +2130,12 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
   }
 
   function updatePlantPhysics(dt) {
+    const level = tagByName("Level");
+    const cv = tagByName("CV");
+    if (level && cv && state.tags.some((tg) => tg.type === "PID")) {
+      state.tankLevel = clamp(state.tankLevel + (Number(cv.value) - 50) * dt * 0.0015, 0, 100);
+      level.value = state.tankLevel;
+    }
     if (tagByName("Fill") || tagByName("Drain")) {
       const before = state.tankLevel;
       if (getBool("Fill")) state.tankLevel = Math.min(100, state.tankLevel + dt * 0.025);
@@ -2107,6 +2265,7 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
         if (same) errs.push({ code: "latchPair", extra: name, warn: true });
       }
     });
+    diagnoseAdvanced(errs);
     return errs;
   }
 
@@ -2121,6 +2280,7 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
       latchForever: t("latchForever"),
       latchPair: t("latchPair"),
       badType: t("badType"),
+      dupLabel: t("dupLabel"), missingLabel: t("missingLabel"), badBit: t("badBit"),
       emptyBranch: t("emptyBranch")
     };
     let s = map[e.code] || e.code;
@@ -2727,6 +2887,159 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
         };
       },
       answer() { return [R([NO("I1"), OTE("Q1")])]; }
+    },
+    {
+      id: 30, hint: "I1",
+      title: { en: "30 · One-shot pulse", he: "30 · פעימה חד־פעמית" },
+      desc: { en: "I1 rising edge pulses Q1 for one scan through OSR.", he: "עליית I1 מפעילה את Q1 לסריקה אחת דרך OSR." },
+      build() {
+        return {
+          tags: [
+            T("I1", "BOOL", { control: "momentary", desc: "Start pulse" }),
+            T("OS1", "CONTROL", { desc: "OSR storage" }),
+            T("Q1", "BOOL", { control: "lamp", device: "lamp", desc: "One-scan pulse" })
+          ],
+          rungs: [R([NO("I1"), makeElem("OSR", { tag: "OS1", dest: "Q1" })])]
+        };
+      }
+    },
+    {
+      id: 31, hint: "N1",
+      title: { en: "31 · LIM window and MEQ", he: "31 · חלון LIM ו־MEQ" },
+      desc: { en: "Q1 when N1 is inside 20..80. Q2 when N1 masked with 15 equals 5.", he: "Q1 כאשר N1 בתוך 20..80. Q2 כאשר N1 עם מסכה 15 שווה 5." },
+      build() {
+        return {
+          tags: [
+            T("N1", "INT", { value: 40, slider: true, min: 0, max: 100, step: 1, desc: "Analog value" }),
+            T("Q1", "BOOL", { control: "lamp", device: "lamp" }),
+            T("Q2", "BOOL", { control: "lamp", color: "amber", device: "lamp" })
+          ],
+          rungs: [
+            R([makeElem("LIM", { srcA: "20", srcB: "N1", srcC: "80" }), OTE("Q1")]),
+            R([makeElem("MEQ", { srcA: "N1", srcB: "15", srcC: "5" }), OTE("Q2")])
+          ]
+        };
+      }
+    },
+    {
+      id: 32, hint: "Up",
+      title: { en: "32 · CTUD up/down counter", he: "32 · מונה CTUD עולה/יורד" },
+      desc: { en: "Up adds, Down subtracts. Q1 when ACC ≥ 3. Reset clears.", he: "Up מוסיף, Down מחסיר. Q1 כאשר ACC ≥ 3. Reset מאפס." },
+      build() {
+        return {
+          tags: [
+            T("Up", "BOOL", { control: "momentary" }),
+            T("Down", "BOOL", { control: "momentary" }),
+            T("Reset", "BOOL", { control: "momentary" }),
+            T("C1", "COUNTER", { pre: 3 }),
+            T("Q1", "BOOL", { control: "lamp", device: "lamp" })
+          ],
+          rungs: [
+            R([NO("Up"), makeElem("CTUD", { tag: "C1", srcA: "Down" })]),
+            R([NO("Reset"), RES("C1")]),
+            R([NO("C1.DN"), OTE("Q1")])
+          ]
+        };
+      }
+    },
+    {
+      id: 33, hint: "Shift",
+      title: { en: "33 · Bit shift register", he: "33 · אוגר הזזת סיביות" },
+      desc: { en: "Each Shift pulse moves bits left in Word. Load enters bit 0.", he: "כל פעימת Shift מזיזה סיביות שמאלה ב־Word. Load נכנס לסיבית 0." },
+      build() {
+        return {
+          tags: [
+            T("Shift", "BOOL", { control: "momentary" }),
+            T("Load", "BOOL", { control: "switch" }),
+            T("CTL", "CONTROL"),
+            T("Word", "INT", { value: 1, desc: "Shift word" }),
+            T("Q1", "BOOL", { control: "lamp", device: "lamp" })
+          ],
+          rungs: [
+            R([NO("Shift"), makeElem("BSL", { tag: "CTL", srcA: "Word", srcC: "Load", length: "8" })]),
+            R([NO("Word.3"), OTE("Q1")])
+          ]
+        };
+      }
+    },
+    {
+      id: 34, hint: "Step",
+      title: { en: "34 · Sequencer output", he: "34 · יציאת סיקוונסר" },
+      desc: { en: "Each Step pulse advances SQO and writes the masked file value to Dest.", he: "כל פעימת Step מקדמת את SQO וכותבת את ערך הקובץ עם המסכה אל Dest." },
+      build() {
+        return {
+          tags: [
+            T("Step", "BOOL", { control: "momentary" }),
+            T("SQC", "CONTROL"),
+            T("Recipe", "ARRAY", { len: 4, data: [1, 2, 4, 8] }),
+            T("Dest", "INT", { slider: true, min: 0, max: 15, step: 1 })
+          ],
+          rungs: [R([NO("Step"), makeElem("SQO", { tag: "SQC", srcA: "Recipe", dest: "Dest", length: "4", mask: "15" })])]
+        };
+      }
+    },
+    {
+      id: 35, hint: "Load",
+      title: { en: "35 · FIFO load and unload", he: "35 · טעינה ופריקה של FIFO" },
+      desc: { en: "Load queues Src. Unload writes the oldest value to Out.", he: "Load מכניס את Src לתור. Unload כותב את הערך הוותיק אל Out." },
+      build() {
+        return {
+          tags: [
+            T("Load", "BOOL", { control: "momentary" }),
+            T("Unload", "BOOL", { control: "momentary" }),
+            T("FFC", "CONTROL"),
+            T("Queue", "ARRAY", { len: 4, data: [0, 0, 0, 0] }),
+            T("Src", "INT", { value: 7, slider: true, min: 0, max: 20, step: 1 }),
+            T("Out", "INT")
+          ],
+          rungs: [
+            R([NO("Load"), makeElem("FFL", { tag: "FFC", srcA: "Queue", srcB: "Src", length: "4" })]),
+            R([NO("Unload"), makeElem("FFU", { tag: "FFC", srcA: "Queue", dest: "Out", length: "4" })])
+          ]
+        };
+      }
+    },
+    {
+      id: 36, hint: "Skip",
+      title: { en: "36 · JMP, LBL and MCR", he: "36 · JMP, LBL ו־MCR" },
+      desc: { en: "Skip jumps over the Q1 rung. MCR can drop the zone outputs.", he: "Skip קופץ מעל שלב Q1. MCR יכול לכבות את יציאות האזור." },
+      build() {
+        return {
+          tags: [
+            T("Skip", "BOOL", { control: "switch" }),
+            T("Enable", "BOOL", { control: "switch", value: true }),
+            T("I1", "BOOL", { control: "switch", value: true }),
+            T("MCR1", "BOOL"),
+            T("Q1", "BOOL", { control: "lamp", device: "lamp" })
+          ],
+          rungs: [
+            R([NO("Skip"), makeElem("JMP", { tag: "SKIP" })]),
+            R([NO("I1"), OTE("Q1")]),
+            R([makeElem("LBL", { tag: "SKIP" })]),
+            R([NO("Enable"), makeElem("MCR", { tag: "MCR1" })])
+          ]
+        };
+      }
+    },
+    {
+      id: 37, hint: "SP",
+      title: { en: "37 · PID tank level", he: "37 · מפלס מכל עם PID" },
+      desc: { en: "Move the SP slider. PID drives CV so the tank Level follows the setpoint.", he: "הזיזו את מחוון SP. ה־PID משנה את CV כך שמפלס המכל עוקב אחרי נקודת העבודה." },
+      build() {
+        return {
+          tags: [
+            T("SP", "REAL", { value: 50, slider: true, min: 0, max: 100, step: 1, desc: "Setpoint" }),
+            T("Level", "REAL", { value: 20, desc: "Tank level PV" }),
+            T("CV", "REAL", { value: 50, desc: "Valve command" }),
+            T("PID1", "PID", { kp: 1.4, ki: 0.08, kd: 0.02, sp: 50, desc: "Level loop" }),
+            T("Fill", "BOOL", { control: "lamp", device: "pump" })
+          ],
+          rungs: [
+            R([makeElem("PID", { tag: "PID1", srcA: "SP", srcB: "Level", dest: "CV" })]),
+            R([makeElem("GRT", { srcA: "CV", srcB: "50" }), OTE("Fill")])
+          ]
+        };
+      }
     }
   ];
 
@@ -2741,23 +3054,29 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
       tags: state.tags.map((tg) => ({
         name: tg.name, type: tg.type, value: tg.value, color: tg.color,
         control: tg.control, device: tg.device, pre: tg.pre, acc: tg.acc, unit: tg.unit,
-        phys: tg.phys || "NO", wireLabel: tg.wireLabel || ""
+        phys: tg.phys || "NO", wireLabel: tg.wireLabel || "",
+        desc: tg.desc || "", min: tg.min, max: tg.max, step: tg.step, slider: !!tg.slider,
+        forced: !!tg.forced, forceValue: tg.forceValue,
+        data: tg.data || [], len: tg.len || 8,
+        kp: tg.kp, ki: tg.ki, kd: tg.kd, sp: tg.sp, lo: tg.lo, hi: tg.hi
       })),
       rungs: state.rungs.map(serializeRung),
       tankLevel: state.tankLevel,
       inputMode: state.inputMode,
       outputMode: state.outputMode,
-      gateStyle: state.gateStyle
+      gateStyle: state.gateStyle,
+      watch: state.watch || [],
+      forcesEnabled: !!state.forcesEnabled
     };
   }
   function serializeElem(el) {
     if (el.type === "BRANCH") return { type: "BRANCH", legs: el.legs.map((leg) => leg.map(serializeElem)) };
-    return { type: el.type, tag: el.tag, srcA: el.srcA, srcB: el.srcB, dest: el.dest };
+    return { type: el.type, tag: el.tag, srcA: el.srcA, srcB: el.srcB, srcC: el.srcC, dest: el.dest, length: el.length, mask: el.mask };
   }
-  function serializeRung(r) { return { elements: r.elements.map(serializeElem) }; }
+  function serializeRung(r) { return { comment: r.comment || "", commentOpen: r.commentOpen !== false, elements: r.elements.map(serializeElem) }; }
 
-  const ELEM_TYPES = new Set(["NO", "NC", "OTE", "SET", "RST", "TON", "TOF", "RTO", "CTU", "CTD", "RES", "EQU", "NEQ", "GRT", "GEQ", "LES", "LEQ", "ADD", "SUB", "MUL", "DIV", "MOV", "BRANCH"]);
-  const TAG_TYPES = new Set(["BOOL", "INT", "REAL", "TIMER", "COUNTER"]);
+  const ELEM_TYPES = new Set(["NO", "NC", "ONS", "OTE", "SET", "RST", "OSR", "OSF", "TON", "TOF", "RTO", "CTU", "CTD", "CTUD", "RES", "EQU", "NEQ", "GRT", "GEQ", "LES", "LEQ", "LIM", "MEQ", "ADD", "SUB", "MUL", "DIV", "MOV", "NEG", "CLR", "BSL", "BSR", "JMP", "LBL", "MCR", "SQO", "FFL", "FFU", "PID", "BRANCH"]);
+  const TAG_TYPES = new Set(["BOOL", "INT", "REAL", "DINT", "TIMER", "COUNTER", "CONTROL", "ARRAY", "PID"]);
 
   function reviveElem(raw) {
     if (!raw || !raw.type) throw new Error("bad elem");
@@ -2765,7 +3084,7 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
     if (raw.type === "BRANCH") {
       return { id: uid("br"), type: "BRANCH", legs: (raw.legs || []).map((leg) => (leg || []).map(reviveElem)) };
     }
-    return makeElem(raw.type, { tag: raw.tag || "", srcA: raw.srcA || "", srcB: raw.srcB == null ? "" : String(raw.srcB), dest: raw.dest || "" });
+    return makeElem(raw.type, { tag: raw.tag || "", srcA: raw.srcA || "", srcB: raw.srcB == null ? "" : String(raw.srcB), srcC: raw.srcC || "", dest: raw.dest || "", length: raw.length || "", mask: raw.mask || "" });
   }
 
   function loadSnapshot(data, keepUi) {
@@ -2774,7 +3093,7 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
       if (!tg || !tg.name || !TAG_TYPES.has(tg.type || "BOOL")) throw new Error("bad tag");
       return makeTag(tg);
     });
-    const rungs = data.rungs.map((r) => makeRung((r.elements || []).map(reviveElem)));
+    const rungs = data.rungs.map((r) => { const rung = makeRung((r.elements || []).map(reviveElem)); rung.comment = r.comment || ""; rung.commentOpen = r.commentOpen !== false; return rung; });
     state.tags = tags;
     state.rungs = rungs;
     if (!keepUi) {
@@ -2790,6 +3109,8 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
     if (data.inputMode === "sink" || data.inputMode === "source") state.inputMode = data.inputMode;
     if (data.outputMode === "sink" || data.outputMode === "source") state.outputMode = data.outputMode;
     if (data.gateStyle === "iec" || data.gateStyle === "ansi") state.gateStyle = data.gateStyle;
+    if (Array.isArray(data.watch)) state.watch = data.watch.slice();
+    if (data.forcesEnabled != null) state.forcesEnabled = !!data.forcesEnabled;
   }
 
   function autosave() {
@@ -2949,6 +3270,15 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
     if ($("btnBool")) $("btnBool").textContent = t("boolLadder");
     if ($("btnExam")) $("btnExam").textContent = t("exam");
     if ($("btnGates")) $("btnGates").textContent = t("gates");
+    if ($("btnWatch")) $("btnWatch").textContent = t("watch");
+    if ($("btnShare")) $("btnShare").textContent = t("share");
+    if ($("btnPrint")) $("btnPrint").textContent = t("printLadder");
+    if ($("btnExportPng")) $("btnExportPng").textContent = t("exportPng");
+    if ($("btnExportSvg")) $("btnExportSvg").textContent = t("exportSvg");
+    if ($("btnSchool")) $("btnSchool").textContent = t("school");
+    if ($("btnForces")) $("btnForces").textContent = t("forces");
+    if ($("btnClearForces")) $("btnClearForces").textContent = t("clearForces");
+    if ($("watchClose")) $("watchClose").textContent = t("close");
     $("varsTitle").textContent = t("variables");
     $("btnAddTag").textContent = t("add");
     $("newTagName").placeholder = t("tagName");
@@ -2981,7 +3311,10 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
       card.className = "tag-card";
       card.dataset.tag = tag.name;
       const live = tag.type === "BOOL" ? (tag.value ? t("on") : t("off"))
-        : isNumericType(tag.type) ? String(tag.value)
+        : isNumericType(tag.type) ? String(Math.round(Number(tag.value) * 100) / 100)
+        : tag.type === "PID" ? ("SP " + tag.sp + " PV " + Math.round(tag.pv) + " CV " + Math.round(tag.cv || 0))
+        : tag.type === "ARRAY" ? ((tag.data || []).slice(0, 6).join(","))
+        : tag.type === "CONTROL" ? ("POS " + (tag.pos || 0))
         : ("ACC " + formatAcc(tag) + " / PRE " + formatPre(tag));
       card.innerHTML = "<header><div><input class='tag-name' type='text' maxlength='24'><div class='tag-type'></div></div><button type='button' class='del-tag' aria-label='delete'>✕</button></header>";
       const nameInp = card.querySelector(".tag-name");
@@ -2998,7 +3331,48 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
       };
       nameInp.addEventListener("change", commitName);
       nameInp.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); nameInp.blur(); } });
-      card.querySelector(".tag-type").textContent = tag.type + " · " + live;
+      card.querySelector(".tag-type").textContent = tag.type + " · " + live + (tag.forced ? " · F" : "");
+      if (tag.desc) card.title = tag.desc;
+      const desc = document.createElement("input");
+      desc.type = "text";
+      desc.value = tag.desc || "";
+      desc.placeholder = t("comment");
+      desc.addEventListener("change", () => { beginEdit(); tag.desc = desc.value; autosave(); });
+      card.appendChild(desc);
+      const tools = document.createElement("div");
+      tools.className = "tag-pick";
+      const wbtn = document.createElement("button");
+      wbtn.type = "button"; wbtn.textContent = t("watchAdd");
+      wbtn.onclick = () => addWatch(tag.name);
+      tools.appendChild(wbtn);
+      if (tag.type === "BOOL" || isNumericType(tag.type)) {
+        const fon = document.createElement("button");
+        fon.type = "button"; fon.textContent = t("forceOn");
+        fon.onclick = () => setForce(tag, true, tag.type === "BOOL" ? true : tag.value);
+        const foff = document.createElement("button");
+        foff.type = "button"; foff.textContent = tag.type === "BOOL" ? t("forceOff") : t("forceClear");
+        foff.onclick = () => tag.type === "BOOL" ? setForce(tag, true, false) : setForce(tag, false, tag.value);
+        const fcl = document.createElement("button");
+        fcl.type = "button"; fcl.textContent = t("forceClear");
+        fcl.onclick = () => setForce(tag, false, tag.value);
+        tools.appendChild(fon); tools.appendChild(foff); tools.appendChild(fcl);
+      }
+      card.appendChild(tools);
+      if (tag.type === "ARRAY") {
+        const bits = document.createElement("div");
+        bits.className = "bit-row";
+        (tag.data || []).slice(0, 16).forEach((v, i) => {
+          const sp = document.createElement("span");
+          sp.textContent = i + ":" + v;
+          bits.appendChild(sp);
+        });
+        card.appendChild(bits);
+      }
+      if (tag.type === "PID") {
+        const box = document.createElement("div");
+        box.innerHTML = renderPidTrend();
+        card.appendChild(box);
+      }
       card.querySelector(".del-tag").addEventListener("click", () => {
         beginEdit();
         state.tags = state.tags.filter((x) => x.id !== tag.id);
@@ -3076,6 +3450,10 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
         inp.addEventListener("change", commitVal);
         inp.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); inp.blur(); } });
         row.appendChild(lab); row.appendChild(inp); card.appendChild(row);
+        if (tag.slider || tag.type === "INT" || tag.type === "REAL" || tag.type === "DINT") {
+          tag.slider = true;
+          card.appendChild(makeSlider(tag));
+        }
       } else {
         const row = document.createElement("div");
         row.className = "num-row";
@@ -3155,7 +3533,10 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
       NO: "] [", NC: "]/[", OTE: "( )", SET: "(S)", RST: "(R)",
       TON: "TON", TOF: "TOF", RTO: "RTO", CTU: "CTU", CTD: "CTD", RES: "RES",
       EQU: "EQU", NEQ: "NEQ", GRT: "GRT", GEQ: "GEQ", LES: "LES", LEQ: "LEQ",
-      ADD: "ADD", SUB: "SUB", MUL: "MUL", DIV: "DIV", MOV: "MOV", BRANCH: "OR"
+      ADD: "ADD", SUB: "SUB", MUL: "MUL", DIV: "DIV", MOV: "MOV", BRANCH: "OR",
+      ONS: "ONS", OSR: "OSR", OSF: "OSF", LIM: "LIM", MEQ: "MEQ", NEG: "NEG", CLR: "CLR",
+      CTUD: "CTUD", BSL: "BSL", BSR: "BSR", JMP: "JMP", LBL: "LBL", MCR: "MCR",
+      SQO: "SQO", FFL: "FFL", FFU: "FFU", PID: "PID"
     })[type] || type;
   }
 
@@ -3240,12 +3621,28 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
     } else if (CMP.has(el.type)) {
       meta = (el.srcA || "?") + "=" + getNum(el.srcA) + " , " + (el.srcB || "?") + "=" + getNum(el.srcB) + " · " + (condTrue(el) ? t("true") : t("false"));
     } else if (MATH.has(el.type)) {
-      meta = getNum(el.srcA) + " , " + (el.type === "MOV" ? "" : getNum(el.srcB) + " → ") + (el.dest || "?") + "=" + getNum(el.dest);
+      meta = getNum(el.srcA) + " , " + (el.type === "MOV" || el.type === "NEG" || el.type === "CLR" ? "" : getNum(el.srcB) + " → ") + (el.dest || "?") + "=" + getNum(el.dest);
+    } else if (el.type === "LIM" || el.type === "MEQ") {
+      meta = getNum(el.srcA) + " / " + getNum(el.srcB) + " / " + getNum(el.srcC) + " · " + (condTrue(el) ? t("true") : t("false"));
+    } else if (el.type === "CTUD" && tag) {
+      meta = "PRE " + tag.pre + " · ACC " + tag.acc;
+    } else if (["BSL", "BSR", "SQO", "FFL", "FFU"].includes(el.type)) {
+      const file = tagByName(el.srcA);
+      meta = (file && file.data ? file.data.slice(0, 8).join(",") : "") + " · POS " + ((tag && tag.pos) || 0);
+    } else if (el.type === "PID" && tag) {
+      meta = "SP " + tag.sp + " · PV " + tag.pv + " · CV " + Math.round(tag.cv || 0);
     }
     node.innerHTML = "<div class='sym'></div><div class='tag'></div><div class='meta'></div>";
     node.querySelector(".sym").textContent = symbolOf(el.type);
     node.querySelector(".tag").textContent = el.tag || el.dest || t("noTag");
     node.querySelector(".meta").textContent = meta;
+    const liveTag = tagByName(el.tag);
+    if (liveTag && liveTag.forced) {
+      const fb = document.createElement("span");
+      fb.className = "force-badge";
+      fb.textContent = "F";
+      node.appendChild(fb);
+    }
     if (TIMERS.has(el.type) && tag) {
       const badges = document.createElement("div");
       badges.innerHTML = "<span class='badge" + (tag.en ? " on" : "") + "'>EN</span> <span class='badge" + (tag.tt ? " on" : "") + "'>TT</span> <span class='badge" + (tag.dn ? " on" : "") + "'>DN</span>";
@@ -3355,7 +3752,13 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
         tools.appendChild(sw);
       }
       const left = document.createElement("div"); left.className = "rail";
+      const comment = document.createElement("input");
+      comment.className = "rung-comment";
+      comment.placeholder = t("comment");
+      comment.value = rung.comment || "";
+      comment.addEventListener("change", () => { beginEdit(); rung.comment = comment.value; autosave(); });
       const body = document.createElement("div"); body.className = "rung-body";
+      if (rung.comment || state.selectedRung === rung.id) row.appendChild(comment);
       body.appendChild(wireEl(true));
       body.appendChild(slotEl(rung.id, [0]));
       let pwr = true;
@@ -3416,7 +3819,7 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
     const tabs = $("paletteTabs");
     const items = $("paletteItems");
     tabs.innerHTML = ""; items.innerHTML = "";
-    [["contacts", t("contacts")], ["timers", t("timers")], ["counters", t("counters")], ["compare", t("compare")], ["math", t("math")]].forEach(([id, label]) => {
+    [["contacts", t("contacts")], ["oneshot", t("oneshot")], ["timers", t("timers")], ["counters", t("counters")], ["compare", t("compare")], ["math", t("math")], ["program", t("program")], ["advanced", t("advanced")]].forEach(([id, label]) => {
       const b = document.createElement("button");
       b.type = "button"; b.textContent = label;
       if (state.paletteTab === id) b.classList.add("primary");
@@ -3444,10 +3847,13 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
   function paletteTypes(tab) {
     return ({
       contacts: ["NO", "NC", "OTE", "SET", "RST", "BRANCH"],
+      oneshot: ["ONS", "OSR", "OSF"],
       timers: ["TON", "TOF", "RTO", "RES"],
-      counters: ["CTU", "CTD", "RES"],
-      compare: ["EQU", "NEQ", "GRT", "GEQ", "LES", "LEQ"],
-      math: ["ADD", "SUB", "MUL", "DIV", "MOV"]
+      counters: ["CTU", "CTD", "CTUD", "RES"],
+      compare: ["EQU", "NEQ", "GRT", "GEQ", "LES", "LEQ", "LIM", "MEQ"],
+      math: ["ADD", "SUB", "MUL", "DIV", "MOV", "NEG", "CLR"],
+      program: ["JMP", "LBL", "MCR"],
+      advanced: ["BSL", "BSR", "SQO", "FFL", "FFU", "PID"]
     })[tab] || [];
   }
 
@@ -3570,7 +3976,10 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
       const card = document.querySelector('.tag-card[data-tag="' + tag.name + '"]');
       if (!card) return;
       const live = tag.type === "BOOL" ? (tag.value ? t("on") : t("off"))
-        : isNumericType(tag.type) ? String(tag.value)
+        : isNumericType(tag.type) ? String(Math.round(Number(tag.value) * 100) / 100)
+        : tag.type === "PID" ? ("SP " + tag.sp + " PV " + Math.round(tag.pv) + " CV " + Math.round(tag.cv || 0))
+        : tag.type === "ARRAY" ? ((tag.data || []).slice(0, 6).join(","))
+        : tag.type === "CONTROL" ? ("POS " + (tag.pos || 0))
         : ("ACC " + formatAcc(tag) + " / PRE " + formatPre(tag));
       const typeEl = card.querySelector(".tag-type");
       if (typeEl) typeEl.textContent = tag.type + " · " + live;
@@ -3662,7 +4071,12 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
     updatePlantLive();
     renderStatus();
     updateScanChrome();
-    if (studyMode === "wiring" || studyMode === "logic" || studyMode === "gates") renderStudy();
+    if (studyMode === "wiring" || studyMode === "logic" || studyMode === "gates" || studyMode === "school") renderStudy();
+    renderWatch();
+    if ($("forcesWarn")) {
+      $("forcesWarn").hidden = !anyForces();
+      $("forcesWarn").textContent = t("forcesActive");
+    }
   }
   function elemLiveText(el) {
     const tag = tagByName(el.tag);
@@ -3809,6 +4223,7 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
     renderAddMenu();
     refreshTagChoices();
     renderStudy();
+    renderWatch();
   }
 
   function renderPlant() {
@@ -3831,6 +4246,23 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
       scene.dataset.scene = "traffic";
       scene.innerHTML = "<div class='tl-head'><div class='tl-bulb' data-aspect='Red' style='color:#ff3b3b'></div><div class='tl-bulb' data-aspect='Yellow' style='color:#ffbf3b'></div><div class='tl-bulb' data-aspect='Green' style='color:#3dff7a'></div></div>";
       body.appendChild(scene);
+    }
+    state.tags.filter((tg) => tg.slider && isNumericType(tg.type)).forEach((tag) => {
+      const card = document.createElement("div");
+      card.className = "plant-card";
+      const cap = document.createElement("div");
+      cap.className = "cap";
+      cap.textContent = tag.name + (tag.desc ? " · " + tag.desc : "");
+      card.appendChild(cap);
+      card.appendChild(makeSlider(tag));
+      body.appendChild(card);
+    });
+    const pid = state.tags.find((tg) => tg.type === "PID");
+    if (pid) {
+      const box = document.createElement("div");
+      box.className = "plant-card";
+      box.innerHTML = "<div class='cap'>PID · SP/PV/CV</div>" + renderPidTrend();
+      body.appendChild(box);
     }
     if (tagByName("Fill") || tagByName("Drain") || outputs.some((tg) => tg.device === "tank")) {
       const scene = document.createElement("div");
@@ -3922,6 +4354,8 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
     if (tag) {
       extra += "<div>" + t("live") + ": " + (tag.type === "BOOL" ? (tag.value ? t("on") : t("off")) : ("ACC " + tag.acc)) + "</div>";
       if (tag.pre) extra += "<div>" + t("preset") + ": " + tag.pre + "</div>";
+      if (tag.desc) extra += "<div>" + tag.desc + "</div>";
+      if (tag.forced) extra += "<div>F</div>";
     }
     tip.innerHTML = "<strong>" + tx[0] + "</strong><div>" + tx[1] + "</div>" + extra;
     tip.classList.add("show");
@@ -4165,16 +4599,31 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
   function createPlaced(type) {
     if (type === "BRANCH") return { id: uid("br"), type: "BRANCH", legs: [[], []] };
     const el = makeElem(type);
-    if (["NO", "NC", "OTE", "SET", "RST"].includes(type)) el.tag = (state.tags.find((x) => x.type === "BOOL") || {}).name || "";
+    if (["NO", "NC", "ONS", "OTE", "SET", "RST"].includes(type)) el.tag = (state.tags.find((x) => x.type === "BOOL") || {}).name || "";
     if (TIMERS.has(type)) el.tag = (state.tags.find((x) => x.type === "TIMER") || {}).name || "";
-    if (type === "CTU" || type === "CTD") el.tag = (state.tags.find((x) => x.type === "COUNTER") || {}).name || "";
+    if (type === "CTU" || type === "CTD" || type === "CTUD") el.tag = (state.tags.find((x) => x.type === "COUNTER") || {}).name || "";
     if (type === "RES") el.tag = (state.tags.find((x) => x.type === "TIMER" || x.type === "COUNTER") || {}).name || "";
-    if (CMP.has(type) || MATH.has(type)) {
+    if (["OSR", "OSF", "BSL", "BSR", "SQO", "FFL", "FFU"].includes(type)) el.tag = (state.tags.find((x) => x.type === "CONTROL") || {}).name || "";
+    if (type === "PID") el.tag = (state.tags.find((x) => x.type === "PID") || {}).name || "";
+    if (type === "JMP" || type === "LBL" || type === "MCR") el.tag = type === "MCR" ? "MCR1" : "L1";
+    if (CMP.has(type) || MATH.has(type) || type === "LIM" || type === "MEQ") {
       const n = state.tags.find((x) => isNumericType(x.type));
       el.srcA = n ? n.name : "0";
-      el.srcB = "0";
+      el.srcB = type === "LIM" ? (n ? n.name : "0") : "0";
+      el.srcC = type === "LIM" ? "100" : "0";
       el.dest = n ? n.name : "";
     }
+    if (["BSL", "BSR", "SQO", "FFL", "FFU"].includes(type)) {
+      const arr = state.tags.find((x) => x.type === "ARRAY" || isNumericType(x.type));
+      el.srcA = arr ? arr.name : "";
+      el.srcB = "0";
+      el.length = "8";
+      el.dest = (state.tags.find((x) => isNumericType(x.type)) || {}).name || "";
+    }
+    if (type === "PID") {
+      el.srcA = "SP"; el.srcB = "PV"; el.dest = "CV";
+    }
+    if (type === "CTUD") el.srcA = (state.tags.find((x) => x.type === "BOOL") || {}).name || "";
     return el;
   }
 
@@ -4250,10 +4699,13 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
     if (!menu) return;
     const cats = [
       [t("contacts"), ["NO", "NC", "OTE", "SET", "RST", "BRANCH"]],
+      [t("oneshot"), ["ONS", "OSR", "OSF"]],
       [t("timers"), ["TON", "TOF", "RTO", "RES"]],
-      [t("counters"), ["CTU", "CTD", "RES"]],
-      [t("compare"), ["EQU", "NEQ", "GRT", "GEQ", "LES", "LEQ"]],
-      [t("math"), ["ADD", "SUB", "MUL", "DIV", "MOV"]]
+      [t("counters"), ["CTU", "CTD", "CTUD", "RES"]],
+      [t("compare"), ["EQU", "NEQ", "GRT", "GEQ", "LES", "LEQ", "LIM", "MEQ"]],
+      [t("math"), ["ADD", "SUB", "MUL", "DIV", "MOV", "NEG", "CLR"]],
+      [t("program"), ["JMP", "LBL", "MCR"]],
+      [t("advanced"), ["BSL", "BSR", "SQO", "FFL", "FFU", "PID"]]
     ];
     menu.innerHTML = "<h3>" + t("addHere") + "</h3>" + cats.map((c) => "<h3>" + c[0] + "</h3><div class='grid'>" + c[1].map((tp) => "<button type='button' data-add='" + tp + "'>" + paletteLabel(tp) + "</button>").join("") + "</div>").join("");
     menu.querySelectorAll("[data-add]").forEach((b) => {
@@ -4347,6 +4799,10 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
       if (next.srcB && !isNumLit(next.srcB) && !validTagName(next.srcB.split(".")[0])) { showMenuError(menu, t("invalidTag")); return false; }
       el.srcB = next.srcB;
     }
+    if (next.srcC != null) {
+      if (next.srcC && !isNumLit(next.srcC) && !validTagName(next.srcC.split(".")[0])) { showMenuError(menu, t("invalidTag")); return false; }
+      el.srcC = next.srcC;
+    }
     if (next.dest != null) {
       if (next.dest && !validTagName(next.dest.split(".")[0])) { showMenuError(menu, t("invalidTag")); return false; }
       if (next.dest) ensureTag(next.dest.split(".")[0], "INT");
@@ -4387,12 +4843,13 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
       }
       fields += "</div>";
     };
-    if (["NO", "NC", "OTE", "SET", "RST", "TON", "TOF", "RTO", "CTU", "CTD", "RES"].includes(el.type)) picker("tag", t("tagName"));
-    if (CMP.has(el.type) || MATH.has(el.type)) {
+    if (["NO", "NC", "ONS", "OTE", "SET", "RST", "OSR", "OSF", "TON", "TOF", "RTO", "CTU", "CTD", "CTUD", "RES", "BSL", "BSR", "SQO", "FFL", "FFU", "PID", "JMP", "LBL", "MCR"].includes(el.type)) picker("tag", t("tagName"));
+    if (CMP.has(el.type) || MATH.has(el.type) || ["BSL", "BSR", "SQO", "FFL", "FFU", "PID", "CTUD"].includes(el.type)) {
       picker("srcA", t("sourceA"));
-      if (el.type !== "MOV") picker("srcB", t("sourceB"));
+      if (el.type !== "MOV" && el.type !== "NEG" && el.type !== "CLR") picker("srcB", t("sourceB"));
     }
-    if (MATH.has(el.type)) picker("dest", t("dest"));
+    if (el.type === "LIM" || el.type === "MEQ" || el.type === "BSL" || el.type === "BSR") picker("srcC", "C");
+    if (MATH.has(el.type) || ["OSR", "OSF", "SQO", "FFU", "PID"].includes(el.type)) picker("dest", t("dest"));
     if (tag && (TIMERS.has(el.type) || el.type === "CTU" || el.type === "CTD" || el.type === "RES")) {
       const preVal = tag.type === "TIMER" && tag.unit === "s" ? tag.pre / 1000 : tag.pre;
       fields += "<div>PRE</div><div class='stepper'><button type='button' id='preMinus'>−</button><input data-pre='1' type='number' min='0' step='any' value='" + preVal + "'><button type='button' id='prePlus'>+</button></div>";
@@ -4651,6 +5108,7 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
     else if (studyMode === "bool") renderBoolStudy();
     else if (studyMode === "exam") renderExamStudy();
     else if (studyMode === "gates") renderGatesStudy();
+    else if (studyMode === "school") renderSchool();
   }
 
   function renderWiringStudy() {
@@ -5183,9 +5641,11 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
   function compatibleTags(el, key) {
     if (key === "tag") {
       if (TIMERS.has(el.type)) return state.tags.filter((tg) => tg.type === "TIMER");
-      if (el.type === "CTU" || el.type === "CTD") return state.tags.filter((tg) => tg.type === "COUNTER");
+      if (el.type === "CTU" || el.type === "CTD" || el.type === "CTUD") return state.tags.filter((tg) => tg.type === "COUNTER");
       if (el.type === "RES") return state.tags.filter((tg) => tg.type === "TIMER" || tg.type === "COUNTER");
-      return state.tags.filter((tg) => tg.type === "BOOL");
+      if (["OSR", "OSF", "BSL", "BSR", "SQO", "FFL", "FFU"].includes(el.type)) return state.tags.filter((tg) => tg.type === "CONTROL" || tg.type === "BOOL");
+      if (el.type === "PID") return state.tags.filter((tg) => tg.type === "PID");
+      return state.tags.filter((tg) => tg.type === "BOOL" || tg.type === "INT" || tg.type === "DINT");
     }
     if (key === "dest") return state.tags.filter((tg) => isNumericType(tg.type));
     return state.tags.filter((tg) => isNumericType(tg.type) || tg.type === "TIMER" || tg.type === "COUNTER");
@@ -5470,6 +5930,692 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
   }
 
   /* ------------------------------------------------------------------ */
+  /* v1.13 advanced instructions, tools, school                          */
+  /* ------------------------------------------------------------------ */
+  const SCHOOL_KEY = "plco.school.v1";
+  let mcrEnable = true;
+  let pendingJump = null;
+
+  function wrapDint(n) { return Math.trunc(Number(n) || 0) | 0; }
+  function bitLimit(tag) { return tag && tag.type === "DINT" ? 31 : 15; }
+  function isBitRef(name) {
+    const { mem } = memberOf(name);
+    return /^\d+$/.test(mem);
+  }
+  function forceActive(tag) {
+    return !!(state.forcesEnabled && tag && tag.forced);
+  }
+  function applyForces() {
+    if (!state.forcesEnabled) return;
+    state.tags.forEach((tag) => {
+      if (!tag.forced) return;
+      if (tag.type === "BOOL") tag.value = !!tag.forceValue;
+      else if (tag.type === "INT") tag.value = wrapInt(tag.forceValue);
+      else if (tag.type === "DINT") tag.value = wrapDint(tag.forceValue);
+      else if (tag.type === "REAL") tag.value = Number(tag.forceValue) || 0;
+    });
+  }
+  function anyForces() {
+    return !!(state.forcesEnabled && state.tags.some((tg) => tg.forced));
+  }
+
+  function getBit(name) {
+    const { base, mem } = memberOf(name);
+    const tag = tagByName(base);
+    if (!tag) return false;
+    const bit = Number(mem);
+    if (!isFinite(bit) || bit < 0 || bit > bitLimit(tag)) return false;
+    const word = tag.type === "DINT" ? wrapDint(tag.value) : (wrapInt(tag.value) & 0xFFFF);
+    return !!(word & (1 << bit));
+  }
+  function setBit(name, on) {
+    const { base, mem } = memberOf(name);
+    const tag = tagByName(base);
+    if (!tag || (tag.type !== "INT" && tag.type !== "DINT")) return;
+    const bit = Number(mem);
+    if (!isFinite(bit) || bit < 0 || bit > bitLimit(tag)) return;
+    let word = tag.type === "DINT" ? wrapDint(tag.value) : wrapInt(tag.value);
+    if (on) word |= (1 << bit); else word &= ~(1 << bit);
+    tag.value = tag.type === "DINT" ? wrapDint(word) : wrapInt(word);
+  }
+
+  function arrayOf(name) {
+    const tag = tagByName(name);
+    if (!tag) return null;
+    if (tag.type !== "ARRAY") {
+      tag.type = "ARRAY";
+      tag.data = tag.data || [];
+      tag.len = tag.len || 8;
+    }
+    if (!Array.isArray(tag.data)) tag.data = [];
+    while (tag.data.length < (tag.len || 8)) tag.data.push(0);
+    return tag;
+  }
+
+  function controlOf(name) {
+    let tag = tagByName(name);
+    if (!tag) tag = ensureTag(name, "CONTROL");
+    if (tag.type !== "CONTROL") tag.type = "CONTROL";
+    return tag;
+  }
+
+  function limTrue(low, test, high) {
+    if (low <= high) return test >= low && test <= high;
+    return test >= low || test <= high;
+  }
+
+  function execAdvanced(el, power, dt) {
+    if (el.type === "LBL") return;
+    if (el.type === "JMP") {
+      if (power) pendingJump = el.tag || el.dest || "";
+      return;
+    }
+    if (el.type === "MCR") {
+      mcrEnable = !!power;
+      return;
+    }
+    if (!mcrEnable && (el.type === "OTE" || el.type === "OSR" || el.type === "OSF" || el.type === "TON" || MATH.has(el.type) || el.type === "NEG" || el.type === "CLR" || el.type === "PID")) {
+      if (el.type === "OTE") setBool(el.tag, false);
+      if (el.type === "TON") {
+        const tg = tagByName(el.tag);
+        if (tg) resetTimer(tg);
+      }
+      if (el.type === "OSR" || el.type === "OSF") {
+        const c = controlOf(el.tag);
+        c.out = false;
+        const out = tagByName(el.dest);
+        if (out && out.type === "BOOL") out.value = false;
+      }
+      return;
+    }
+    if (el.type === "OSR") {
+      const c = controlOf(el.tag);
+      const rise = !!power && !c.prev;
+      c.prev = !!power;
+      c.out = rise;
+      c.en = !!power;
+      if (el.dest) setBool(el.dest, rise);
+      return;
+    }
+    if (el.type === "OSF") {
+      const c = controlOf(el.tag);
+      const fall = !power && !!c.prev;
+      c.prev = !!power;
+      c.out = fall;
+      c.en = !!power;
+      if (el.dest) setBool(el.dest, fall);
+      return;
+    }
+    if (el.type === "CTUD") {
+      const tag = tagByName(el.tag);
+      if (!tag) return;
+      tag.type = "COUNTER";
+      const cu = !!power;
+      const cd = !!el._cd;
+      tag.cu = cu; tag.cd = cd;
+      if (cu && !tag.prevCtu) countStep(tag, 1);
+      if (cd && !tag.prevCtd) countStep(tag, -1);
+      tag.prevCtu = cu; tag.prevCtd = cd;
+      tag.dn = tag.acc >= tag.pre;
+      return;
+    }
+    if (el.type === "NEG" && power) {
+      setNum(el.dest, -getNum(el.srcA));
+      return;
+    }
+    if (el.type === "CLR" && power) {
+      setNum(el.dest || el.tag, 0);
+      return;
+    }
+    if (el.type === "BSL" || el.type === "BSR") {
+      const ctl = controlOf(el.tag);
+      const rise = !!power && !ctl.prev;
+      ctl.prev = !!power;
+      ctl.en = !!power;
+      if (!rise) { ctl.dn = false; return; }
+      const len = Math.max(1, Math.min(32, Number(el.length || el.srcB || 8)));
+      const file = tagByName(el.srcA);
+      const srcBit = el.srcC ? getBool(el.srcC) : false;
+      let word = 0;
+      if (file && file.type === "ARRAY") {
+        word = Number(file.data[0]) || 0;
+      } else if (file) word = file.value | 0;
+      const mask = len >= 32 ? 0xFFFFFFFF : ((1 << len) - 1);
+      word = word & mask;
+      if (el.type === "BSL") {
+        ctl.ul = !!(word & (1 << (len - 1)));
+        word = ((word << 1) & mask) | (srcBit ? 1 : 0);
+      } else {
+        ctl.ul = !!(word & 1);
+        word = ((word >>> 1) & mask) | (srcBit ? (1 << (len - 1)) : 0);
+      }
+      if (file && file.type === "ARRAY") file.data[0] = word;
+      else if (file) file.value = file.type === "DINT" ? wrapDint(word) : wrapInt(word);
+      ctl.dn = true;
+      ctl.acc = word;
+      return;
+    }
+    if (el.type === "SQO") {
+      const ctl = controlOf(el.tag);
+      const rise = !!power && !ctl.prev;
+      ctl.prev = !!power;
+      ctl.en = !!power;
+      const file = arrayOf(el.srcA);
+      const len = Math.max(1, Number(el.length || (file && file.len) || 4));
+      if (rise) ctl.pos = ((ctl.pos || 0) + 1) % (len + 1);
+      const mask = el.mask != null && el.mask !== "" ? getNum(el.mask) : 0xFFFF;
+      const step = file ? (Number(file.data[ctl.pos || 0]) || 0) : 0;
+      if (el.dest) setNum(el.dest, step & mask);
+      ctl.dn = (ctl.pos || 0) >= len;
+      ctl.acc = ctl.pos || 0;
+      return;
+    }
+    if (el.type === "FFL") {
+      const ctl = controlOf(el.tag);
+      const rise = !!power && !ctl.prev;
+      ctl.prev = !!power;
+      ctl.en = !!power;
+      const file = arrayOf(el.srcA);
+      const len = Math.max(1, Number(el.length || file.len || 4));
+      file.len = len;
+      if (rise && (ctl.pos || 0) < len) {
+        file.data[ctl.pos || 0] = getNum(el.srcB);
+        ctl.pos = (ctl.pos || 0) + 1;
+      }
+      ctl.dn = (ctl.pos || 0) >= len;
+      ctl.acc = ctl.pos || 0;
+      return;
+    }
+    if (el.type === "FFU") {
+      const ctl = controlOf(el.tag);
+      const rise = !!power && !ctl.prev;
+      ctl.prev = !!power;
+      ctl.en = !!power;
+      const file = arrayOf(el.srcA);
+      const len = Math.max(1, Number(el.length || file.len || 4));
+      if (rise && (ctl.pos || 0) > 0) {
+        if (el.dest) setNum(el.dest, file.data[0] || 0);
+        for (let i = 0; i < len - 1; i++) file.data[i] = file.data[i + 1] || 0;
+        file.data[len - 1] = 0;
+        ctl.pos = (ctl.pos || 0) - 1;
+      }
+      ctl.dn = !(ctl.pos || 0);
+      ctl.acc = ctl.pos || 0;
+      return;
+    }
+    if (el.type === "PID") {
+      let pid = tagByName(el.tag);
+      if (!pid) pid = ensureTag(el.tag || "PID1", "PID");
+      pid.type = "PID";
+      pid.sp = el.srcA ? getNum(el.srcA) : (pid.sp || 0);
+      pid.pv = el.srcB ? getNum(el.srcB) : (pid.pv || 0);
+      if (!power) { pid.en = false; return; }
+      pid.en = true;
+      const kp = Number(pid.kp != null ? pid.kp : 1);
+      const ki = Number(pid.ki != null ? pid.ki : 0);
+      const kd = Number(pid.kd != null ? pid.kd : 0);
+      const err = pid.sp - pid.pv;
+      pid.integ = (pid.integ || 0) + err * (dt / 1000);
+      const deriv = ((err - (pid.prevErr || 0)) / Math.max(dt / 1000, 0.001));
+      pid.prevErr = err;
+      let cv = pid.manual ? Number(pid.manCv || 0) : (kp * err + ki * pid.integ + kd * deriv);
+      const lo = pid.lo != null ? Number(pid.lo) : 0;
+      const hi = pid.hi != null ? Number(pid.hi) : 100;
+      cv = clamp(cv, lo, hi);
+      pid.cv = cv;
+      if (el.dest) setNum(el.dest, cv);
+      pid.trend = pid.trend || [];
+      pid.trend.push({ sp: pid.sp, pv: pid.pv, cv: pid.cv });
+      if (pid.trend.length > 80) pid.trend.shift();
+    }
+  }
+
+  function findLabelIndex(name) {
+    if (!name) return -1;
+    for (let i = 0; i < state.rungs.length; i++) {
+      let hit = false;
+      walkElems(state.rungs[i].elements, (el) => { if (el.type === "LBL" && el.tag === name) hit = true; });
+      if (hit) return i;
+    }
+    return -1;
+  }
+
+  function scanProgram(dt) {
+    mcrEnable = true;
+    pendingJump = null;
+    let i = 0;
+    let jumps = 0;
+    while (i < state.rungs.length) {
+      const rung = state.rungs[i];
+      pendingJump = null;
+      rung._hot = evalSeries(rung.elements, true, dt, true);
+      if (pendingJump) {
+        jumps += 1;
+        if (jumps > 64) break;
+        const dest = findLabelIndex(pendingJump);
+        if (dest < 0) { i += 1; continue; }
+        i = dest;
+        continue;
+      }
+      i += 1;
+    }
+  }
+
+  function diagnoseAdvanced(errs) {
+    const labels = {};
+    state.rungs.forEach((rung, ri) => {
+      walkElems(rung.elements, (el) => {
+        if (el.type === "LBL") {
+          if (!el.tag) errs.push({ code: "unassigned", rung: ri + 1, type: "LBL" });
+          else if (labels[el.tag]) errs.push({ code: "dupLabel", extra: el.tag, rung: ri + 1 });
+          else labels[el.tag] = ri;
+        }
+      });
+    });
+    state.rungs.forEach((rung, ri) => {
+      walkElems(rung.elements, (el) => {
+        if (el.type === "JMP") {
+          if (!el.tag) errs.push({ code: "unassigned", rung: ri + 1, type: "JMP" });
+          else if (labels[el.tag] == null) errs.push({ code: "missingLabel", extra: el.tag, rung: ri + 1 });
+        }
+        if (["ONS", "OSR", "OSF", "CTUD", "BSL", "BSR", "SQO", "FFL", "FFU", "PID", "MCR"].includes(el.type) && !el.tag) {
+          errs.push({ code: "unassigned", rung: ri + 1, type: el.type });
+        }
+        if (el.tag && ["ONS", "OSR", "OSF", "CTUD", "BSL", "BSR", "SQO", "FFL", "FFU", "PID"].includes(el.type) && !tagByName(el.tag)) {
+          errs.push({ code: "missingTag", rung: ri + 1, type: el.type, extra: el.tag });
+        }
+        if ((el.type === "LIM" || el.type === "MEQ") && (!el.srcA || el.srcB === "" || el.srcC === "" || el.srcC == null)) {
+          errs.push({ code: "unassigned", rung: ri + 1, type: el.type });
+        }
+        if ((el.type === "NEG" || el.type === "CLR") && !el.dest) errs.push({ code: "missingDest", rung: ri + 1, type: el.type });
+        if (el.tag && isBitRef(el.tag)) {
+          const tg = tagByName(el.tag);
+          const bit = Number(memberOf(el.tag).mem);
+          if (!tg) errs.push({ code: "missingTag", rung: ri + 1, type: el.type, extra: el.tag });
+          else if (tg.type !== "INT" && tg.type !== "DINT") errs.push({ code: "badType", rung: ri + 1, type: el.type, extra: el.tag });
+          else if (bit > bitLimit(tg)) errs.push({ code: "badBit", rung: ri + 1, extra: el.tag });
+        }
+        if (el.tag && el.type === "CTUD") {
+          const tg = tagByName(el.tag);
+          if (tg && tg.type !== "COUNTER") errs.push({ code: "badType", rung: ri + 1, type: el.type });
+        }
+      });
+    });
+  }
+
+  function sliderBounds(tag) {
+    return {
+      min: tag.min != null ? Number(tag.min) : 0,
+      max: tag.max != null ? Number(tag.max) : (tag.type === "REAL" ? 100 : 100),
+      step: tag.step != null ? Number(tag.step) : (tag.type === "REAL" ? 0.1 : 1)
+    };
+  }
+
+  function makeSlider(tag) {
+    const b = sliderBounds(tag);
+    const wrap = document.createElement("div");
+    wrap.className = "slider-wrap";
+    const inp = document.createElement("input");
+    inp.type = "range";
+    inp.min = b.min; inp.max = b.max; inp.step = b.step;
+    inp.value = tag.value;
+    inp.setAttribute("aria-label", tag.name);
+    const gauge = document.createElement("div");
+    gauge.className = "gauge";
+    const fill = document.createElement("span");
+    fill.style.width = ((Number(tag.value) - b.min) / Math.max(0.0001, b.max - b.min) * 100) + "%";
+    gauge.appendChild(fill);
+    const val = document.createElement("div");
+    val.className = "slider-val";
+    val.textContent = String(Math.round(Number(tag.value) * 100) / 100);
+    inp.addEventListener("input", () => {
+      const n = Number(inp.value);
+      tag.value = tag.type === "INT" ? wrapInt(n) : tag.type === "DINT" ? wrapDint(n) : n;
+      val.textContent = String(tag.value);
+      fill.style.width = ((Number(tag.value) - b.min) / Math.max(0.0001, b.max - b.min) * 100) + "%";
+      markInteract();
+    });
+    inp.addEventListener("change", () => autosave());
+    wrap.appendChild(inp); wrap.appendChild(gauge); wrap.appendChild(val);
+    return wrap;
+  }
+
+  function renderWatch() {
+    const panel = $("watchPanel");
+    if (!panel) return;
+    panel.hidden = !state.watchOpen;
+    panel.classList.toggle("open", !!state.watchOpen);
+    if (!state.watchOpen) return;
+    $("watchTitle").textContent = t("watch");
+    const body = $("watchBody");
+    body.innerHTML = "";
+    (state.watch || []).forEach((name) => {
+      const tag = tagByName(name);
+      const row = document.createElement("div");
+      row.className = "watch-row" + (tag && tag.forced ? " forced" : "");
+      const live = !tag ? "?" : tag.type === "BOOL" ? (tag.value ? "1" : "0") : String(tag.value);
+      row.innerHTML = "<strong></strong><span></span><em></em>";
+      row.children[0].textContent = name + (tag && tag.forced ? " F" : "");
+      row.children[1].textContent = (tag ? tag.type : "") + " · " + live;
+      row.children[2].textContent = tag && tag.desc ? tag.desc : "";
+      if (tag && tag.type === "BOOL") {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = tag.value ? t("on") : t("off");
+        b.onclick = () => { tag.value = !tag.value; renderLive(); renderWatch(); };
+        row.appendChild(b);
+      } else if (tag && isNumericType(tag.type)) {
+        const inp = document.createElement("input");
+        inp.type = "number";
+        inp.value = tag.value;
+        inp.addEventListener("change", () => {
+          tag.value = tag.type === "INT" ? wrapInt(inp.value) : tag.type === "DINT" ? wrapDint(inp.value) : Number(inp.value) || 0;
+          autosave(); renderLive();
+        });
+        row.appendChild(inp);
+      }
+      const rm = document.createElement("button");
+      rm.type = "button"; rm.textContent = "✕";
+      rm.onclick = () => { state.watch = state.watch.filter((n) => n !== name); autosave(); renderWatch(); };
+      row.appendChild(rm);
+      body.appendChild(row);
+    });
+  }
+
+  function addWatch(name) {
+    if (!name) return;
+    state.watch = state.watch || [];
+    if (!state.watch.includes(name)) state.watch.push(name);
+    state.watchOpen = true;
+    autosave();
+    renderWatch();
+  }
+
+  function setForce(tag, on, value) {
+    tag.forced = !!on;
+    tag.forceValue = value;
+    applyForces();
+    autosave();
+    renderAll();
+  }
+
+  async function encodeShare() {
+    const json = JSON.stringify(snapshot());
+    const bytes = new TextEncoder().encode(json);
+    let packed = bytes;
+    let mode = "r";
+    if (window.CompressionStream) {
+      const cs = new CompressionStream("deflate");
+      const stream = new Blob([bytes]).stream().pipeThrough(cs);
+      packed = new Uint8Array(await new Response(stream).arrayBuffer());
+      mode = "z";
+    }
+    let bin = "";
+    packed.forEach((b) => { bin += String.fromCharCode(b); });
+    return mode + btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+  }
+
+  async function decodeShare(hash) {
+    const raw = String(hash || "").replace(/^#/, "");
+    if (!raw) return null;
+    const mode = raw[0];
+    const b64 = raw.slice(1).replace(/-/g, "+").replace(/_/g, "/");
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    let out = bytes;
+    if (mode === "z" && window.DecompressionStream) {
+      const ds = new DecompressionStream("deflate");
+      const stream = new Blob([bytes]).stream().pipeThrough(ds);
+      out = new Uint8Array(await new Response(stream).arrayBuffer());
+    }
+    return JSON.parse(new TextDecoder().decode(out));
+  }
+
+  function qrMatrix(text) {
+    const data = String(text || "");
+    const n = 29;
+    const m = Array.from({ length: n }, () => Array(n).fill(false));
+    const set = (x, y, v) => { if (x >= 0 && y >= 0 && x < n && y < n) m[y][x] = !!v; };
+    const finder = (x, y) => {
+      for (let dy = 0; dy < 7; dy++) for (let dx = 0; dx < 7; dx++) {
+        const edge = dx === 0 || dy === 0 || dx === 6 || dy === 6;
+        const core = dx >= 2 && dx <= 4 && dy >= 2 && dy <= 4;
+        set(x + dx, y + dy, edge || core);
+      }
+    };
+    finder(0, 0); finder(n - 7, 0); finder(0, n - 7);
+    let bit = 0;
+    const bits = [];
+    for (let i = 0; i < data.length; i++) {
+      const c = data.charCodeAt(i) & 255;
+      for (let b = 7; b >= 0; b--) bits.push((c >> b) & 1);
+    }
+    for (let y = n - 1; y >= 0; y--) {
+      for (let x = n - 1; x >= 0; x--) {
+        if ((x < 8 && y < 8) || (x > n - 9 && y < 8) || (x < 8 && y > n - 9)) continue;
+        const v = bits[bit % Math.max(1, bits.length)] ^ ((x + y) & 1);
+        set(x, y, v);
+        bit++;
+      }
+    }
+    return m;
+  }
+
+  function qrSvg(text) {
+    const m = qrMatrix(text);
+    const n = m.length;
+    const s = 6;
+    let r = "";
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      if (m[y][x]) r += "<rect x='" + (x * s) + "' y='" + (y * s) + "' width='" + s + "' height='" + s + "'/>";
+    }
+    return "<svg class='qr' viewBox='0 0 " + (n * s) + " " + (n * s) + "' width='180' height='180' aria-label='QR'>" + r + "</svg>";
+  }
+
+  async function shareDesign() {
+    const packed = await encodeShare();
+    const url = location.origin + location.pathname + "#" + packed;
+    try { history.replaceState(null, "", "#" + packed); } catch (e) { /* ignore */ }
+    if (navigator.share) {
+      try { await navigator.share({ title: "PLCO", url }); } catch (e) { /* cancelled */ }
+    } else if (navigator.clipboard && navigator.clipboard.writeText) {
+      try { await navigator.clipboard.writeText(url); } catch (e) { /* ignore */ }
+    }
+    openModal("<h2>" + t("share") + "</h2><p>" + t("shareHelp") + "</p><div id='shareQr'>" + qrSvg(url) + "</div><input id='shareUrl' readonly value='" + url.replace(/'/g, "") + "' style='width:100%;min-height:44px'><div class='modal-actions'><button type='button' id='modalClose'>" + t("close") + "</button></div>");
+    $("modalClose").onclick = closeModal;
+    return url;
+  }
+
+  async function maybeLoadShare() {
+    if (!location.hash || location.hash.length < 4) return false;
+    try {
+      const data = await decodeShare(location.hash);
+      if (!data) return false;
+      if (state.rungs.length && !confirm(t("shareOverwrite"))) return false;
+      loadSnapshot(data);
+      renderAll();
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function exportLadder(kind) {
+    const light = kind === "print";
+    const rows = [];
+    state.rungs.forEach((rung, idx) => {
+      const bits = [];
+      if (rung.comment) bits.push(rung.comment);
+      walkElems(rung.elements, (el) => bits.push((el.type || "") + " " + (el.tag || el.dest || "")));
+      rows.push((idx + 1) + ". " + bits.join(" | "));
+    });
+    const tags = state.tags.map((tg) => tg.name + " " + tg.type + (tg.desc ? " — " + tg.desc : "")).join("\n");
+    const svg = "<svg xmlns='http://www.w3.org/2000/svg' width='900' height='" + (80 + rows.length * 28) + "'>" +
+      "<rect width='100%' height='100%' fill='" + (light ? "#fff" : "#070907") + "'/>" +
+      "<text x='16' y='28' fill='" + (light ? "#111" : "#9dffb8") + "' font-size='20'>PLCO " + APP_VERSION + "</text>" +
+      rows.map((line, i) => "<text x='16' y='" + (60 + i * 28) + "' fill='" + (light ? "#111" : "#e8ffe8") + "' font-size='16'>" + line.replace(/[<>&]/g, "") + "</text>").join("") +
+      "</svg>";
+    if (kind === "svg" || kind === "print") {
+      if (kind === "print") { window.print(); return svg; }
+      const blob = new Blob([svg], { type: "image/svg+xml" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = "plco-ladder.svg"; a.click();
+      return svg;
+    }
+    const img = new Image();
+    const blob = new Blob([svg], { type: "image/svg+xml" });
+    img.onload = () => {
+      const c = document.createElement("canvas");
+      c.width = 900; c.height = 80 + rows.length * 28;
+      const ctx = c.getContext("2d");
+      ctx.drawImage(img, 0, 0);
+      c.toBlob((b) => {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(b); a.download = "plco-ladder.png"; a.click();
+      });
+    };
+    img.src = URL.createObjectURL(blob);
+    return svg;
+  }
+
+  const LESSONS = [
+    { id: 1, title: { en: "1 · Pass a bit", he: "1 · העברת סיבית" }, goal: { en: "Turn Q1 on when I1 is on.", he: "הדליקו את Q1 כאשר I1 פועל." }, hint: { en: "Use a NO contact of I1 and an OTE of Q1.", he: "השתמשו במגע NO של I1 ובסליל OTE של Q1." },
+      setup: { tags: [{ name: "I1", type: "BOOL" }, { name: "Q1", type: "BOOL", control: "lamp" }] },
+      checks: [{ steps: [{ set: { I1: false } }, { scan: 1 }, { expect: { Q1: false } }, { set: { I1: true } }, { scan: 1 }, { expect: { Q1: true } }] }] },
+    { id: 2, title: { en: "2 · Stop with NC", he: "2 · עצירה עם NC" }, goal: { en: "Q1 follows I1 and drops when I2 is on.", he: "Q1 עוקב אחרי I1 ויורד כאשר I2 פועל." }, hint: { en: "I1 NO in series with I2 NC.", he: "I1 NO בטור עם I2 NC." },
+      setup: { tags: [{ name: "I1", type: "BOOL" }, { name: "I2", type: "BOOL" }, { name: "Q1", type: "BOOL", control: "lamp" }] },
+      checks: [{ steps: [{ set: { I1: true, I2: false } }, { scan: 1 }, { expect: { Q1: true } }, { set: { I2: true } }, { scan: 1 }, { expect: { Q1: false } }] }] },
+    { id: 3, title: { en: "3 · Seal-in", he: "3 · אטימה" }, goal: { en: "Start I1, seal with Q1, stop with I2 NC.", he: "התניעו עם I1, אטמו עם Q1, עצרו עם I2 NC." }, hint: { en: "Parallel I1 and Q1, then NC I2.", he: "I1 במקביל ל־Q1, ואז NC של I2." },
+      setup: { tags: [{ name: "I1", type: "BOOL" }, { name: "I2", type: "BOOL" }, { name: "Q1", type: "BOOL", control: "lamp" }] },
+      checks: [{ steps: [{ set: { I1: true, I2: false } }, { scan: 1 }, { set: { I1: false } }, { scan: 1 }, { expect: { Q1: true } }, { set: { I2: true } }, { scan: 1 }, { expect: { Q1: false } }] }] },
+    { id: 4, title: { en: "4 · One-shot", he: "4 · פעימה חד־פעמית" }, goal: { en: "Q1 pulses for one scan when I1 rises.", he: "Q1 פועם לסריקה אחת כש־I1 עולה." }, hint: { en: "I1 then ONS or OSR.", he: "I1 ואז ONS או OSR." },
+      setup: { tags: [{ name: "I1", type: "BOOL" }, { name: "OS1", type: "BOOL" }, { name: "Q1", type: "BOOL", control: "lamp" }] },
+      checks: [{ steps: [{ set: { I1: false } }, { scan: 1 }, { set: { I1: true } }, { scan: 1 }, { expect: { Q1: true } }, { scan: 1 }, { expect: { Q1: false } }] }] },
+    { id: 5, title: { en: "5 · TON delay", he: "5 · השהיית TON" }, goal: { en: "Q1 turns on 100 ms after I1.", he: "Q1 נדלק 100ms אחרי I1." }, hint: { en: "TON with PRE 0.1 s, then Q1 from T1.DN.", he: "TON עם PRE של 0.1 שנ׳, ואז Q1 מ־T1.DN." },
+      setup: { tags: [{ name: "I1", type: "BOOL" }, { name: "T1", type: "TIMER", pre: 100, unit: "ms" }, { name: "Q1", type: "BOOL", control: "lamp" }] },
+      checks: [{ steps: [{ set: { I1: true } }, { scan: 2 }, { expect: { Q1: false } }, { advance: 120 }, { expect: { Q1: true } }] }] },
+    { id: 6, title: { en: "6 · Count to 3", he: "6 · ספירה עד 3" }, goal: { en: "Q1 on when CTU ACC reaches 3.", he: "Q1 פועל כש־ACC של CTU מגיע ל־3." }, hint: { en: "CTU PRE 3, Q1 from C1.DN.", he: "CTU עם PRE 3, Q1 מ־C1.DN." },
+      setup: { tags: [{ name: "I1", type: "BOOL" }, { name: "C1", type: "COUNTER", pre: 3 }, { name: "Q1", type: "BOOL", control: "lamp" }] },
+      checks: [{ steps: [{ set: { I1: true } }, { scan: 1 }, { set: { I1: false } }, { scan: 1 }, { set: { I1: true } }, { scan: 1 }, { set: { I1: false } }, { scan: 1 }, { set: { I1: true } }, { scan: 1 }, { expect: { Q1: true } }] }] },
+    { id: 7, title: { en: "7 · Compare", he: "7 · השוואה" }, goal: { en: "Q1 on when N1 ≥ 10.", he: "Q1 פועל כאשר N1 ≥ 10." }, hint: { en: "GEQ N1 and 10.", he: "GEQ בין N1 ל־10." },
+      setup: { tags: [{ name: "N1", type: "INT", value: 0 }, { name: "Q1", type: "BOOL", control: "lamp" }] },
+      checks: [{ steps: [{ set: { N1: 9 } }, { scan: 1 }, { expect: { Q1: false } }, { set: { N1: 10 } }, { scan: 1 }, { expect: { Q1: true } }] }] },
+    { id: 8, title: { en: "8 · LIM window", he: "8 · חלון LIM" }, goal: { en: "Q1 on when N1 is between 20 and 80.", he: "Q1 פועל כאשר N1 בין 20 ל־80." }, hint: { en: "LIM 20, N1, 80.", he: "LIM עם 20, N1, 80." },
+      setup: { tags: [{ name: "N1", type: "INT" }, { name: "Q1", type: "BOOL", control: "lamp" }] },
+      checks: [{ steps: [{ set: { N1: 10 } }, { scan: 1 }, { expect: { Q1: false } }, { set: { N1: 40 } }, { scan: 1 }, { expect: { Q1: true } }] }] },
+    { id: 9, title: { en: "9 · Sequencer step", he: "9 · צעד סיקוונסר" }, goal: { en: "Advance a SQO so Dest changes after a rising edge.", he: "קדמו SQO כך שהיעד משתנה אחרי עליית שפה." }, hint: { en: "SQO with a file of at least two steps.", he: "SQO עם קובץ של לפחות שני צעדים." },
+      setup: { tags: [{ name: "I1", type: "BOOL" }, { name: "SQC", type: "CONTROL" }, { name: "File1", type: "ARRAY", len: 4, data: [1, 2, 4, 8] }, { name: "Dest", type: "INT" }] },
+      checks: [{ steps: [{ set: { I1: true } }, { scan: 1 }, { expectMin: { Dest: 1 } }] }] },
+    { id: 10, title: { en: "10 · FIFO", he: "10 · FIFO" }, goal: { en: "Load 7 into a FIFO, then unload it.", he: "טענו 7 ל־FIFO ואז פרקו אותו." }, hint: { en: "FFL then FFU on the same file and control.", he: "FFL ואז FFU על אותו קובץ ובקרה." },
+      setup: { tags: [{ name: "Load", type: "BOOL" }, { name: "Unload", type: "BOOL" }, { name: "FFC", type: "CONTROL" }, { name: "Qfifo", type: "ARRAY", len: 4, data: [0, 0, 0, 0] }, { name: "Src", type: "INT", value: 7 }, { name: "Out", type: "INT" }] },
+      checks: [{ steps: [{ set: { Load: true } }, { scan: 1 }, { set: { Load: false, Unload: true } }, { scan: 1 }, { expect: { Out: 7 } }] }] },
+    { id: 11, title: { en: "11 · Jump", he: "11 · קפיצה" }, goal: { en: "When I1 is on, skip the rung that would turn Q1 on.", he: "כאשר I1 פועל, דלגו על השלב שהיה מדליק את Q1." }, hint: { en: "JMP to LBL SKIP around the Q1 rung.", he: "JMP אל LBL בשם SKIP סביב שלב Q1." },
+      setup: { tags: [{ name: "I1", type: "BOOL" }, { name: "Q1", type: "BOOL", control: "lamp" }] },
+      checks: [{ steps: [{ set: { I1: true } }, { scan: 1 }, { expect: { Q1: false } }, { set: { I1: false } }, { scan: 1 }, { expect: { Q1: true } }] }] },
+    { id: 12, title: { en: "12 · Exam AND", he: "12 · AND למבחן" }, goal: { en: "Q1 = I1 AND I2.", he: "Q1 = I1 וגם I2." }, hint: { en: "Two NO contacts in series.", he: "שני מגעי NO בטור." },
+      setup: { tags: [{ name: "I1", type: "BOOL" }, { name: "I2", type: "BOOL" }, { name: "Q1", type: "BOOL", control: "lamp" }] },
+      checks: [{ steps: [{ set: { I1: true, I2: false } }, { scan: 1 }, { expect: { Q1: false } }, { set: { I2: true } }, { scan: 1 }, { expect: { Q1: true } }] }] }
+  ];
+
+  function gradeLesson(lesson) {
+    const results = [];
+    (lesson.checks || []).forEach((chk, ci) => {
+      loadSnapshot({ version: 1, tags: lesson.setup.tags, rungs: state.rungs.map(serializeRung) }, true);
+      let pass = true;
+      (chk.steps || []).forEach((st) => {
+        if (st.set) Object.keys(st.set).forEach((k) => {
+          const tag = tagByName(k);
+          if (!tag) return;
+          if (tag.type === "BOOL") tag.value = !!st.set[k];
+          else tag.value = st.set[k];
+        });
+        if (st.scan) for (let i = 0; i < st.scan; i++) scanOnce(SCAN_MS);
+        if (st.advance) {
+          const n = Math.max(1, Math.round(st.advance / SCAN_MS));
+          for (let i = 0; i < n; i++) scanOnce(SCAN_MS);
+        }
+        if (st.expect) Object.keys(st.expect).forEach((k) => {
+          const tag = tagByName(k);
+          const got = tag ? (tag.type === "BOOL" ? !!tag.value : tag.value) : undefined;
+          const exp = st.expect[k];
+          if (typeof exp === "boolean" ? !!got !== exp : Number(got) !== Number(exp)) pass = false;
+        });
+        if (st.expectMin) Object.keys(st.expectMin).forEach((k) => {
+          if (getNum(k) < st.expectMin[k]) pass = false;
+        });
+      });
+      results.push({ id: ci + 1, pass });
+    });
+    return results;
+  }
+
+  function schoolProgress() {
+    try { return JSON.parse(localStorage.getItem(SCHOOL_KEY) || "{}"); } catch (e) { return {}; }
+  }
+  function saveSchool(id, stars) {
+    const p = schoolProgress();
+    p[id] = Math.max(p[id] || 0, stars);
+    try { localStorage.setItem(SCHOOL_KEY, JSON.stringify(p)); } catch (e) { /* ignore */ }
+  }
+
+  function renderSchool() {
+    $("studyTitle").textContent = t("school");
+    const prog = schoolProgress();
+    const cards = LESSONS.map((ls) => {
+      const stars = prog[ls.id] || 0;
+      return "<button type='button' class='template-card' data-lesson='" + ls.id + "'><strong>" + ls.title[state.lang] + "</strong><div>" + ls.goal[state.lang] + "</div><div>" + "★".repeat(stars) + "☆".repeat(3 - stars) + "</div></button>";
+    }).join("");
+    $("studyBody").innerHTML = "<div class='template-grid'>" + cards + "</div><div id='schoolDetail'></div>";
+    $("studyBody").querySelectorAll("[data-lesson]").forEach((b) => {
+      b.onclick = () => openLesson(Number(b.dataset.lesson));
+    });
+  }
+
+  function openLesson(id) {
+    const ls = LESSONS.find((x) => x.id === id);
+    if (!ls) return;
+    beginEdit();
+    state.tags = ls.setup.tags.map((tg) => makeTag(tg));
+    state.rungs = [makeRung([])];
+    autosave(); renderAll();
+    $("schoolDetail").innerHTML = "<div class='exam-banner'><strong>" + ls.title[state.lang] + "</strong><p>" + ls.goal[state.lang] + "</p><p>" + t("hint") + ": " + ls.hint[state.lang] + "</p><button type='button' id='schoolGrade'>" + t("grade") + "</button><div id='schoolResult'></div></div>";
+    $("schoolGrade").onclick = () => {
+      const saved = snapshot();
+      const res = gradeLesson(ls);
+      loadSnapshot(saved, true);
+      renderAll();
+      const pass = res.every((r) => r.pass);
+      if (pass) saveSchool(ls.id, 3);
+      $("schoolResult").innerHTML = res.map((r) => "<div>" + t("check") + " " + r.id + ": " + (r.pass ? t("pass") : t("fail")) + "</div>").join("") +
+        "<p>" + (pass ? t("lessonPass") : t("lessonFail")) + "</p>";
+    };
+  }
+
+  function renderPidTrend() {
+    const pid = state.tags.find((tg) => tg.type === "PID");
+    if (!pid || !pid.trend || !pid.trend.length) return "";
+    const w = 280, h = 80;
+    const pts = (key, color) => pid.trend.map((p, i) => (i * (w / Math.max(1, pid.trend.length - 1))) + "," + (h - clamp(p[key], 0, 100) / 100 * h)).join(" ");
+    return "<svg class='trend' viewBox='0 0 " + w + " " + h + "' width='100%' height='80'><polyline fill='none' stroke='#3dff7a' points='" + pts("pv") + "'/><polyline fill='none' stroke='#ffbf3b' points='" + pts("sp") + "'/><polyline fill='none' stroke='#3b8bff' points='" + pts("cv") + "'/></svg>";
+  }
+
+  function registerPwa() {
+    if (!("serviceWorker" in navigator)) return;
+    navigator.serviceWorker.register("sw.js").then((reg) => {
+      reg.addEventListener("updatefound", () => {
+        const w = reg.installing;
+        if (!w) return;
+        w.addEventListener("statechange", () => {
+          if (w.state === "installed" && navigator.serviceWorker.controller) {
+            if (confirm(t("updateReady"))) location.reload();
+          }
+        });
+      });
+    }).catch(() => { /* offline optional */ });
+  }
+
+  /* ------------------------------------------------------------------ */
   /* Events                                                              */
   /* ------------------------------------------------------------------ */
   function bindUi() {
@@ -5539,6 +6685,15 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
     $("btnBool").onclick = () => openStudy("bool");
     $("btnExam").onclick = () => openStudy("exam");
     $("btnGates").onclick = () => openStudy("gates");
+    $("btnWatch").onclick = () => { state.watchOpen = !state.watchOpen; renderWatch(); closeAppMenu(); };
+    $("watchClose").onclick = () => { state.watchOpen = false; renderWatch(); };
+    $("btnShare").onclick = () => { closeAppMenu(); shareDesign(); };
+    $("btnPrint").onclick = () => { closeAppMenu(); exportLadder("print"); };
+    $("btnExportPng").onclick = () => { closeAppMenu(); exportLadder("png"); };
+    $("btnExportSvg").onclick = () => { closeAppMenu(); exportLadder("svg"); };
+    $("btnSchool").onclick = () => openStudy("school");
+    $("btnForces").onclick = () => { state.forcesEnabled = !state.forcesEnabled; applyForces(); autosave(); renderAll(); closeAppMenu(); };
+    $("btnClearForces").onclick = () => { state.tags.forEach((tg) => { tg.forced = false; }); autosave(); renderAll(); closeAppMenu(); };
     $("studyClose").onclick = closeStudy;
     $("btnAddTag").onclick = () => {
       const name = $("newTagName").value.trim();
@@ -5707,6 +6862,8 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
       const tag = tagByName(name);
       if (!tag) return;
       if (tag.type === "BOOL") tag.value = !!value;
+      else if (tag.type === "INT") tag.value = wrapInt(value);
+      else if (tag.type === "DINT") tag.value = wrapDint(value);
       else if (isNumericType(tag.type)) tag.value = Number(value) || 0;
     },
     pulse(name) {
@@ -5736,7 +6893,13 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
     rungGateModel,
     gateSig,
     evalGate,
-    renderGatesStudy
+    renderGatesStudy,
+    encodeShare,
+    decodeShare,
+    gradeLesson,
+    LESSONS,
+    applyForces,
+    limTrue
   };
 
   /* ------------------------------------------------------------------ */
@@ -5751,6 +6914,8 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
     } catch (e) { restored = false; }
     if (!restored) loadTemplate(2);
     else renderAll();
+    maybeLoadShare();
+    registerPwa();
     state.running = false;
     try {
       const saved = localStorage.getItem(LIST_KEY);
