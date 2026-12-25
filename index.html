@@ -102,6 +102,17 @@ header h1 {
   letter-spacing: .02em;
   white-space: nowrap;
 }
+.app-version {
+  font-size: .95rem;
+  font-weight: 800;
+  color: var(--muted);
+  border: 2px solid var(--line-dim);
+  border-radius: 8px;
+  padding: 4px 8px;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+}
 .header-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-inline-start: auto; }
 .status-banner {
   display: none;
@@ -686,6 +697,7 @@ header h1 {
   <header class="app-header">
     <button class="drawer-toggle" id="btnDrawer" type="button" aria-expanded="false">☰</button>
     <h1 id="appTitle">PLCO</h1>
+    <span class="app-version" id="appVersion" title="Build">v1.3.0</span>
     <div class="header-actions">
       <button type="button" id="btnLang">עברית</button>
       <button type="button" id="btnTheme">Theme</button>
@@ -762,6 +774,7 @@ header h1 {
   /* Constants and helpers                                               */
   /* ------------------------------------------------------------------ */
   const STORAGE_KEY = "plco.design.v1";
+  const APP_VERSION = "v1.3.0";
   const SCAN_MS = 20;
   const LAMP_COLORS = {
     red: "#ff3b3b", green: "#3dff7a", amber: "#ffbf3b", blue: "#3b8bff",
@@ -1926,6 +1939,7 @@ header h1 {
     document.documentElement.dir = state.lang === "he" ? "rtl" : "ltr";
     document.documentElement.dataset.theme = state.theme;
     $("appTitle").textContent = t("title");
+    if ($("appVersion")) $("appVersion").textContent = APP_VERSION;
     $("btnLang").textContent = t("langBtn");
     $("btnTheme").textContent = state.theme === "crt" ? t("themeNeon") : t("themeCrt");
     $("btnRun").textContent = state.running ? t("pause") : t("run");
@@ -2220,6 +2234,7 @@ header h1 {
   }
 
   function renderPalette() {
+    hideTip();
     const tabs = $("paletteTabs");
     const items = $("paletteItems");
     tabs.innerHTML = ""; items.innerHTML = "";
@@ -2235,10 +2250,10 @@ header h1 {
       b.type = "button";
       b.className = "pal-item";
       b.textContent = paletteLabel(type);
-      b.title = paletteLabel(type);
       b.setAttribute("aria-label", paletteLabel(type));
       b.addEventListener("pointerenter", (ev) => { if (ev.pointerType === "mouse") showTip({ type }, ev.clientX, ev.clientY); });
       b.addEventListener("pointerleave", hideTip);
+      b.addEventListener("pointerdown", hideTip);
       bindDragNew(b, type);
       items.appendChild(b);
     });
@@ -2416,6 +2431,7 @@ header h1 {
     $("scanLabel").textContent = t("scan") + ": " + state.scanCount;
   }
   function renderAll() {
+    hideTip();
     applyChrome();
     renderVars();
     renderPalette();
@@ -2525,6 +2541,7 @@ header h1 {
   /* Tooltips, glossary, modals                                          */
   /* ------------------------------------------------------------------ */
   function showTip(el, x, y) {
+    if (drag || pan || tipSuppressed) return;
     const tip = $("tooltip");
     const tx = elemText(el.type);
     let extra = "";
@@ -2539,9 +2556,19 @@ header h1 {
     tip.style.left = clamp(x + 12, 8, window.innerWidth - 280) + "px";
     tip.style.top = clamp(y + 12, 8, window.innerHeight - 140) + "px";
   }
-  function hideTip() { $("tooltip").classList.remove("show"); }
+  function hideTip() {
+    const tip = $("tooltip");
+    if (tip) tip.classList.remove("show");
+  }
+
+  function suppressTips() {
+    tipSuppressed = true;
+    hideTip();
+  }
+  function releaseTips() { tipSuppressed = false; }
 
   function openModal(html) {
+    hideTip();
     $("modal").innerHTML = html;
     $("modalBack").hidden = false;
     $("modalBack").classList.add("open");
@@ -2596,9 +2623,11 @@ header h1 {
   /* Drag, pan, zoom, radial                                             */
   /* ------------------------------------------------------------------ */
   let drag = null;
+  let tipSuppressed = false;
   function bindDragNew(node, type) {
     node.addEventListener("pointerdown", (ev) => {
       if (ev.button && ev.button !== 0) return;
+      hideTip();
       drag = { kind: "new", type, x: ev.clientX, y: ev.clientY, moved: false };
       node.setPointerCapture(ev.pointerId);
     });
@@ -2606,6 +2635,7 @@ header h1 {
   function bindDragElement(node, el, rungId, path) {
     node.addEventListener("pointerdown", (ev) => {
       if (ev.target.classList.contains("info-badge")) return;
+      hideTip();
       drag = { kind: "move", el, rungId, path, x: ev.clientX, y: ev.clientY, moved: false };
       node.setPointerCapture(ev.pointerId);
     });
@@ -2613,8 +2643,12 @@ header h1 {
 
   function onPointerMove(ev) {
     if (drag) {
-      if (Math.hypot(ev.clientX - drag.x, ev.clientY - drag.y) > 8) drag.moved = true;
+      if (Math.hypot(ev.clientX - drag.x, ev.clientY - drag.y) > 8) {
+        drag.moved = true;
+        suppressTips();
+      }
       if (drag.moved) {
+        hideTip();
         const g = $("ghost");
         g.hidden = false;
         g.style.left = ev.clientX + "px";
@@ -2651,6 +2685,8 @@ header h1 {
       document.querySelectorAll(".slot.over, .trash.over").forEach((n) => n.classList.remove("over"));
       autosave(); renderAll();
     }
+    hideTip();
+    releaseTips();
     drag = null;
     pan = null;
     $("stage").classList.remove("panning");
@@ -2767,6 +2803,7 @@ header h1 {
   }
 
   function openRadial(x, y) {
+    hideTip();
     const rad = $("radial");
     const stage = $("stage").getBoundingClientRect();
     rad.style.left = clamp(x - stage.left, 8, stage.width - 290) + "px";
@@ -2776,13 +2813,24 @@ header h1 {
 
   function bindLongPress(node, el) {
     let timer = 0;
+    let origin = null;
+    const clear = () => { clearTimeout(timer); timer = 0; origin = null; };
     node.addEventListener("pointerdown", (ev) => {
-      timer = setTimeout(() => showTip(el, ev.clientX, ev.clientY), 500);
+      origin = { x: ev.clientX, y: ev.clientY };
+      timer = setTimeout(() => {
+        if (drag && drag.moved) return;
+        showTip(el, ev.clientX, ev.clientY);
+      }, 500);
     });
-    const clear = () => clearTimeout(timer);
-    node.addEventListener("pointerup", clear);
-    node.addEventListener("pointercancel", clear);
-    node.addEventListener("pointermove", clear);
+    node.addEventListener("pointerup", () => { clear(); hideTip(); });
+    node.addEventListener("pointercancel", () => { clear(); hideTip(); });
+    node.addEventListener("pointermove", (ev) => {
+      if (!origin) return;
+      if (Math.hypot(ev.clientX - origin.x, ev.clientY - origin.y) > 8) {
+        clear();
+        hideTip();
+      }
+    });
   }
 
   /* ------------------------------------------------------------------ */
@@ -2869,9 +2917,9 @@ header h1 {
       state.rungs.splice(i + 1, 0, makeRung([]));
       autosave(); renderAll();
     };
-    $("btnZoomIn").onclick = () => zoomAt(window.innerWidth / 2, window.innerHeight / 2, state.zoom * 1.15);
-    $("btnZoomOut").onclick = () => zoomAt(window.innerWidth / 2, window.innerHeight / 2, state.zoom / 1.15);
-    $("btnFit").onclick = fitView;
+    $("btnZoomIn").onclick = () => { hideTip(); zoomAt(window.innerWidth / 2, window.innerHeight / 2, state.zoom * 1.15); };
+    $("btnZoomOut").onclick = () => { hideTip(); zoomAt(window.innerWidth / 2, window.innerHeight / 2, state.zoom / 1.15); };
+    $("btnFit").onclick = () => { hideTip(); fitView(); };
     $("btnPlantToggle").onclick = () => { state.plantOpen = !state.plantOpen; renderPlant(); };
     $("btnMute").onclick = () => { state.muted = !state.muted; renderPlant(); };
     window.addEventListener("pointerdown", () => { state.userGestured = true; }, { once: false });
@@ -2895,6 +2943,7 @@ header h1 {
       if (ev.target === stage || ev.target.id === "world" || ev.target.classList.contains("rung-body") || ev.target.classList.contains("wire")) {
         pan = { sx: ev.clientX, sy: ev.clientY, x: state.panX, y: state.panY };
         stage.classList.add("panning");
+        hideTip();
       }
       markInteract();
     });
@@ -2913,15 +2962,26 @@ header h1 {
     window.addEventListener("pointerup", onPointerUp);
     stage.addEventListener("wheel", (ev) => {
       ev.preventDefault();
+      hideTip();
       zoomAt(ev.clientX, ev.clientY, state.zoom * (ev.deltaY < 0 ? 1.08 : 0.92));
     }, { passive: false });
-    stage.addEventListener("contextmenu", (ev) => { ev.preventDefault(); openRadial(ev.clientX, ev.clientY); });
+    stage.addEventListener("contextmenu", (ev) => { ev.preventDefault(); hideTip(); openRadial(ev.clientX, ev.clientY); });
     let pressT = 0;
     stage.addEventListener("pointerdown", (ev) => {
-      pressT = setTimeout(() => openRadial(ev.clientX, ev.clientY), 650);
+      pressT = setTimeout(() => {
+        if (drag) return;
+        hideTip();
+        openRadial(ev.clientX, ev.clientY);
+      }, 650);
     });
     stage.addEventListener("pointerup", () => clearTimeout(pressT));
     stage.addEventListener("pointermove", () => clearTimeout(pressT));
+    window.addEventListener("pointercancel", () => { hideTip(); releaseTips(); });
+    window.addEventListener("blur", hideTip);
+    window.addEventListener("scroll", hideTip, true);
+    $("varsList").addEventListener("scroll", hideTip);
+    $("paletteItems").addEventListener("scroll", hideTip);
+    $("plantBody").addEventListener("scroll", hideTip);
 
     window.addEventListener("keydown", (ev) => {
       if (ev.key === "+" || ev.key === "=" || ev.code === "NumpadAdd") { ev.preventDefault(); zoomAt(innerWidth / 2, innerHeight / 2, state.zoom * 1.15); }
