@@ -66,13 +66,13 @@ button, input, select, textarea {
   color: inherit;
 }
 button {
-  min-height: var(--tap);
-  min-width: var(--tap);
-  padding: 8px 14px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 6px 10px;
   border: 2px solid var(--line-dim);
   background: var(--btn);
   color: var(--btn-ink);
-  border-radius: 10px;
+  border-radius: 8px;
   cursor: pointer;
 }
 button:focus-visible, input:focus-visible, select:focus-visible {
@@ -89,12 +89,13 @@ button.danger { border-color: var(--bad); color: #fff; }
 }
 header.app-header {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  flex-wrap: nowrap;
+  gap: 6px;
   align-items: center;
-  padding: 10px 12px;
+  padding: 6px 8px;
   background: var(--bg2);
-  border-bottom: 2px solid var(--line-dim);
+  border-bottom: 1px solid var(--line-dim);
+  overflow-x: auto;
 }
 header h1 {
   margin: 0 8px 0 0;
@@ -113,20 +114,56 @@ header h1 {
   display: inline-flex;
   align-items: center;
 }
-.header-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-inline-start: auto; }
+.header-actions { display: flex; flex-wrap: nowrap; gap: 6px; margin-inline-start: auto; align-items: center; }
+.header-actions button, .palette button, .canvas-toolbar button, .controls-bar button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+.scan-box { white-space: nowrap; flex: 0 0 auto; }
+.more-menu { display: flex; flex-wrap: nowrap; gap: 6px; }
+.workspace {
+  grid-template-columns: auto 1fr;
+}
+.elem-list {
+  width: 220px;
+  background: var(--panel);
+  border-inline-end: 1px solid var(--line-dim);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.elem-list.collapsed { width: 52px; }
+.elem-list.collapsed .elem-list-body { display: none; }
+.elem-list-bar { padding: 4px; }
+.elem-list-bar button { width: 100%; }
+.elem-list-body { overflow: auto; padding: 4px; }
+.elem-list-rung { font-weight: 800; margin: 6px 4px 2px; color: var(--muted); }
+.elem-list-item {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  text-align: start;
+  margin-bottom: 4px;
+  min-height: 44px;
+}
+.elem-list-item.selected { outline: 2px solid var(--focus); }
 .status-banner {
-  display: none;
-  padding: 10px 14px;
+  display: block;
+  height: 0;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
   background: #3a2208;
   color: #ffe9b0;
   border-bottom: 2px solid var(--warn);
   font-weight: 700;
 }
-.status-banner.show { display: block; }
+.status-banner.show { display: block; height: auto; padding: 4px 10px; border-bottom: 2px solid var(--warn); }
 .status-banner.ok { background: #0d2a16; color: #c8ffd8; border-color: var(--ok); }
 .workspace {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: auto 1fr;
   min-height: 220px;
   position: relative;
   overflow: hidden;
@@ -137,7 +174,7 @@ header h1 {
   border-top: 2px solid var(--line-dim);
   display: flex;
   flex-direction: column;
-  max-height: 24vh;
+  max-height: 18vh;
   min-height: 0;
 }
 .controls-bar {
@@ -150,9 +187,9 @@ header h1 {
 }
 .controls-bar h2 { margin: 0; font-size: 1.05rem; }
 .run-btn {
-  min-width: 140px;
-  min-height: 56px;
-  font-size: 1.25rem;
+  min-width: 88px;
+  min-height: 44px;
+  font-size: 1.05rem;
   font-weight: 900;
 }
 .run-btn.is-paused {
@@ -204,21 +241,23 @@ header h1 {
 }
 .vars-toolbar, .canvas-toolbar {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 8px;
-  border-bottom: 2px solid var(--line-dim);
+  flex-wrap: nowrap;
+  gap: 6px;
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--line-dim);
+  overflow-x: auto;
 }
 .vars-list {
-  overflow: auto;
-  padding: 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 6px;
   flex: 1;
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-content: flex-start;
+  flex-wrap: nowrap;
+  gap: 6px;
+  align-items: stretch;
 }
-.tag-card { min-width: min(260px, 100%); flex: 1 1 240px; margin-bottom: 0; }
+.tag-card { min-width: 168px; flex: 0 0 180px; margin-bottom: 0; padding: 6px; }
 .tag-card {
   background: var(--bg2);
   border: 2px solid var(--line-dim);
@@ -273,9 +312,10 @@ header h1 {
 }
 .switch.on .ind { background: var(--ok); box-shadow: var(--hot-glow); }
 .pbtn {
-  width: 100%;
-  min-height: 64px;
-  border-radius: 50px;
+  width: auto;
+  min-width: 96px;
+  min-height: 44px;
+  border-radius: 8px;
   border: 3px solid #888;
   background: radial-gradient(circle at 30% 30%, #555, #1a1a1a 70%);
   font-weight: 800;
@@ -418,6 +458,9 @@ header h1 {
 }
 .elem.hot { border-color: var(--hot); box-shadow: var(--hot-glow); }
 .elem.selected { outline: 3px solid var(--focus); }
+.elem:hover .info-badge, .elem.selected .info-badge, .elem:focus-within .info-badge { opacity: 1; }
+.rung-tools .del-rung { opacity: 0; }
+.rung:hover .rung-tools .del-rung, .rung.selected .rung-tools .del-rung { opacity: 1; }
 .elem .sym { font-weight: 900; font-size: 1.15rem; letter-spacing: .04em; }
 .elem .tag { font-size: .92rem; font-weight: 700; max-width: 140px; overflow: hidden; text-overflow: ellipsis; }
 .elem .meta { font-size: .8rem; color: var(--muted); text-align: center; }
@@ -466,6 +509,7 @@ header h1 {
   position: absolute;
   top: -10px; right: -10px;
   width: 28px; height: 28px;
+  opacity: 0;
   border-radius: 50%;
   border: 2px solid var(--line);
   background: var(--btn);
@@ -485,17 +529,25 @@ header h1 {
 @keyframes hint { 50% { outline-color: transparent; box-shadow: none; } }
 .palette {
   background: var(--panel);
-  border-bottom: 2px solid var(--line-dim);
-  max-height: 16vh;
+  border-bottom: 1px solid var(--line-dim);
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  align-items: center;
+  max-height: 56px;
+  overflow-x: auto;
 }
-.palette-tabs, .palette-items { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px; }
-.palette-items { overflow: auto; }
+.palette-tabs, .palette-items {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  padding: 4px 6px;
+  overflow-x: auto;
+}
 .pal-item {
-  min-width: 88px;
-  min-height: 64px;
+  min-width: 64px;
+  min-height: 44px;
   touch-action: none;
+  flex: 0 0 auto;
 }
 .trash {
   border: 3px dashed var(--bad);
@@ -507,7 +559,7 @@ header h1 {
   position: absolute;
   right: 16px;
   bottom: 16px;
-  width: 64px; height: 64px;
+  width: 44px; height: 44px;
   border-radius: 50%;
   font-size: 1.6rem;
   z-index: 5;
@@ -612,11 +664,27 @@ header h1 {
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 /* Author display rules such as .elem { display:flex } must not override the hidden attribute. */
 [hidden] { display: none !important; }
+#btnMore { display: none; }
 @media (max-width: 980px) {
+  #btnMore { display: inline-flex; }
+  .more-menu {
+    display: none;
+    position: absolute;
+    top: 52px;
+    inset-inline-end: 8px;
+    z-index: 20;
+    flex-direction: column;
+    background: var(--panel);
+    border: 2px solid var(--line);
+    border-radius: 10px;
+    padding: 8px;
+  }
+  .more-menu.open { display: flex; }
+  .elem-list { width: 180px; }
   .drawer-toggle { display: inline-flex; }
   .stage-wrap { position: relative; }
-  .palette { max-height: 18vh; }
-  .controls-dock { max-height: 28vh; }
+  .palette { max-height: 56px; }
+  .controls-dock { max-height: 22vh; }
   .plant { max-height: 14vh; }
   .controls-dock.collapsed .vars-panel { display: none; }
   header h1 { font-size: 1.1rem; }
@@ -625,9 +693,9 @@ header h1 {
   :root { --font: 17px; }
   .header-actions button { padding: 8px 10px; }
   .world { min-width: 820px; }
-  .palette { max-height: 18vh; }
-  .stage { min-height: 28vh; }
-  .controls-dock { max-height: 26vh; }
+  .palette { max-height: 56px; }
+  .stage { min-height: 36vh; }
+  .controls-dock { max-height: 20vh; }
   .plant { max-height: 12vh; }
 }
 
@@ -774,18 +842,21 @@ header h1 {
 <div class="app">
   <header class="app-header">
     <h1 id="appTitle">PLCO</h1>
-    <span class="app-version" id="appVersion" title="Build">v1.5.0</span>
-    <div class="header-actions">
+    <span class="app-version" id="appVersion" title="Build">v1.6.0</span>
+    <div class="header-actions" id="headerActions">
       <button type="button" id="btnLang">עברית</button>
       <button type="button" id="btnTheme">Theme</button>
       <button type="button" id="btnHelp">Help</button>
       <button type="button" id="btnTemplates">Templates</button>
-      <button type="button" id="btnGlossary">Glossary</button>
-      <button type="button" id="btnErrors">Errors</button>
-      <button type="button" id="btnSave">Save</button>
-      <button type="button" id="btnExport">Export</button>
-      <button type="button" id="btnImport">Import</button>
-      <button type="button" id="btnClear" class="danger">Clear All</button>
+      <button type="button" id="btnMore" aria-expanded="false">More</button>
+      <div class="more-menu" id="moreMenu">
+        <button type="button" id="btnGlossary">Glossary</button>
+        <button type="button" id="btnErrors">Errors</button>
+        <button type="button" id="btnSave">Save</button>
+        <button type="button" id="btnExport">Export</button>
+        <button type="button" id="btnImport">Import</button>
+        <button type="button" id="btnClear" class="danger">Clear All</button>
+      </div>
     </div>
   </header>
   <div class="status-banner" id="statusBanner" role="status"></div>
@@ -794,6 +865,12 @@ header h1 {
     <div class="palette-items" id="paletteItems"></div>
   </div>
   <div class="workspace">
+    <aside class="elem-list" id="elemList">
+      <div class="elem-list-bar">
+        <button type="button" id="btnElemList">Elements</button>
+      </div>
+      <div class="elem-list-body" id="elemListBody"></div>
+    </aside>
     <section class="stage-wrap">
       <div class="canvas-toolbar">
         <button type="button" id="btnZoomOut" aria-label="Zoom out">−</button>
@@ -868,8 +945,9 @@ header h1 {
   /* Constants and helpers                                               */
   /* ------------------------------------------------------------------ */
   const STORAGE_KEY = "plco.design.v1";
-  const APP_VERSION = "v1.5.0";
+  const APP_VERSION = "v1.6.0";
   const HELP_HINT_KEY = "plco.helpHintSeen";
+  const LIST_KEY = "plco.elemListOpen";
   const SCAN_MS = 20;
   const LAMP_COLORS = {
     red: "#ff3b3b", green: "#3dff7a", amber: "#ffbf3b", blue: "#3b8bff",
@@ -972,7 +1050,11 @@ header h1 {
       helpKeysBody: "+ or − zooms, 0 fits the screen, Space runs or pauses, . steps one scan, Delete removes the selected element, and Esc closes menus.",
       duplicate: "Duplicate",
       deleteElem: "Delete",
-      apply: "Apply"
+      apply: "Apply",
+      more: "More",
+      elements: "Elements",
+      hideElements: "Hide list",
+      showElements: "Elements"
     },
     he: {
       title: "PLCO",
@@ -1057,7 +1139,11 @@ header h1 {
       helpKeysBody: "+ או − משנים הגדלה, 0 מתאים למסך, רווח מריץ או משהה, נקודה מבצעת צעד, Delete מוחק את הרכיב הנבחר, ו־Esc סוגר תפריטים.",
       duplicate: "שכפול",
       deleteElem: "מחיקה",
-      apply: "החלה"
+      apply: "החלה",
+      more: "עוד",
+      elements: "רכיבים",
+      hideElements: "הסתר רשימה",
+      showElements: "רכיבים"
     }
   };
 
@@ -1136,7 +1222,8 @@ header h1 {
     paletteTab: "contacts",
     lastScan: 0,
     accTime: 0,
-    plantOpen: true,
+    plantOpen: false,
+    elemListOpen: true,
     muted: false,
     userGestured: false,
     tankLevel: 50,
@@ -2119,6 +2206,7 @@ header h1 {
       $("btnResetCircuit").setAttribute("aria-label", t("resetCircuit") + ". " + t("resetCircuitHelp"));
     }
     $("btnHelp").textContent = t("help");
+    if ($("btnMore")) $("btnMore").textContent = t("more");
     $("btnTemplates").textContent = t("templates");
     $("btnGlossary").textContent = t("glossary");
     $("btnErrors").textContent = t("errors");
@@ -2394,7 +2482,9 @@ header h1 {
       tools.className = "rung-tools";
       const del = document.createElement("button");
       del.type = "button"; del.textContent = "✕";
+      del.className = "del-rung";
       del.title = t("deleteRung");
+      if (state.selectedRung === rung.id) row.classList.add("selected");
       del.addEventListener("click", () => {
         state.rungs = state.rungs.filter((r) => r.id !== rung.id);
         autosave(); renderAll();
@@ -2522,8 +2612,8 @@ header h1 {
     const errs = diagnose();
     const ban = $("statusBanner");
     if (!errs.length) {
-      ban.className = "status-banner show ok";
-      ban.textContent = t("diagnosticsOk");
+      ban.className = "status-banner ok";
+      ban.textContent = "";
     } else {
       ban.className = "status-banner show";
       ban.textContent = t("diagnosticsBad") + ": " + errs.map(errText).join(" · ");
@@ -2614,16 +2704,98 @@ header h1 {
     else updateVarsLive();
     if (!document.querySelector(".rung") && state.rungs.length) renderLadder();
     else updateLadderLive();
+    document.querySelectorAll(".elem-list-item").forEach((b) => {
+      const found = findElem(b.dataset.el);
+      if (found && b.children[1]) b.children[1].textContent = elemLiveText(found.el);
+    });
     updatePlantLive();
     renderStatus();
     updateScanChrome();
   }
+  function elemLiveText(el) {
+    const tag = tagByName(el.tag);
+    if (el.type === "BRANCH") return "OR";
+    if (TIMERS.has(el.type) && tag) return formatAcc(tag);
+    if ((el.type === "CTU" || el.type === "CTD") && tag) return "ACC " + tag.acc;
+    if (CMP.has(el.type)) return condTrue(el) ? t("true") : t("false");
+    if (MATH.has(el.type)) return String(getNum(el.dest));
+    if (tag && tag.type === "BOOL") return tag.value ? t("on") : t("off");
+    return el._hot ? t("on") : t("off");
+  }
+
+  function focusElement(id) {
+    const found = findElem(id);
+    if (!found) return;
+    state.selected = { id: id, rungId: found.rung.id };
+    state.selectedRung = found.rung.id;
+    renderLadder();
+    renderElemList();
+    const node = document.querySelector('[data-el="' + id + '"]');
+    const stage = $("stage").getBoundingClientRect();
+    if (!node) return;
+    const r = node.getBoundingClientRect();
+    state.panX += (stage.left + stage.width / 2) - (r.left + r.width / 2);
+    state.panY += (stage.top + stage.height / 2) - (r.top + r.height / 2);
+    applyTransform();
+  }
+
+  function renderElemList() {
+    const panel = $("elemList");
+    if (!panel) return;
+    panel.classList.toggle("collapsed", !state.elemListOpen);
+    $("btnElemList").textContent = state.elemListOpen ? t("hideElements") : "≡";
+    $("btnElemList").setAttribute("aria-label", state.elemListOpen ? t("hideElements") : t("showElements"));
+    const body = $("elemListBody");
+    body.innerHTML = "";
+    const addItem = (el, rungIndex) => {
+      if (el.type === "BRANCH") {
+        el.legs.forEach((leg) => leg.forEach((child) => addItem(child, rungIndex)));
+        return;
+      }
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "elem-list-item" + (state.selected && state.selected.id === el.id ? " selected" : "");
+      b.dataset.el = el.id;
+      b.innerHTML = "<span></span><span></span>";
+      b.children[0].textContent = symbolOf(el.type) + " " + (el.tag || el.dest || el.type);
+      b.children[1].textContent = elemLiveText(el);
+      b.addEventListener("click", () => focusElement(el.id));
+      b.addEventListener("contextmenu", (ev) => {
+        ev.preventDefault();
+        openElemMenu(el, ev.clientX, ev.clientY);
+      });
+      let press = 0;
+      b.addEventListener("pointerdown", (ev) => {
+        press = setTimeout(() => openElemMenu(el, ev.clientX, ev.clientY), 550);
+      });
+      const clear = () => clearTimeout(press);
+      b.addEventListener("pointerup", clear);
+      b.addEventListener("pointercancel", clear);
+      b.addEventListener("pointermove", clear);
+      body.appendChild(b);
+    };
+    state.rungs.forEach((rung, idx) => {
+      const h = document.createElement("div");
+      h.className = "elem-list-rung";
+      h.textContent = t("scan") === "Scan" ? ("Rung " + (idx + 1)) : ("שלב " + (idx + 1));
+      body.appendChild(h);
+      rung.elements.forEach((el) => addItem(el, idx));
+    });
+  }
+
+  function setElemListOpen(open) {
+    state.elemListOpen = !!open;
+    try { localStorage.setItem(LIST_KEY, state.elemListOpen ? "1" : "0"); } catch (e) { /* ignore */ }
+    renderElemList();
+  }
+
   function renderAll() {
     hideTip();
     applyChrome();
     renderVars();
     renderPalette();
     renderLadder();
+    renderElemList();
     renderPlant();
     renderInspector();
     renderStatus();
@@ -3227,6 +3399,11 @@ header h1 {
     $("scanBox").addEventListener("pointerenter", (ev) => { if (ev.pointerType === "mouse") showScanHelp(ev.clientX, ev.clientY); });
     $("scanBox").addEventListener("pointerleave", hideTip);
     $("btnTemplates").onclick = openTemplates;
+    $("btnMore").onclick = () => {
+      const open = $("moreMenu").classList.toggle("open");
+      $("btnMore").setAttribute("aria-expanded", open ? "true" : "false");
+    };
+    $("btnElemList").onclick = () => setElemListOpen(!state.elemListOpen);
     $("btnGlossary").onclick = openGlossary;
     $("btnErrors").onclick = openErrors;
     $("btnSave").onclick = () => { autosave(); $("statusBanner").textContent = t("saved"); };
@@ -3398,11 +3575,19 @@ header h1 {
     if (!restored) loadTemplate(2);
     else renderAll();
     state.running = false;
+    try {
+      const saved = localStorage.getItem(LIST_KEY);
+      if (saved === "0" || saved === "1") state.elemListOpen = saved === "1";
+      else state.elemListOpen = window.innerWidth > 980 && window.innerHeight > window.innerWidth;
+    } catch (e) {
+      state.elemListOpen = window.innerWidth > 980;
+    }
     if (window.innerWidth <= 980) {
       $("controlsDock").classList.add("collapsed");
       $("varsPanel").classList.remove("open");
       state.plantOpen = false;
     }
+    renderElemList();
     applyChrome();
     renderPlant();
     maybeShowHelpHint();
