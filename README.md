@@ -17,7 +17,7 @@ The app is one self-contained `index.html`. There are no CDNs, fonts, or build s
 - Instant English (LTR) / Hebrew (RTL) toggle; the ladder itself stays LTR; the product name stays **PLCO** in both languages
 - Glossary, live diagnostics, 20 ready-to-simulate templates, idle hint highlighting
 - Auto-save to `localStorage` (`plco.design.v1`), manual Save, JSON export/import (`plco-design.json`, including device types), Clear All with confirmation
-- Collapsible Elements palette in the top bar, ladder in the middle, and Controls panel at the bottom. The palette starts collapsed on phones and portrait tablets and remembers whether it is open
+- Tablet-first layout: one slim top bar, a Menu sheet, a slide-in Elements drawer, and Machine view and Variables as bottom sheets. The ladder canvas fills most of the screen.
 - Help modal in English and Hebrew, plus a scan counter that explains each PLC scan cycle
 - Double-click, right-click, or long-press a placed element to edit its tag, sources, preset, and device type
 - Rename tags and edit INT, REAL, and preset values in the Controls panel

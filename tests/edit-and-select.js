@@ -24,8 +24,12 @@ async function boot(page, width, height, mobile) {
 }
 
 async function openList(page) {
-  const collapsed = await page.$eval("#elemList", (el) => el.classList.contains("collapsed"));
-  if (collapsed) await page.click("#btnElemList");
+  const collapsed = await page.$eval("#elemList", (el) => !el.classList.contains("open"));
+  if (collapsed) {
+    await page.click("#btnMenu");
+    await page.click("#btnElemList");
+    await new Promise((r) => setTimeout(r, 250));
+  }
   await page.waitForSelector(".elem-list-item");
 }
 
@@ -138,6 +142,8 @@ async function selectionVisible(page) {
   await page.screenshot({ path: ART + "/editor_after_save.png" });
   console.log("EDIT", saved.tag, saved.pre, saved.text);
 
+  await page.click("#btnDrawer");
+  await new Promise((r) => setTimeout(r, 250));
   await page.click("#newTagName", { clickCount: 3 });
   await page.keyboard.type("Tag-1");
   assert(await page.$eval("#newTagName", (e) => e.value) === "Tag-1", "shortcut stole minus");
@@ -154,6 +160,7 @@ async function selectionVisible(page) {
 
   await page.evaluate(() => window.PLC.loadTemplate(16));
   await page.evaluate(() => {
+    document.getElementById("controlsDock").classList.add("open");
     document.getElementById("controlsDock").classList.remove("collapsed");
     document.getElementById("varsPanel").classList.add("open");
   });
@@ -170,10 +177,11 @@ async function selectionVisible(page) {
   assert(await page.evaluate(() => window.PLC.getTag("A")) === 42, "INT edit failed");
 
   await boot(page, 412, 915, true);
-  assert(await page.$eval("#palettePanel", (el) => el.classList.contains("collapsed") || el.hidden), "phone palette should start collapsed");
+  assert(await page.$eval("#palettePanel", (el) => !el.classList.contains("open")), "phone palette should start collapsed");
   assert(await page.$eval("#plantTitle", (el) => el.textContent) === "Machine view", "machine view title");
   await page.click("#btnPalette");
-  assert(await page.$eval("#palettePanel", (el) => !el.hidden && !el.classList.contains("collapsed")), "palette did not open");
+  await new Promise((r) => setTimeout(r, 280));
+  assert(await page.$eval("#palettePanel", (el) => el.classList.contains("open")), "palette did not open");
   const pal = await page.$(".pal-item");
   const slot = await page.$("#world .slot");
   const pb = await pal.boundingBox();
@@ -182,15 +190,17 @@ async function selectionVisible(page) {
   await page.mouse.move(pb.x + pb.width / 2, pb.y + pb.height / 2);
   await page.mouse.down();
   await page.mouse.move(sb.x + sb.width / 2, sb.y + sb.height / 2, { steps: 8 });
-  const openDuringDrag = await page.$eval("#palettePanel", (el) => !el.hidden);
   await page.mouse.up();
-  assert(openDuringDrag, "palette closed during drag");
+  assert(await page.$eval("#palettePanel", (el) => !el.classList.contains("open")), "palette should close after drop");
   await page.evaluate(() => window.PLC.setLang("he"));
   assert(await page.$eval("#plantTitle", (el) => el.textContent) === "תצוגת מכונה", "hebrew machine view");
-  assert((await page.$eval("#plantSub", (el) => el.textContent)).includes("התקנים"), "hebrew machine subtitle");
-
+  await page.click("#btnMenu");
   await page.click("#btnHelp");
-  const help = await page.$eval("#modal", (el) => el.innerText);
+  const helpHe = await page.$eval("#modal", (el) => el.innerText);
+  assert(helpHe.includes("תצוגת מכונה") || helpHe.includes("התקנים"), "hebrew machine help missing");
+  await page.click("#modalClose");
+
+  const help = helpHe;
   assert(help.includes("תצוגת מכונה") || help.includes("Machine view"), "help missing machine view");
   assert(!/FAB|instruction wheel|גלגל הפקודות|כפתור צף/i.test(help), "help still mentions the wheel menu");
 
