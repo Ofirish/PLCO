@@ -62,6 +62,7 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); }
+* { -webkit-tap-highlight-color: transparent; }
 body {
   font-family: "Segoe UI", "Noto Sans Hebrew", "Arial Hebrew", Arial, sans-serif;
   font-size: var(--font);
@@ -720,12 +721,6 @@ body.study-open .fab-add, body.study-open .canvas-fabs { visibility: hidden; }
   min-width: 28px;
   min-height: 28px;
 }
-.hint-blink {
-  animation: hint 0.7s ease-in-out 5;
-  outline: 4px solid #7ec8ff !important;
-  box-shadow: 0 0 0 6px rgba(126,200,255,.35);
-}
-@keyframes hint { 50% { outline-color: transparent; box-shadow: none; } }
 .palette {
   position: fixed;
   z-index: 32;
@@ -1172,7 +1167,7 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
   .rung, .elem { break-inside: avoid; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .wire.hot::after, .hint-blink { animation: none; }
+  .wire.hot::after { animation: none; }
 }
 
 [data-theme="bw"] {
@@ -1255,6 +1250,10 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
 [data-theme="bw"] .status-banner { background: #111111; color: #ffffff; }
 [data-theme="bw"] .device { --dev: #ffffff; color: #ffffff; }
 [data-theme="bw"] .device.on { outline-color: #ffffff; }
+[data-theme="bw"] button:focus-visible, [data-theme="bw"] input:focus-visible, [data-theme="bw"] select:focus-visible,
+[data-theme="bw"] .elem.selected, [data-theme="bw"] .rung.selected, [data-theme="bw"] .elem-list-item.selected {
+  outline-color: #ffffff;
+}
 [data-theme="bw"] .elem.coil { color: #ffffff !important; }
 [data-theme="bw"] .tl-bulb { color: #ffffff !important; }
 [data-theme="bw"] .pbtn.held, [data-theme="bw"] .pbtn:active { color: #000000; background: #ffffff; }
@@ -1377,7 +1376,7 @@ html.standalone .app, body.standalone .app {
 <div class="app">
   <header class="app-header">
     <h1 id="appTitle">PLCO</h1>
-    <button type="button" class="app-version" id="appVersion" title="בדוק עדכונים" aria-label="בדוק עדכונים">v1.14.6</button>
+    <button type="button" class="app-version" id="appVersion" title="בדוק עדכונים" aria-label="בדוק עדכונים">v1.14.7</button>
     <div class="header-actions" id="headerActions">
       <button type="button" id="btnRun" class="run-btn primary">Run</button>
       <button type="button" id="btnStep">Step</button>
@@ -1622,7 +1621,7 @@ html.standalone .app, body.standalone .app {
   /* Constants and helpers                                               */
   /* ------------------------------------------------------------------ */
   const STORAGE_KEY = "plco.design.v1";
-  const APP_VERSION = "v1.14.6";
+  const APP_VERSION = "v1.14.7";
   const HELP_HINT_KEY = "plco.helpHintSeen";
   const LIST_KEY = "plco.elemListOpen";
   const PALETTE_KEY = "plco.paletteOpen";
@@ -3810,7 +3809,7 @@ html.standalone .app, body.standalone .app {
     const built = tpl.build();
     state.tags = built.tags;
     state.rungs = built.rungs;
-    state.hintTag = tpl.hint;
+    state.hintTag = null;
     state.selected = null;
     state.selectedRung = state.rungs[0] ? state.rungs[0].id : null;
     state.scanCount = 0;
@@ -3826,7 +3825,7 @@ html.standalone .app, body.standalone .app {
     state.userZoomed = false;
     autosave();
     renderAll();
-    scheduleHint();
+    clearHint();
   }
 
   /* ------------------------------------------------------------------ */
@@ -4120,7 +4119,6 @@ html.standalone .app, body.standalone .app {
           : (tag.name + ".CU .CD .DN .ACC .PRE");
         card.appendChild(kids);
       }
-      if (state.hintTag === tag.name) card.dataset.hint = "1";
       box.appendChild(card);
     });
   }
@@ -5789,18 +5787,10 @@ html.standalone .app, body.standalone .app {
   }
   function scheduleHint() {
     state.idleAt = performance.now();
+    clearHint();
   }
-  function tickHint(now) {
-    if (!state.hintTag) return;
-    if (now - state.idleAt < 3000) return;
-    if (!state.hintStarted) state.hintStarted = now;
-    if (now - state.hintStarted > 3500) { clearHint(); state.hintTag = null; return; }
-    const card = document.querySelector('.tag-card[data-tag="' + state.hintTag + '"]');
-    if (card && !card.classList.contains("hint-blink")) {
-      card.classList.add("hint-blink");
-      const btn = card.querySelector("button, .switch, .pbtn");
-      if (btn) btn.classList.add("hint-blink");
-    }
+  function tickHint() {
+    clearHint();
   }
 
   /* ------------------------------------------------------------------ */

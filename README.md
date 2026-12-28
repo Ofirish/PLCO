@@ -15,7 +15,7 @@ The app is one self-contained `index.html`. There are no CDNs, fonts, or build s
 - Right-click empty canvas, or long-press empty canvas on touch, to insert an instruction at that spot. Drag from the top palette to place the same instructions.
 - Three high-contrast themes: Black & White (default), Retro Green CRT, and Sci-Fi Neon Blue. Fresh visits open in Hebrew
 - Instant English (LTR) / Hebrew (RTL) toggle; the ladder itself stays LTR; the product name stays **PLCO** in both languages
-- Glossary, live diagnostics, 20 ready-to-simulate templates, idle hint highlighting
+- Glossary, live diagnostics, 20 ready-to-simulate templates
 - Exam-study tools: SOURCE/SINK wiring view, truth tables and Boolean expressions, Boolean-to-ladder, nested OR branches, and 9 exam-practice circuits with Check my answer
 - Gate diagram view (Function Block Diagram) with IEC or ANSI/US symbols, live 0/1 wire values, and a Ladder | Gates switch on the selected rung
 - Touch editor uses a large tag picker and +/- steppers, and does not open the on-screen keyboard until a field is tapped
