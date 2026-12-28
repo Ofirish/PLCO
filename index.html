@@ -349,7 +349,7 @@ header h1 {
 .tag-compact-name { font-weight: 800; font-size: 1.02rem; overflow-wrap: anywhere; }
 .tag-live-pill {
   min-width: 52px;
-  min-height: 28px;
+  min-height: 36px;
   padding: 2px 8px;
   border: 2px solid var(--line);
   border-radius: 999px;
@@ -358,6 +358,7 @@ header h1 {
   text-align: center;
   white-space: nowrap;
 }
+.tag-live-pill.can-toggle { cursor: pointer; }
 .tag-live-pill.on { background: var(--line); color: var(--bg); }
 .tag-expand { font-weight: 900; }
 .tag-card.collapsed .tag-body, .tag-card.collapsed header, .tag-card.collapsed .tag-body { display: none; }
@@ -736,11 +737,44 @@ body:not(.plc-running) .conveyor-scene.run .bottle { animation: none !important;
 .gate-card h3 { margin: 0 0 8px; font-size: 1.1rem; }
 .gate-svg, .wire-svg { direction: ltr; unicode-bidi: isolate; }
 .gate-svg { width: 100%; height: auto; min-height: 180px; max-height: none; display: block; background: var(--bg); }
+.gate-viewport {
+  position: relative;
+  width: 100%;
+  height: min(52vh, 420px);
+  min-height: 240px;
+  overflow: hidden;
+  touch-action: none;
+  direction: ltr;
+  background: var(--bg);
+  border: 2px solid var(--line-dim);
+  border-radius: 10px;
+  cursor: grab;
+}
+.gate-viewport.dragging { cursor: grabbing; }
+.gate-stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  transition: transform 0.28s ease;
+  will-change: transform;
+  direction: ltr;
+}
+.gate-stage.no-anim { transition: none; }
+.gate-viewport .gate-svg {
+  width: auto;
+  height: auto;
+  min-height: 0;
+  max-width: none;
+}
+.gate-tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.gate-tools button { min-width: 44px; min-height: 44px; font-weight: 800; }
 body.study-open .fab-add, body.study-open .canvas-fabs { visibility: hidden; }
 .gate-svg .hot { stroke: var(--hot); fill: none; filter: drop-shadow(0 0 4px var(--hot)); }
 .gate-svg .dim { stroke: var(--line-dim); fill: none; }
 .gate-svg .hotfill { fill: var(--hot); }
 .gate-svg .dimfill { fill: var(--bg2); }
+.gate-svg .gate-junc { stroke-width: 2; }
 .gate-svg text { font-family: inherit; font-weight: 800; }
 .gate-expr { margin: 8px 0 0; font-size: 1.1rem; }
 .rung-num { font-size: 1.05rem; }
@@ -1297,6 +1331,9 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
 [data-theme="bw"] .gate-svg line.hot,
 [data-theme="bw"] .gate-svg line.dim { fill: none; }
 [data-theme="bw"] .gate-svg text, [data-theme="bw"] .wire-svg text { fill: #ffffff; }
+[data-theme="bw"] .gate-svg .gate-junc.hot, [data-theme="bw"] .gate-svg .gate-junc.hotfill { fill: #ffffff; stroke: #ffffff; }
+[data-theme="bw"] .gate-svg .gate-junc.dim, [data-theme="bw"] .gate-svg .gate-junc.dimfill { fill: #888888; stroke: #888888; }
+[data-theme="bw"] .gate-viewport { background: #000000; border-color: #ffffff; }
 [data-theme="bw"] .wire-svg line, [data-theme="bw"] .wire-svg rect, [data-theme="bw"] .wire-svg circle { stroke: #ffffff; }
 [data-theme="bw"] .wire-svg line[stroke="#7aa"], [data-theme="bw"] .wire-svg line[stroke="#3a5"] { stroke: #a0a0a0; }
 [data-theme="bw"] .wire-svg rect[fill="#1d7a3a"], [data-theme="bw"] .wire-svg circle[fill="#3dff7a"] { fill: #ffffff; }
@@ -1433,7 +1470,7 @@ html.standalone .app, body.standalone .app {
 <div class="app">
   <header class="app-header">
     <h1 id="appTitle">PLCO</h1>
-    <button type="button" class="app-version" id="appVersion" title="בדוק עדכונים" aria-label="בדוק עדכונים">v1.14.11</button>
+    <button type="button" class="app-version" id="appVersion" title="בדוק עדכונים" aria-label="בדוק עדכונים">v1.14.12</button>
     <div class="header-actions" id="headerActions">
       <button type="button" id="btnRun" class="run-btn primary">Run</button>
       <button type="button" id="btnStep">Step</button>
@@ -1679,7 +1716,7 @@ html.standalone .app, body.standalone .app {
   /* Constants and helpers                                               */
   /* ------------------------------------------------------------------ */
   const STORAGE_KEY = "plco.design.v1";
-  const APP_VERSION = "v1.14.11";
+  const APP_VERSION = "v1.14.12";
   const HELP_HINT_KEY = "plco.helpHintSeen";
   const LIST_KEY = "plco.elemListOpen";
   const PALETTE_KEY = "plco.paletteOpen";
@@ -1759,6 +1796,7 @@ html.standalone .app, body.standalone .app {
       wiring: "Wiring", logic: "Truth table", boolLadder: "Boolean to ladder", exam: "Exam practice",
       gates: "Gates", ladderView: "Ladder", gatesView: "Gates",
       iecStyle: "IEC", ansiStyle: "ANSI / US",
+      fitGates: "Fit", gatesZoomIn: "Zoom in", gatesZoomOut: "Zoom out",
       gateNote: "This rung uses a function block. Contacts stay Boolean; timers, counters, compare and math appear as labeled blocks.",
       srLatch: "SR latch", feedback: "Feedback",
       watch: "Watch", share: "Share", shareHelp: "Scan the QR code or copy the link. The whole design is stored in the URL.",
@@ -1964,6 +2002,7 @@ html.standalone .app, body.standalone .app {
       wiring: "חיווט", logic: "טבלת אמת", boolLadder: "מביטוי לסולם", exam: "תרגול מבחן",
       gates: "שערים", ladderView: "סולם", gatesView: "שערים",
       iecStyle: "IEC", ansiStyle: "ANSI / US",
+      fitGates: "התאם", gatesZoomIn: "הגדל", gatesZoomOut: "הקטן",
       gateNote: "בשלב זה יש בלוק פונקציה. המגעים נשארים בוליאניים; טיימרים, מונים, השוואות וחשבון מוצגים כבלוקים מסומנים.",
       srLatch: "נועל SR", feedback: "משוב",
       watch: "טבלת מעקב", share: "שיתוף", shareHelp: "סרקו את קוד ה־QR או העתיקו את הקישור. כל התכנון שמור בכתובת.",
@@ -4239,13 +4278,24 @@ html.standalone .app, body.standalone .app {
       const pill = compact.querySelector(".tag-live-pill");
       pill.textContent = tagLivePill(tag);
       pill.classList.toggle("on", tag.type === "BOOL" && !!tag.value && !tag.forced);
+      const canTogglePill = tag.type === "BOOL" && !isOutputTag(tag);
+      pill.classList.toggle("can-toggle", canTogglePill);
+      if (canTogglePill) pill.setAttribute("role", "button");
       const expanded = tagIsExpanded(tag.name);
       compact.querySelector(".tag-expand").textContent = expanded ? "▾" : "▸";
       compact.setAttribute("aria-expanded", expanded ? "true" : "false");
+      pill.addEventListener("click", (ev) => {
+        if (!state.varsCompact) return;
+        if (!canTogglePill) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        toggleInputBoolTag(tag);
+      });
       compact.addEventListener("click", (ev) => {
         ev.preventDefault();
         ev.stopPropagation();
         if (!state.varsCompact) return;
+        if (ev.target.closest(".tag-live-pill.can-toggle")) return;
         setTagExpanded(tag.name, !expanded);
       });
       const body = document.createElement("div");
@@ -5294,14 +5344,8 @@ html.standalone .app, body.standalone .app {
     }
     renderLive();
   }
-  function toggleElemBool(el) {
-    const tag = elemBoolTag(el);
-    if (!tag) return false;
-    if (isOutputElem(el) || isOutputTag(tag)) {
-      markInteract();
-      renderLive();
-      return true;
-    }
+  function toggleInputBoolTag(tag) {
+    if (!tag || tag.type !== "BOOL" || isOutputTag(tag)) return false;
     const current = (state.forcesEnabled && tag.forced) ? !!tag.forceValue : !!tag.value;
     const next = !current;
     if (state.forcesEnabled && tag.forced) tag.forceValue = next;
@@ -5311,6 +5355,16 @@ html.standalone .app, body.standalone .app {
     autosave();
     refreshLadderAfterToggle();
     return true;
+  }
+  function toggleElemBool(el) {
+    const tag = elemBoolTag(el);
+    if (!tag) return false;
+    if (isOutputElem(el) || isOutputTag(tag)) {
+      markInteract();
+      renderLive();
+      return true;
+    }
+    return toggleInputBoolTag(tag);
   }
   function handleQuickTap(el, rungId, path) {
     if (state.editMode) selectElement(el.id, rungId, path);
@@ -6026,6 +6080,7 @@ html.standalone .app, body.standalone .app {
     state.watchOpen = false;
     if ($("watchPanel")) $("watchPanel").hidden = true;
     studyMode = mode;
+    if (mode === "gates") gatesFitOnNextRender = true;
     $("studyPanel").hidden = false;
     document.body.classList.add("study-open");
     if (typeof renderInstallChip === "function") renderInstallChip();
@@ -6701,27 +6756,58 @@ html.standalone .app, body.standalone .app {
     return false;
   }
 
+  const GATE_IN_W = 78;
+  const GATE_BOX_W = 64;
+  const GATE_BOX_H = 56;
+  const GATE_PIN_GAP = 18;
+  const GATE_ROW_GAP = 22;
+  const GATE_LANE_GAP = 12;
+  const GATE_COL_PAD = 28;
+  let gatesFitOnNextRender = false;
+  const gateViewState = {};
+  let gateDragMoved = false;
+
+  function gateBodyH(n) {
+    return Math.max(GATE_BOX_H, 28 + Math.max(1, n) * GATE_PIN_GAP);
+  }
+
   function measureGate(node) {
-    if (!node || node.kind === "const" || node.kind === "in") return { w: node && node.inv ? 156 : 100, h: 48 };
+    if (!node || node.kind === "const" || node.kind === "in") return { w: node && node.inv ? 184 : 124, h: 58 };
     if (node.kind === "not") {
       const c = measureGate(node.child);
-      return { w: c.w + 70, h: Math.max(48, c.h) };
+      return { w: c.w + 82, h: Math.max(58, c.h) };
     }
-    if (node.kind === "fb") return { w: 150, h: 78 };
+    if (node.kind === "fb") return { w: 176, h: 90 };
     const parts = node.kind === "and" ? node.kids : node.legs;
     let h = 0, w = 0;
     parts.forEach((p, i) => {
       const m = measureGate(p);
       w = Math.max(w, m.w);
-      h += m.h + (i ? 10 : 0);
+      h += m.h + (i ? GATE_ROW_GAP : 0);
     });
-    return { w: w + 96, h: Math.max(56, h) };
+    const n = parts.length;
+    const lanes = GATE_COL_PAD + n * GATE_LANE_GAP;
+    return { w: w + lanes + GATE_BOX_W + 40, h: Math.max(gateBodyH(n) + 10, h) };
   }
 
   function gateStroke(hot) { return hot ? "hot" : "dim"; }
 
+  function gateWirePath(hot, d, extra) {
+    const dash = extra && extra.indexOf("gate-feedback") >= 0 ? " stroke-dasharray='6 4'" : "";
+    return "<path class='gate-wire " + gateStroke(hot) + (extra ? " " + extra : "") + "' d='" + d + "' stroke-width='3' fill='none'" + dash + "/>";
+  }
+  function gateWireLine(hot, x1, y1, x2, y2) {
+    return "<line class='gate-wire " + gateStroke(hot) + "' x1='" + x1 + "' y1='" + y1 + "' x2='" + x2 + "' y2='" + y2 + "' stroke-width='3' fill='none'/>";
+  }
+  function gateJunction(hot, x, y) {
+    return "<circle class='gate-junc " + gateStroke(hot) + " " + (hot ? "hotfill" : "dimfill") + "' cx='" + x + "' cy='" + y + "' r='4.5'/>";
+  }
+  function gateBitLabel(hot, x, y) {
+    return "<text class='gate-bit' x='" + x + "' y='" + y + "' fill='" + (hot ? "var(--hot)" : "var(--ink)") + "' font-size='13'>" + (hot ? "1" : "0") + "</text>";
+  }
+
   function drawGateShape(kind, x, y, w, h, hot, style) {
-    const cls = gateStroke(hot);
+    const cls = gateStroke(hot) + " gate-body";
     const fill = hot ? "hotfill" : "dimfill";
     if (style === "ansi" && kind === "and") {
       const r = h / 2;
@@ -6741,6 +6827,11 @@ html.standalone .app, body.standalone .app {
     return svg;
   }
 
+  function routeGatePin(outX, outY, laneX, pinY, gx, hot) {
+    if (Math.abs(outY - pinY) < 0.5) return gateWirePath(hot, "M " + outX + " " + outY + " H " + gx);
+    return gateWirePath(hot, "M " + outX + " " + outY + " H " + laneX + " V " + pinY + " H " + gx);
+  }
+
   function drawGate(node, x, y, env, style) {
     const m = measureGate(node);
     const hot = evalGate(node, env);
@@ -6748,61 +6839,70 @@ html.standalone .app, body.standalone .app {
     if (!node || node.kind === "const" || node.kind === "in") {
       const label = !node || node.kind === "const" ? (node && node.value ? "1" : "0") : node.tag;
       const inv = node && node.inv;
+      const boxY = y + m.h / 2 - 20;
       svg += "<g class='gate-in' data-in='" + (node && node.tag ? String(node.tag).replace(/'/g, "") : "") + "'>";
-      svg += "<rect class='" + gateStroke(hot) + " " + (hot ? "hotfill" : "dimfill") + "' x='" + x + "' y='" + (y + m.h / 2 - 18) + "' width='70' height='36' rx='8' fill-opacity='0.3'/>";
-      svg += "<text x='" + (x + 35) + "' y='" + (y + m.h / 2 + 6) + "' text-anchor='middle' fill='var(--ink)' font-size='16'>" + label + "</text>";
-      let ox = x + 70;
+      svg += "<rect class='gate-body " + gateStroke(hot) + " " + (hot ? "hotfill" : "dimfill") + "' x='" + x + "' y='" + boxY + "' width='" + GATE_IN_W + "' height='40' rx='8' fill-opacity='0.3'/>";
+      svg += "<text x='" + (x + GATE_IN_W / 2) + "' y='" + (y + m.h / 2 + 6) + "' text-anchor='middle' fill='var(--ink)' font-size='16'>" + label + "</text>";
+      let ox = x + GATE_IN_W;
       const oy = y + m.h / 2;
       if (inv) {
-        svg += drawGateShape("not", ox + 8, oy - 16, 36, 32, hot, style);
-        ox += style === "ansi" ? 52 : 58;
+        svg += gateWireLine(hot, ox, oy, ox + 10, oy);
+        svg += drawGateShape("not", ox + 10, oy - 16, 36, 32, hot, style);
+        ox += style === "ansi" ? 56 : 62;
       }
-      svg += "<line class='" + gateStroke(hot) + "' x1='" + ox + "' y1='" + oy + "' x2='" + (x + m.w) + "' y2='" + oy + "' stroke-width='3'/>";
-      svg += "<text x='" + (ox + 8) + "' y='" + (oy - 8) + "' fill='" + (hot ? "var(--hot)" : "#888888") + "' font-size='13'>" + (hot ? "1" : "0") + "</text>";
+      svg += gateWireLine(hot, ox, oy, x + m.w, oy);
+      svg += gateBitLabel(hot, ox + 8, oy - 8);
       svg += "</g>";
-      return { svg, outX: x + m.w, outY: oy, h: m.h, hot };
+      const feeds = node && node.tag ? [{ tag: String(node.tag).split(".")[0], joinX: x, joinY: oy, boxX: x }] : [];
+      return { svg, outX: x + m.w, outY: oy, h: m.h, hot, feeds };
     }
     if (node.kind === "not") {
       const child = drawGate(node.child, x, y, env, style);
       svg += child.svg;
-      const gx = child.outX + 10;
+      const gx = child.outX + 14;
+      svg += gateWireLine(child.hot, child.outX, child.outY, gx, child.outY);
       svg += drawGateShape("not", gx, child.outY - 16, 36, 32, hot, style);
-      const ox = gx + (style === "ansi" ? 52 : 58);
-      svg += "<line class='" + gateStroke(hot) + "' x1='" + (gx + 44) + "' y1='" + child.outY + "' x2='" + (x + m.w) + "' y2='" + child.outY + "' stroke-width='3'/>";
-      svg += "<text x='" + (x + m.w - 10) + "' y='" + (child.outY - 6) + "' fill='" + (hot ? "var(--hot)" : "#888888") + "' font-size='13'>" + (hot ? "1" : "0") + "</text>";
-      return { svg, outX: x + m.w, outY: child.outY, h: m.h, hot };
+      const ox = gx + (style === "ansi" ? 56 : 62);
+      svg += gateWireLine(hot, ox, child.outY, x + m.w, child.outY);
+      svg += gateBitLabel(hot, x + m.w - 14, child.outY - 8);
+      return { svg, outX: x + m.w, outY: child.outY, h: m.h, hot, feeds: child.feeds || [] };
     }
     if (node.kind === "fb") {
       const label = node.type + (node.tag ? " " + node.tag : "");
       const extra = [node.srcA, node.srcB, node.dest].filter(Boolean).join(" ");
-      svg += "<rect class='" + gateStroke(hot) + " " + (hot ? "hotfill" : "dimfill") + "' x='" + x + "' y='" + (y + 6) + "' width='130' height='66' rx='8' fill-opacity='0.25'/>";
-      svg += "<text x='" + (x + 65) + "' y='" + (y + 34) + "' text-anchor='middle' fill='var(--ink)' font-size='16'>" + label + "</text>";
-      svg += "<text x='" + (x + 65) + "' y='" + (y + 54) + "' text-anchor='middle' fill='#888888' font-size='12'>" + extra + "</text>";
-      svg += "<line class='" + gateStroke(hot) + "' x1='" + (x + 130) + "' y1='" + (y + m.h / 2) + "' x2='" + (x + m.w) + "' y2='" + (y + m.h / 2) + "' stroke-width='3'/>";
-      svg += "<text x='" + (x + m.w - 10) + "' y='" + (y + m.h / 2 - 6) + "' fill='" + (hot ? "var(--hot)" : "#888888") + "' font-size='13'>" + (hot ? "1" : "0") + "</text>";
-      return { svg, outX: x + m.w, outY: y + m.h / 2, h: m.h, hot };
+      svg += "<rect class='gate-body " + gateStroke(hot) + " " + (hot ? "hotfill" : "dimfill") + "' x='" + x + "' y='" + (y + 8) + "' width='136' height='70' rx='8' fill-opacity='0.25'/>";
+      svg += "<text x='" + (x + 68) + "' y='" + (y + 38) + "' text-anchor='middle' fill='var(--ink)' font-size='16'>" + label + "</text>";
+      svg += "<text x='" + (x + 68) + "' y='" + (y + 58) + "' text-anchor='middle' fill='#888888' font-size='12'>" + extra + "</text>";
+      svg += gateWireLine(hot, x + 136, y + m.h / 2, x + m.w, y + m.h / 2);
+      svg += gateBitLabel(hot, x + m.w - 14, y + m.h / 2 - 8);
+      return { svg, outX: x + m.w, outY: y + m.h / 2, h: m.h, hot, feeds: [] };
     }
     const parts = node.kind === "and" ? node.kids : node.legs;
     let cy = y;
     const outs = [];
+    const feeds = [];
     parts.forEach((p) => {
       const drawn = drawGate(p, x, cy, env, style);
       svg += drawn.svg;
       outs.push(drawn);
-      cy += drawn.h + 10;
+      (drawn.feeds || []).forEach((f) => feeds.push(f));
+      cy += drawn.h + GATE_ROW_GAP;
     });
-    const gx = x + m.w - 84;
-    const gy = y + m.h / 2 - 24;
+    const n = outs.length;
+    const gh = gateBodyH(n);
+    const gx = x + m.w - GATE_BOX_W - 28;
+    const gy = y + (m.h - gh) / 2;
+    const lane0 = Math.max.apply(null, outs.map((d) => d.outX)) + 16;
     outs.forEach((d, i) => {
-      const iy = gy + 12 + i * (28 / Math.max(1, outs.length - 1 || 1));
-      const pinY = outs.length === 1 ? gy + 24 : iy;
-      svg += "<path class='" + gateStroke(d.hot) + "' d='M " + d.outX + " " + d.outY + " H " + (gx - 8) + " V " + pinY + " H " + gx + "' stroke-width='3' fill='none'/>";
+      const pinY = n === 1 ? gy + gh / 2 : gy + 14 + i * ((gh - 28) / Math.max(1, n - 1));
+      const laneX = lane0 + i * GATE_LANE_GAP;
+      svg += routeGatePin(d.outX, d.outY, laneX, pinY, gx, d.hot);
     });
-    svg += drawGateShape(node.kind, gx, gy, 56, 48, hot, style);
-    const outX = gx + (style === "ansi" && node.kind === "or" ? 56 : 56);
-    svg += "<line class='" + gateStroke(hot) + "' x1='" + outX + "' y1='" + (gy + 24) + "' x2='" + (x + m.w) + "' y2='" + (gy + 24) + "' stroke-width='3'/>";
-    svg += "<text x='" + (x + m.w - 10) + "' y='" + (gy + 16) + "' fill='" + (hot ? "var(--hot)" : "#888888") + "' font-size='13'>" + (hot ? "1" : "0") + "</text>";
-    return { svg, outX: x + m.w, outY: gy + 24, h: m.h, hot };
+    svg += drawGateShape(node.kind, gx, gy, GATE_BOX_W, gh, hot, style);
+    const outY = gy + gh / 2;
+    svg += gateWireLine(hot, gx + GATE_BOX_W, outY, x + m.w, outY);
+    svg += gateBitLabel(hot, x + m.w - 14, outY - 8);
+    return { svg, outX: x + m.w, outY, h: m.h, hot, feeds };
   }
 
   function renderRungGates(rung, idx, env) {
@@ -6814,53 +6914,233 @@ html.standalone .app, body.standalone .app {
     const outHot = coil ? !!getBool(coil.tag) : evalGate(model.tree, env);
     const inputs = gateInputs(model.tree);
     const feedback = !!(coil && inputs.some((n) => n.tag === coil.tag || String(n.tag).split(".")[0] === coil.tag));
-    const width = m.w + 180;
-    const height = Math.max(m.h, 90) + (feedback ? 36 : 16);
+    const padX = 28;
+    const padY = 18;
+    const width = m.w + padX + 196;
+    const height = Math.max(m.h, 96) + padY + (feedback ? 58 : 20);
     let svg = "<svg class='gate-svg' width='" + width + "' height='" + height + "' viewBox='0 0 " + width + " " + height + "' role='img' aria-label='" + t("gates") + " " + (idx + 1) + "'>";
-    const drawn = drawGate(model.tree, 8, 8, env, style);
+    const drawn = drawGate(model.tree, padX, padY, env, style);
     svg += drawn.svg;
-    const bx = drawn.outX + 16;
+    const bx = drawn.outX + 20;
     const by = drawn.outY - 24;
+    svg += gateWireLine(drawn.hot, drawn.outX, drawn.outY, bx, drawn.outY);
+    if (feedback) svg += gateJunction(outHot, drawn.outX, drawn.outY);
     if (coil && (coil.type === "SET" || coil.type === "RST")) {
-      svg += "<rect class='" + gateStroke(outHot) + " " + (outHot ? "hotfill" : "dimfill") + "' x='" + bx + "' y='" + (by - 8) + "' width='78' height='64' rx='8' fill-opacity='0.25'/>";
-      svg += "<text x='" + (bx + 39) + "' y='" + (by + 18) + "' text-anchor='middle' fill='var(--ink)' font-size='14'>" + t("srLatch") + "</text>";
-      svg += "<text x='" + (bx + 39) + "' y='" + (by + 38) + "' text-anchor='middle' fill='var(--ink)' font-size='14'>" + coil.type + " " + outName + "</text>";
+      svg += "<rect class='gate-body " + gateStroke(outHot) + " " + (outHot ? "hotfill" : "dimfill") + "' x='" + bx + "' y='" + (by - 8) + "' width='86' height='64' rx='8' fill-opacity='0.25'/>";
+      svg += "<text x='" + (bx + 43) + "' y='" + (by + 18) + "' text-anchor='middle' fill='var(--ink)' font-size='14'>" + t("srLatch") + "</text>";
+      svg += "<text x='" + (bx + 43) + "' y='" + (by + 38) + "' text-anchor='middle' fill='var(--ink)' font-size='14'>" + coil.type + " " + outName + "</text>";
     } else {
-      svg += "<circle class='" + gateStroke(outHot) + " " + (outHot ? "hotfill" : "dimfill") + "' cx='" + (bx + 22) + "' cy='" + drawn.outY + "' r='18' fill-opacity='0.3'/>";
+      svg += "<circle class='gate-body " + gateStroke(outHot) + " " + (outHot ? "hotfill" : "dimfill") + "' cx='" + (bx + 22) + "' cy='" + drawn.outY + "' r='18' fill-opacity='0.3'/>";
       svg += "<text x='" + (bx + 22) + "' y='" + (drawn.outY + 6) + "' text-anchor='middle' fill='var(--ink)' font-size='14'>" + outName + "</text>";
     }
-    svg += "<line class='" + gateStroke(drawn.hot) + "' x1='" + drawn.outX + "' y1='" + drawn.outY + "' x2='" + bx + "' y2='" + drawn.outY + "' stroke-width='3'/>";
     if (feedback) {
-      const fy = height - 12;
-      svg += "<path class='" + gateStroke(outHot) + "' d='M " + (bx + 40) + " " + (drawn.outY + 18) + " V " + fy + " H 20 V " + (drawn.outY) + "' stroke-width='3' fill='none' stroke-dasharray='6 4'/>";
-      svg += "<text x='28' y='" + (fy - 4) + "' fill='#888888' font-size='12'>" + t("feedback") + "</text>";
+      const fy = height - 16;
+      const dropX = bx + (coil && (coil.type === "SET" || coil.type === "RST") ? 98 : 52);
+      const feeds = (drawn.feeds || []).filter((f) => f.tag === coil.tag);
+      svg += gateWireLine(drawn.hot, bx + (coil && (coil.type === "SET" || coil.type === "RST") ? 86 : 40), drawn.outY, dropX, drawn.outY);
+      svg += gateWirePath(outHot, "M " + dropX + " " + drawn.outY + " V " + fy, "gate-feedback");
+      if (feeds.length) {
+        const leftX = 10;
+        svg += gateWirePath(outHot, "M " + dropX + " " + fy + " H " + leftX, "gate-feedback");
+        svg += "<text x='" + (leftX + 14) + "' y='" + (fy - 6) + "' fill='var(--ink)' font-size='12'>" + t("feedback") + "</text>";
+        const uniq = [];
+        const seen = {};
+        feeds.forEach((f) => {
+          const key = f.joinX + "," + f.joinY;
+          if (seen[key]) return;
+          seen[key] = true;
+          uniq.push(f);
+        });
+        const topY = Math.min.apply(null, uniq.map((f) => f.joinY));
+        svg += gateWirePath(outHot, "M " + leftX + " " + fy + " V " + topY, "gate-feedback");
+        uniq.forEach((f) => {
+          if (Math.abs(f.joinY - topY) > 0.5) svg += gateJunction(outHot, leftX, f.joinY);
+          svg += gateWirePath(outHot, "M " + leftX + " " + f.joinY + " H " + f.joinX, "gate-feedback");
+          svg += gateJunction(outHot, f.joinX, f.joinY);
+        });
+        svg += gateJunction(outHot, dropX, fy);
+        svg += gateJunction(outHot, leftX, fy);
+      } else {
+        svg += gateWirePath(outHot, "M " + dropX + " " + fy + " H 12 V " + drawn.outY, "gate-feedback");
+        svg += "<text x='20' y='" + (fy - 6) + "' fill='var(--ink)' font-size='12'>" + t("feedback") + "</text>";
+      }
     }
     svg += "</svg>";
     let html = "<article class='gate-card' data-gate-rung='" + rung.id + "' data-gate-sig='" + model.sig.replace(/'/g, "") + "'>";
     html += "<h3>" + (state.lang === "he" ? "שלב " : "Rung ") + (idx + 1) + (coil ? " · " + coil.type + " " + outName : "") + "</h3>";
     if (model.skip) html += "<p>" + t("gateNote") + "</p>";
-    html += svg;
+    html += "<div class='gate-viewport' data-rung='" + rung.id + "'><div class='gate-stage'>" + svg + "</div></div>";
     if (model.expr) html += "<p class='gate-expr'>" + outName + " = " + model.expr + "</p>";
     html += "</article>";
     return html;
   }
 
+  function gateContentBox(svg) {
+    const attrW = Number(svg.getAttribute("width")) || 0;
+    const attrH = Number(svg.getAttribute("height")) || 0;
+    let box = { x: 0, y: 0, width: attrW || 1, height: attrH || 1 };
+    try {
+      const b = svg.getBBox();
+      if (b && b.width > 1 && b.height > 1) {
+        const x = Math.min(0, b.x);
+        const y = Math.min(0, b.y);
+        const r = Math.max(attrW || 0, b.x + b.width);
+        const btm = Math.max(attrH || 0, b.y + b.height);
+        box = { x: x, y: y, width: Math.max(1, r - x), height: Math.max(1, btm - y) };
+      }
+    } catch (err) { /* svg not rendered yet */ }
+    return box;
+  }
+
+  function applyGateTransform(vp, st, animate) {
+    const stage = vp.querySelector(".gate-stage");
+    if (!stage || !st) return;
+    stage.classList.toggle("no-anim", !animate);
+    stage.style.transform = "translate(" + st.tx + "px," + st.ty + "px) scale(" + st.scale + ")";
+  }
+
+  function fitGateViewport(vp, animate) {
+    if (!vp) return;
+    const svg = vp.querySelector(".gate-svg");
+    if (!svg) return;
+    const box = gateContentBox(svg);
+    const pad = 18;
+    const vw = vp.clientWidth;
+    const vh = vp.clientHeight;
+    if (vw < 8 || vh < 8) return;
+    const scale = Math.min((vw - pad * 2) / box.width, (vh - pad * 2) / box.height);
+    const s = Math.max(0.12, Math.min(scale, 3.2));
+    const tx = (vw - box.width * s) / 2 - box.x * s;
+    const ty = (vh - box.height * s) / 2 - box.y * s;
+    const id = vp.dataset.rung || "0";
+    gateViewState[id] = { scale: s, tx: tx, ty: ty };
+    applyGateTransform(vp, gateViewState[id], animate !== false);
+  }
+
+  function fitAllGateViews(animate) {
+    document.querySelectorAll(".gate-viewport").forEach((vp) => fitGateViewport(vp, animate));
+  }
+
+  function zoomGateViews(factor) {
+    document.querySelectorAll(".gate-viewport").forEach((vp) => {
+      const id = vp.dataset.rung || "0";
+      const st = gateViewState[id] || { scale: 1, tx: 0, ty: 0 };
+      const cx = vp.clientWidth / 2;
+      const cy = vp.clientHeight / 2;
+      const next = Math.max(0.12, Math.min(4, st.scale * factor));
+      const k = next / (st.scale || 1);
+      st.tx = cx - (cx - st.tx) * k;
+      st.ty = cy - (cy - st.ty) * k;
+      st.scale = next;
+      gateViewState[id] = st;
+      applyGateTransform(vp, st, true);
+    });
+  }
+
+  function bindGateViewport(vp) {
+    if (!vp || vp.dataset.bound === "1") return;
+    vp.dataset.bound = "1";
+    const pointers = new Map();
+    let pan = null;
+    let pinch = null;
+    const idOf = () => vp.dataset.rung || "0";
+    vp.addEventListener("pointerdown", (ev) => {
+      if (ev.button && ev.button !== 0) return;
+      vp.setPointerCapture(ev.pointerId);
+      pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+      gateDragMoved = false;
+      const st = gateViewState[idOf()] || { scale: 1, tx: 0, ty: 0 };
+      if (pointers.size === 1) {
+        pan = { x: ev.clientX, y: ev.clientY, tx: st.tx, ty: st.ty };
+        pinch = null;
+      } else if (pointers.size === 2) {
+        const pts = [...pointers.values()];
+        const dx = pts[0].x - pts[1].x;
+        const dy = pts[0].y - pts[1].y;
+        pinch = { dist: Math.hypot(dx, dy) || 1, scale: st.scale, tx: st.tx, ty: st.ty, cx: vp.clientWidth / 2, cy: vp.clientHeight / 2 };
+        pan = null;
+      }
+      vp.classList.add("dragging");
+      const stage = vp.querySelector(".gate-stage");
+      if (stage) stage.classList.add("no-anim");
+    });
+    vp.addEventListener("pointermove", (ev) => {
+      if (!pointers.has(ev.pointerId)) return;
+      pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+      const st = gateViewState[idOf()] || { scale: 1, tx: 0, ty: 0 };
+      if (pointers.size >= 2 && pinch) {
+        const pts = [...pointers.values()];
+        const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1;
+        const next = Math.max(0.12, Math.min(4, pinch.scale * (dist / pinch.dist)));
+        const k = next / (pinch.scale || 1);
+        st.scale = next;
+        st.tx = pinch.cx - (pinch.cx - pinch.tx) * k;
+        st.ty = pinch.cy - (pinch.cy - pinch.ty) * k;
+        gateViewState[idOf()] = st;
+        applyGateTransform(vp, st, false);
+        gateDragMoved = true;
+        return;
+      }
+      if (!pan) return;
+      const dx = ev.clientX - pan.x;
+      const dy = ev.clientY - pan.y;
+      if (Math.hypot(dx, dy) > 8) gateDragMoved = true;
+      st.tx = pan.tx + dx;
+      st.ty = pan.ty + dy;
+      gateViewState[idOf()] = st;
+      applyGateTransform(vp, st, false);
+    });
+    const endPtr = (ev) => {
+      pointers.delete(ev.pointerId);
+      if (!pointers.size) {
+        pan = null;
+        pinch = null;
+        vp.classList.remove("dragging");
+      }
+    };
+    vp.addEventListener("pointerup", endPtr);
+    vp.addEventListener("pointercancel", endPtr);
+  }
+
+  function scheduleGateViews(restore) {
+    const run = () => {
+      document.querySelectorAll(".gate-viewport").forEach((vp) => {
+        bindGateViewport(vp);
+        const id = vp.dataset.rung || "0";
+        if (restore && gateViewState[id]) applyGateTransform(vp, gateViewState[id], false);
+        else fitGateViewport(vp, true);
+      });
+    };
+    requestAnimationFrame(() => {
+      run();
+      if ([...document.querySelectorAll(".gate-viewport")].some((vp) => vp.clientWidth < 8)) setTimeout(run, 40);
+    });
+  }
+
   function renderGatesStudy() {
     $("studyTitle").textContent = t("gates");
     const env = liveEnv();
-    let html = "<div class='view-switch'>" +
+    const restore = !gatesFitOnNextRender;
+    let html = "<div class='view-switch gate-tools'>" +
       "<button type='button' id='gateIec'" + (state.gateStyle !== "ansi" ? " class='primary'" : "") + ">" + t("iecStyle") + "</button>" +
       "<button type='button' id='gateAnsi'" + (state.gateStyle === "ansi" ? " class='primary'" : "") + ">" + t("ansiStyle") + "</button>" +
+      "<button type='button' id='btnGatesFit'>" + t("fitGates") + "</button>" +
+      "<button type='button' id='btnGatesZoomOut' aria-label='" + t("gatesZoomOut") + "'>−</button>" +
+      "<button type='button' id='btnGatesZoomIn' aria-label='" + t("gatesZoomIn") + "'>+</button>" +
       "</div>";
     state.rungs.forEach((rung, idx) => { html += renderRungGates(rung, idx, env); });
     $("studyBody").innerHTML = html;
-    $("gateIec").onclick = () => { state.gateStyle = "iec"; autosave(); renderGatesStudy(); };
-    $("gateAnsi").onclick = () => { state.gateStyle = "ansi"; autosave(); renderGatesStudy(); };
+    $("gateIec").onclick = () => { state.gateStyle = "iec"; gatesFitOnNextRender = true; autosave(); renderGatesStudy(); };
+    $("gateAnsi").onclick = () => { state.gateStyle = "ansi"; gatesFitOnNextRender = true; autosave(); renderGatesStudy(); };
+    $("btnGatesFit").onclick = () => fitAllGateViews(true);
+    $("btnGatesZoomIn").onclick = () => zoomGateViews(1.2);
+    $("btnGatesZoomOut").onclick = () => zoomGateViews(1 / 1.2);
     $("studyBody").querySelectorAll("[data-in]").forEach((g) => {
       const name = g.getAttribute("data-in");
       if (!name) return;
       g.style.cursor = "pointer";
       g.addEventListener("click", () => {
+        if (gateDragMoved) return;
         const base = String(name).split(".")[0];
         const tag = tagByName(base);
         if (!tag || tag.type !== "BOOL") return;
@@ -6871,6 +7151,8 @@ html.standalone .app, body.standalone .app {
         renderLive();
       });
     });
+    scheduleGateViews(restore);
+    gatesFitOnNextRender = false;
   }
 
   /* ------------------------------------------------------------------ */
@@ -8182,8 +8464,8 @@ html.standalone .app, body.standalone .app {
       window.visualViewport.addEventListener("resize", fitOverlayToViewport);
       window.visualViewport.addEventListener("scroll", fitOverlayToViewport);
     }
-    window.addEventListener("resize", () => { fitView(); fitOverlayToViewport(); });
-    window.addEventListener("orientationchange", () => setTimeout(() => fitView(), 50));
+    window.addEventListener("resize", () => { fitView(); fitOverlayToViewport(); if (studyMode === "gates") fitAllGateViews(true); });
+    window.addEventListener("orientationchange", () => setTimeout(() => { fitView(); if (studyMode === "gates") fitAllGateViews(true); }, 50));
     $("btnHelpHintOpen").onclick = () => { dismissHelpHint(); openHelp(); };
     $("btnHelpHintOk").onclick = dismissHelpHint;
     $("scanInfo").onclick = (ev) => { ev.stopPropagation(); showScanHelp(ev.clientX, ev.clientY); };
@@ -9294,7 +9576,7 @@ html.standalone .app, body.standalone .app {
     window.addEventListener("beforeinstallprompt", (ev) => { ev.preventDefault(); deferredPrompt = ev; renderInstallChip(); });
     window.addEventListener("appinstalled", () => { deferredPrompt = null; renderInstallChip(); applyChrome(); });
     document.addEventListener("fullscreenchange", () => { state.fullscreen = !!(document.fullscreenElement || document.webkitFullscreenElement) || document.body.classList.contains("focus-mode"); applyChrome(); });
-    window.addEventListener("resize", () => { if ($("tutorial") && !$("tutorial").hidden) placeTutorialHole(); if (state.timingOpen) drawTiming(); });
+    window.addEventListener("resize", () => { if ($("tutorial") && !$("tutorial").hidden) placeTutorialHole(); if (state.timingOpen) drawTiming(); if (studyMode === "gates") fitAllGateViews(true); });
     window.addEventListener("keydown", (ev) => {
       if (ev.key !== "Escape") return;
       closeVarMenu();
@@ -9387,6 +9669,7 @@ html.standalone .app, body.standalone .app {
     gateSig,
     evalGate,
     renderGatesStudy,
+    fitAllGateViews,
     encodeShare,
     decodeShare,
     gradeLesson,

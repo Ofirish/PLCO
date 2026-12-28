@@ -32,7 +32,7 @@ async function boot(page) {
   page.on("pageerror", (e) => errors.push(String(e)));
   await page.setViewport({ width: 1024, height: 768 });
   await boot(page);
-  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.14.11", "version");
+  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.14.12", "version");
 
   await page.evaluate(() => {
     window.PLC.setLang("he");
@@ -89,7 +89,7 @@ async function boot(page) {
   assert(many.compact && many.cols >= 3, "16 tags fit a multi-column compact grid, cols " + many.cols);
   assert(many.maxH <= 72, "compact cards stay short with many variables, max " + many.maxH);
 
-  await page.click('#varsList .tag-card[data-tag="V1"] .tag-compact');
+  await page.click('#varsList .tag-card[data-tag="V1"] .tag-compact-name');
   await new Promise((r) => setTimeout(r, 80));
   const expanded = await page.evaluate(() => {
     const card = document.querySelector('#varsList .tag-card[data-tag="V1"]');
@@ -107,9 +107,66 @@ async function boot(page) {
   assert(!expanded.focusedInput, "expanding a card does not focus an input");
   await page.screenshot({ path: ART + "/plco_v11411_compact_expanded_1024x768.png" });
 
-  await page.click('#varsList .tag-card[data-tag="V1"] .tag-compact');
+  await page.click('#varsList .tag-card[data-tag="V1"] .tag-expand');
   await new Promise((r) => setTimeout(r, 80));
   assert(await page.$eval('#varsList .tag-card[data-tag="V1"]', (el) => el.classList.contains("collapsed")), "tapping the header again collapses the card");
+
+  await page.evaluate(() => {
+    window.PLC.loadTemplate(5);
+    window.PLC.setLang("he");
+    window.PLC.state.running = false;
+    window.PLC.state.varsCompact = true;
+    window.PLC.state.expandedVars = {};
+    document.getElementById("controlsDock").classList.add("open");
+    document.getElementById("controlsDock").classList.remove("collapsed");
+    document.getElementById("varsPanel").classList.add("open");
+  });
+  await new Promise((r) => setTimeout(r, 120));
+  const startBefore = await page.evaluate(() => ({
+    value: window.PLC.getTag("Start1"),
+    collapsed: document.querySelector('#varsList .tag-card[data-tag="Start1"]').classList.contains("collapsed"),
+    pill: document.querySelector('#varsList .tag-card[data-tag="Start1"] .tag-live-pill').textContent
+  }));
+  assert(startBefore.collapsed && startBefore.value === false, "Start1 compact card starts collapsed and OFF");
+  await page.click('#varsList .tag-card[data-tag="Start1"] .tag-live-pill');
+  await new Promise((r) => setTimeout(r, 80));
+  const startAfter = await page.evaluate(() => ({
+    value: window.PLC.getTag("Start1"),
+    collapsed: document.querySelector('#varsList .tag-card[data-tag="Start1"]').classList.contains("collapsed"),
+    expanded: document.querySelector('#varsList .tag-card[data-tag="Start1"]').classList.contains("expanded"),
+    pill: document.querySelector('#varsList .tag-card[data-tag="Start1"] .tag-live-pill').textContent
+  }));
+  assert(startAfter.value === true, "tapping the Start1 ON/OFF pill toggles the input");
+  assert(startAfter.collapsed && !startAfter.expanded, "tapping the input pill does not expand the card");
+  assert(/פועל|ON/.test(startAfter.pill), "Start1 pill shows ON after tap, got " + startAfter.pill);
+
+  await page.click('#varsList .tag-card[data-tag="Start1"] .tag-compact-name');
+  await new Promise((r) => setTimeout(r, 80));
+  assert(await page.$eval('#varsList .tag-card[data-tag="Start1"]', (el) => el.classList.contains("expanded")), "tapping the tag name expands the card");
+  await page.click('#varsList .tag-card[data-tag="Start1"] .tag-expand');
+  await new Promise((r) => setTimeout(r, 80));
+  assert(await page.$eval('#varsList .tag-card[data-tag="Start1"]', (el) => el.classList.contains("collapsed")), "tapping the expand arrow collapses the card");
+
+  const motorBefore = await page.evaluate(() => window.PLC.getTag("Motor"));
+  await page.click('#varsList .tag-card[data-tag="Motor"] .tag-live-pill');
+  await new Promise((r) => setTimeout(r, 80));
+  const motorAfter = await page.evaluate(() => ({
+    value: window.PLC.getTag("Motor"),
+    expanded: document.querySelector('#varsList .tag-card[data-tag="Motor"]').classList.contains("expanded"),
+    forceVisible: [...document.querySelectorAll('#varsList .tag-card[data-tag="Motor"] .tag-pick button')].some((b) => /אלץ|Force/.test(b.textContent) && b.getClientRects().length)
+  }));
+  assert(motorAfter.value === motorBefore, "tapping the Motor output pill does not toggle the output");
+  assert(motorAfter.expanded && motorAfter.forceVisible, "tapping the Motor output pill expands Force controls");
+
+  await page.evaluate(() => {
+    const tags = [];
+    for (let i = 1; i <= 16; i++) tags.push({ id: "vx" + i, name: "V" + i, type: "BOOL", value: false, pressed: false, control: "switch" });
+    window.PLC.state.tags = tags;
+    window.PLC.state.varsCompact = true;
+    window.PLC.state.expandedVars = {};
+    window.PLC.setLang("he");
+  });
+  await new Promise((r) => setTimeout(r, 80));
 
   await page.click("#btnVarsDensity");
   await new Promise((r) => setTimeout(r, 80));
