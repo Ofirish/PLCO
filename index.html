@@ -470,12 +470,20 @@ header h1 {
   min-height: 92px;
   position: relative;
 }
-.rung-tools {
+.rung-tools, .rung-num {
   display: flex;
   flex-direction: column;
+  align-items: center;
+  justify-content: center;
   gap: 6px;
   margin-right: 8px;
-  width: 72px;
+  width: 36px;
+  min-width: 36px;
+  font-weight: 800;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: none;
 }
 .rail {
   width: 10px;
@@ -532,14 +540,41 @@ header h1 {
   gap: 2px;
   position: relative;
   user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
   touch-action: none;
 }
 .elem.hot { border-color: var(--hot); box-shadow: var(--hot-glow); }
 .elem.selected { outline: 3px solid var(--focus); }
 .elem:hover .info-badge, .elem.selected .info-badge, .elem:focus-within .info-badge { opacity: 1; }
-.rung-tools .del-rung { opacity: 0; }
-.rung:hover .rung-tools .del-rung, .rung.selected .rung-tools .del-rung { opacity: 1; }
 .rung.selected { outline: 3px solid var(--focus); outline-offset: 3px; }
+body:not(.edit-mode) .fab-add,
+body:not(.edit-mode) #btnAddRung,
+body:not(.edit-mode) #btnInsertRung,
+body:not(.edit-mode) .palette,
+body:not(.edit-mode) .inspector,
+body:not(.edit-mode) .rung-comment { display: none !important; }
+body:not(.edit-mode) .slot { pointer-events: none; }
+body.edit-mode .stage { outline: 3px solid var(--line); outline-offset: -3px; }
+#editBadge {
+  position: absolute;
+  z-index: 7;
+  top: 8px;
+  inset-inline-end: 8px;
+  min-height: 36px;
+  padding: 4px 10px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--ink);
+  font-weight: 800;
+  pointer-events: none;
+}
+#btnEditMode { min-width: 72px; font-weight: 800; }
+#btnEditMode[aria-pressed="true"] { outline: 3px solid var(--focus); background: var(--line); color: var(--bg); }
+[data-theme="bw"] body.edit-mode .stage { outline-color: #ffffff; }
+[data-theme="bw"] #editBadge { background: #000000; color: #ffffff; border-color: #ffffff; }
+[data-theme="bw"] #btnEditMode[aria-pressed="true"] { background: #ffffff; color: #000000; outline-color: #ffffff; }
 .elem .sym { font-weight: 900; font-size: 1.28rem; letter-spacing: .04em; }
 .elem .tag { font-size: 1.08rem; font-weight: 700; max-width: 200px; overflow-wrap: anywhere; }
 .elem .meta { font-size: 1.02rem; color: var(--muted); text-align: center; overflow-wrap: anywhere; }
@@ -650,7 +685,7 @@ body.study-open .fab-add, body.study-open .canvas-fabs { visibility: hidden; }
 .gate-svg .dimfill { fill: var(--bg2); }
 .gate-svg text { font-family: inherit; font-weight: 800; }
 .gate-expr { margin: 8px 0 0; font-size: 1.1rem; }
-.rung-tools .view-toggle { min-width: 44px; min-height: 36px; font-size: 0.75rem; padding: 2px 4px; }
+.rung-num { font-size: 1.05rem; }
 .view-switch { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
 .toast {
   position: fixed;
@@ -1238,8 +1273,7 @@ html[data-theme="bw"], html[data-theme="bw"] body { background: #000000; color: 
 .scan-box { flex-shrink: 0; white-space: nowrap; }
 .rail { background: var(--line-dim); box-shadow: none; }
 .rail.hot { background: var(--rail); box-shadow: var(--hot-glow); }
-.rung-tools { width: auto; min-width: 48px; max-width: 108px; flex-direction: row; flex-wrap: wrap; }
-.rung-tools button { min-width: 44px; min-height: 44px; padding: 0; }
+.rung-num { width: 32px; min-width: 32px; }
 .elem.xref-hit, .rung.xref-rung { outline: 4px solid var(--warn); outline-offset: 2px; }
 .view-switch.canvas-views {
   position: absolute; z-index: 6; top: 8px; inset-inline-start: 8px;
@@ -1343,12 +1377,13 @@ html.standalone .app, body.standalone .app {
 <div class="app">
   <header class="app-header">
     <h1 id="appTitle">PLCO</h1>
-    <button type="button" class="app-version" id="appVersion" title="בדוק עדכונים" aria-label="בדוק עדכונים">v1.14.5</button>
+    <button type="button" class="app-version" id="appVersion" title="בדוק עדכונים" aria-label="בדוק עדכונים">v1.14.6</button>
     <div class="header-actions" id="headerActions">
       <button type="button" id="btnRun" class="run-btn primary">Run</button>
       <button type="button" id="btnStep">Step</button>
       <button type="button" id="btnUndo" aria-label="Undo">Undo</button>
       <button type="button" id="btnRedo" aria-label="Redo">Redo</button>
+      <button type="button" id="btnEditMode" aria-pressed="false">עריכה</button>
       <span class="forces-warn" id="forcesWarn" hidden>Forces active</span>
       <span class="scan-box" id="scanBox">
         <span id="scanLabel">סריקה 0</span>
@@ -1388,6 +1423,7 @@ html.standalone .app, body.standalone .app {
         <button type="button" id="btnElemList">רכיבים</button>
         <button type="button" id="btnMute">השתק</button>
         <button type="button" id="btnResetCircuit">איפוס מעגל</button>
+        <button type="button" id="btnEditModeMenu">מצב עריכה</button>
       </div>
     </section>
     <section class="menu-section" aria-labelledby="menuLearnTitle">
@@ -1442,6 +1478,7 @@ html.standalone .app, body.standalone .app {
           <button type="button" id="btnViewSt">ST</button>
         </div>
         <div class="world" id="world"></div>
+        <div id="editBadge" hidden>מצב עריכה</div>
         <button type="button" class="fab-add" id="btnPalette" aria-label="Add element">＋</button>
         <div class="canvas-fabs">
           <button type="button" id="btnZoomIn" aria-label="Zoom in">+</button>
@@ -1585,7 +1622,7 @@ html.standalone .app, body.standalone .app {
   /* Constants and helpers                                               */
   /* ------------------------------------------------------------------ */
   const STORAGE_KEY = "plco.design.v1";
-  const APP_VERSION = "v1.14.5";
+  const APP_VERSION = "v1.14.6";
   const HELP_HINT_KEY = "plco.helpHintSeen";
   const LIST_KEY = "plco.elemListOpen";
   const PALETTE_KEY = "plco.paletteOpen";
@@ -1725,7 +1762,7 @@ html.standalone .app, body.standalone .app {
       helpQuick: "Quick start",
       helpQuickBody: "Open Templates and load a circuit. The PLC starts paused. Press Run, then use the switches and pushbuttons in the Controls panel at the bottom.",
       helpBuild: "Build a rung",
-      helpBuildBody: "Press Elements in the top bar to open the instruction palette, then drag an instruction onto a rung slot. Right-click empty canvas, or long-press empty canvas on touch, to insert an instruction at that spot. Use OR BRANCH for parallel paths. Drag an element to Trash to delete it. Add Rung and Insert Rung create new rungs.",
+      helpBuildBody: "Turn on Edit Mode, then press + to open the instruction palette and drag an instruction onto a rung slot. Right-click empty canvas, or long-press empty canvas on touch, to insert an instruction at that spot. Use OR BRANCH for parallel paths. Drag an element to Trash to delete it. Add Rung and Insert Rung create new rungs. Long-press a rung number or rail for move, duplicate, and delete.",
       helpMachine: "Machine view",
       helpMachineBody: "Machine view shows the physical devices driven by your outputs. A device appears there automatically when you use an output coil whose tag has a device type. Set the device type in the Variables panel or in the element editor.",
       helpView: "Zoom and pan",
@@ -1733,7 +1770,7 @@ html.standalone .app, body.standalone .app {
       helpRun: "Run, Pause, Step, and scans",
       helpRunBody: "Run starts continuous scanning. Pause stops it. Step runs one scan. The scan counter is the number of completed scans. Each scan reads inputs, solves the ladder, and writes outputs. Reset Circuit clears only those run statistics. It does not change counter ACC or DN values, timers, inputs, or latches.",
       helpEdit: "Edit an element",
-      helpEditBody: "Double-click a placed element, right-click it, or long-press it on touch, to open the editor. Change the tag, sources, destination, preset, or device type, then press Apply. Cancel closes the editor without saving. You can also rename tags and edit INT, REAL, and preset values in the Controls panel.",
+      helpEditBody: "Turn on Edit Mode, then long-press or right-click a component and choose Edit tag / properties. Change the tag, sources, destination, preset, or device type, then press Apply. Cancel closes the editor without saving. You can also rename tags and edit INT, REAL, and preset values in the Controls panel.",
       helpVars: "Controls panel",
       helpVarsBody: "A switch stays ON or OFF. A pushbutton is ON only while held. Type a new name to rename a tag. Edit INT and REAL values, and timer or counter presets, in each card. Output devices show lamps, motors, and other machine visuals. Tap the color swatch to change the glow, and pick a device type.",
       helpErrors: "Errors",
@@ -1767,6 +1804,13 @@ html.standalone .app, body.standalone .app {
       stView: "ST",
       openMachine: "Open Machine View",
       highlight: "Highlight on canvas",
+      editMode: "Edit",
+      editModeFull: "Edit Mode",
+      editModeOn: "Edit Mode is on. You can add, drag, and delete ladder parts.",
+      editModeOff: "Edit Mode is off. Tap a contact or coil to turn it on or off.",
+      componentMenu: "Component",
+      setState: "Set state / value",
+      editProps: "Edit tag / properties",
       pulse: "Pulse",
       momentaryHold: "Momentary",
       unforce: "Unforce",
@@ -1920,7 +1964,7 @@ html.standalone .app, body.standalone .app {
       helpQuick: "התחלה מהירה",
       helpQuickBody: "פתחו תבניות וטענו מעגל. הבקר מתחיל במצב השהיה. לחצו הרצה, ואז השתמשו במתגים ובלחצנים בלוח הבקרות למטה.",
       helpBuild: "בניית שלב",
-      helpBuildBody: "לחצו על רכיבים בסרגל העליון כדי לפתוח את פלטת הפקודות, ואז גררו פקודה אל משבצת בשלב. לחצו לחיצה ימנית על שטח ריק, או לחצו לחיצה ארוכה במגע, כדי להוסיף פקודה באותו מקום. השתמשו בענף OR לנתיבים מקבילים. גררו רכיב לאשפה כדי למחוק. הוסף שלב והוסף שלב באמצע יוצרים שלבים חדשים.",
+      helpBuildBody: "הפעילו מצב עריכה, ואז לחצו על + כדי לפתוח את פלטת הפקודות וגררו פקודה אל משבצת בשלב. לחצו לחיצה ימנית על שטח ריק, או לחצו לחיצה ארוכה במגע, כדי להוסיף פקודה באותו מקום. השתמשו בענף OR לנתיבים מקבילים. גררו רכיב לאשפה כדי למחוק. הוסף שלב והוסף שלב באמצע יוצרים שלבים חדשים. לחיצה ארוכה על מספר השלב או על פס ההזנה פותחת הזזה, שכפול ומחיקה.",
       helpMachine: "תצוגת מכונה",
       helpMachineBody: "תצוגת המכונה מציגה את ההתקנים הפיזיים שהיציאות מפעילות. התקן מופיע שם אוטומטית כשמשתמשים בסליל יציאה שהתג שלו כולל סוג התקן. קבעו את סוג ההתקן בלוח המשתנים או בעורך הרכיב.",
       helpView: "הגדלה והזזה",
@@ -1928,7 +1972,7 @@ html.standalone .app, body.standalone .app {
       helpRun: "הרצה, השהיה, צעד וסריקות",
       helpRunBody: "הרצה מתחילה סריקה רציפה. השהיה עוצרת. צעד מריץ סריקה אחת. מונה הסריקות הוא מספר הסריקות שהושלמו. כל סריקה קוראת כניסות, פותרת את הסולם וכותבת יציאות. איפוס מעגל מנקה רק את סטטיסטיקת הריצה. הוא לא משנה ערכי ACC או DN של מונים, טיימרים, כניסות או נעילות.",
       helpEdit: "עריכת רכיב",
-      helpEditBody: "לחצו לחיצה כפולה על רכיב, לחצו לחיצה ימנית, או לחצו לחיצה ארוכה במגע, כדי לפתוח את העורך. שנו תג, מקורות, יעד, ערך קבוע או סוג התקן, ואז לחצו החלה. ביטול סוגר בלי לשמור. אפשר גם לשנות שמות תגים ולערוך ערכי INT, REAL וערכים קבועים בלוח הבקרות.",
+      helpEditBody: "הפעילו מצב עריכה, ואז לחצו לחיצה ארוכה או ימנית על רכיב ובחרו ערוך תג / מאפיינים. שנו תג, מקורות, יעד, ערך קבוע או סוג התקן, ואז לחצו החלה. ביטול סוגר בלי לשמור. אפשר גם לשנות שמות תגים ולערוך ערכי INT, REAL וערכים קבועים בלוח הבקרות.",
       helpVars: "לוח הבקרות",
       helpVarsBody: "מתג נשאר פועל או כבוי. לחצן פועל רק כל עוד מחזיקים אותו. הקלידו שם חדש כדי לשנות שם תג. ערכו ערכי INT ו־REAL וערכים קבועים של טיימר או מונה בכל כרטיס. התקני היציאה מציגים נורות, מנועים ותצוגות מכונה אחרות. לחצו על דוגמית הצבע כדי לשנות את הזוהר, ובחרו סוג התקן.",
       helpErrors: "שגיאות",
@@ -1962,6 +2006,13 @@ html.standalone .app, body.standalone .app {
       stView: "טקסט מובנה",
       openMachine: "פתח תצוגת מכונה",
       highlight: "הדגש בתרשים",
+      editMode: "עריכה",
+      editModeFull: "מצב עריכה",
+      editModeOn: "מצב עריכה פעיל. אפשר להוסיף, לגרור ולמחוק רכיבים בסולם.",
+      editModeOff: "מצב עריכה כבוי. הקישו על מגע או סליל כדי להדליק או לכבות.",
+      componentMenu: "רכיב",
+      setState: "קבע מצב / ערך",
+      editProps: "ערוך תג / מאפיינים",
       pulse: "פעימה",
       momentaryHold: "רגעי",
       unforce: "בטל אילוץ",
@@ -2135,7 +2186,8 @@ html.standalone .app, body.standalone .app {
     gateStyle: "iec",
     watch: [],
     watchOpen: false,
-    forcesEnabled: true
+    forcesEnabled: true,
+    editMode: false
   };
 
 
@@ -3814,6 +3866,20 @@ html.standalone .app, body.standalone .app {
       $("btnRedo").title = t("redoHelp");
       $("btnRedo").setAttribute("aria-label", t("redoHelp"));
     }
+    if ($("btnEditMode")) {
+      $("btnEditMode").textContent = t("editMode");
+      $("btnEditMode").title = t("editModeFull");
+      $("btnEditMode").setAttribute("aria-label", t("editModeFull"));
+      $("btnEditMode").setAttribute("aria-pressed", state.editMode ? "true" : "false");
+    }
+    if ($("btnEditModeMenu")) {
+      $("btnEditModeMenu").textContent = t("editModeFull") + (state.editMode ? (state.lang === "he" ? ": פעיל" : ": ON") : (state.lang === "he" ? ": כבוי" : ": OFF"));
+    }
+    if ($("editBadge")) {
+      $("editBadge").hidden = !state.editMode;
+      $("editBadge").textContent = t("editModeFull");
+    }
+    document.body.classList.toggle("edit-mode", !!state.editMode);
     if ($("btnPalette")) {
       $("btnPalette").setAttribute("aria-expanded", state.paletteOpen ? "true" : "false");
       $("btnPalette").setAttribute("aria-label", t("paletteToggle"));
@@ -4238,32 +4304,15 @@ html.standalone .app, body.standalone .app {
     node.addEventListener("pointerleave", hideTip);
     node.addEventListener("click", (ev) => {
       if (ev.target.classList.contains("info-badge")) return;
-      selectElement(el.id, rungId, path);
-    });
-    node.addEventListener("dblclick", (ev) => {
       ev.preventDefault();
-      ev.stopPropagation();
-      selectElement(el.id, rungId, path);
-      openElemMenu(el, ev.clientX, ev.clientY, "mouse");
-    });
-    let lastTap = 0;
-    node.addEventListener("pointerup", (ev) => {
-      if (ev.pointerType === "mouse") return;
-      const now = performance.now();
-      if (now - lastTap < 340) {
-        lastTap = 0;
-        selectElement(el.id, rungId, path);
-        openElemMenu(el, ev.clientX, ev.clientY, ev.pointerType);
-      } else lastTap = now;
     });
     node.addEventListener("contextmenu", (ev) => {
       ev.preventDefault();
       ev.stopPropagation();
       selectElement(el.id, rungId, path);
-      openElemMenu(el, ev.clientX, ev.clientY, "mouse");
+      openComponentMenu(el, ev.clientX, ev.clientY, "mouse");
     });
-    bindDragElement(node, el, rungId, path);
-    bindLongPress(node, el);
+    bindElemInteraction(node, el, rungId, path);
     return node;
   }
 
@@ -4288,36 +4337,11 @@ html.standalone .app, body.standalone .app {
       row.className = "rung";
       row.dataset.rung = rung.id;
       const tools = document.createElement("div");
-      tools.className = "rung-tools";
-      const del = document.createElement("button");
-      del.type = "button"; del.textContent = "✕";
-      del.className = "del-rung";
-      del.title = t("deleteRung");
+      tools.className = "rung-num";
       if (state.selectedRung === rung.id) row.classList.add("selected");
-      del.addEventListener("click", () => {
-        beginEdit();
-        state.rungs = state.rungs.filter((r) => r.id !== rung.id);
-        autosave(); renderAll();
-        showDeleteToast();
-      });
       const num = document.createElement("div");
       num.textContent = String(idx + 1);
-      tools.appendChild(num); tools.appendChild(del);
-      if (state.selectedRung === rung.id) {
-        const sw = document.createElement("button");
-        sw.type = "button";
-        sw.className = "view-toggle";
-        sw.textContent = t("ladderView") + " | " + t("gatesView");
-        sw.title = t("gates");
-        sw.addEventListener("click", (ev) => {
-          ev.stopPropagation();
-          state.selectedRung = rung.id;
-          openStudy("gates");
-          const card = document.querySelector("[data-gate-rung='" + rung.id + "']");
-          if (card) card.scrollIntoView({ block: "nearest" });
-        });
-        tools.appendChild(sw);
-      }
+      tools.appendChild(num);
       const left = document.createElement("div"); left.className = "rail";
       const comment = document.createElement("input");
       comment.className = "rung-comment";
@@ -4325,7 +4349,7 @@ html.standalone .app, body.standalone .app {
       comment.value = rung.comment || "";
       comment.addEventListener("change", () => { beginEdit(); rung.comment = comment.value; autosave(); });
       const body = document.createElement("div"); body.className = "rung-body";
-      if (rung.comment || state.selectedRung === rung.id) row.appendChild(comment);
+      if (state.editMode && (rung.comment || state.selectedRung === rung.id)) row.appendChild(comment);
       body.appendChild(wireEl(true));
       body.appendChild(slotEl(rung.id, [0]));
       let pwr = true;
@@ -4367,6 +4391,7 @@ html.standalone .app, body.standalone .app {
     }
   }
   function setPaletteOpen(open, persist) {
+    if (!state.editMode) open = false;
     state.paletteOpen = !!open;
     if (persist !== false) {
       try { localStorage.setItem(PALETTE_KEY, state.paletteOpen ? "1" : "0"); } catch (e) { /* ignore */ }
@@ -4376,10 +4401,23 @@ html.standalone .app, body.standalone .app {
   function renderPaletteChrome() {
     const panel = $("palettePanel");
     if (!panel) return;
-    panel.classList.toggle("open", !!state.paletteOpen);
+    if (!state.editMode) state.paletteOpen = false;
+    panel.classList.toggle("open", !!state.paletteOpen && !!state.editMode);
     panel.classList.toggle("collapsed", !state.paletteOpen);
-    panel.hidden = false;
+    panel.hidden = !state.editMode;
     if ($("btnPalette")) $("btnPalette").setAttribute("aria-expanded", state.paletteOpen ? "true" : "false");
+  }
+  function setEditMode(on) {
+    state.editMode = !!on;
+    if (!state.editMode) {
+      state.paletteOpen = false;
+      closeAddMenu();
+      closeElemMenu();
+    }
+    applyChrome();
+    renderPaletteChrome();
+    renderLadder();
+    renderInspector();
   }
   function renderPalette() {
     hideTip();
@@ -4428,7 +4466,7 @@ html.standalone .app, body.standalone .app {
   function renderInspector() {
     const box = $("inspector");
     const found = findElem(state.selected && state.selected.id);
-    if (!found) { box.classList.remove("show"); box.innerHTML = ""; return; }
+    if (!state.editMode || !found) { box.classList.remove("show"); box.innerHTML = ""; return; }
     const el = found.el;
     box.classList.add("show");
     box.innerHTML = "";
@@ -4750,12 +4788,12 @@ html.standalone .app, body.standalone .app {
       b.addEventListener("click", () => focusElement(el.id));
       b.addEventListener("contextmenu", (ev) => {
         ev.preventDefault();
-        openElemMenu(el, ev.clientX, ev.clientY, "mouse");
+        openComponentMenu(el, ev.clientX, ev.clientY, "mouse");
       });
       let press = 0;
       b.addEventListener("pointerdown", (ev) => {
         state.lastPointerType = ev.pointerType || "mouse";
-        press = setTimeout(() => openElemMenu(el, ev.clientX, ev.clientY, ev.pointerType), 550);
+        press = setTimeout(() => openComponentMenu(el, ev.clientX, ev.clientY, ev.pointerType), 450);
       });
       const clear = () => clearTimeout(press);
       b.addEventListener("pointerup", clear);
@@ -5041,6 +5079,7 @@ html.standalone .app, body.standalone .app {
   let drag = null;
   let tipSuppressed = false;
   function addInstruction(type) {
+    if (!state.editMode) return;
     beginEdit();
     if (!state.rungs.length) state.rungs.push(makeRung([]));
     const rung = state.rungs.find((r) => r.id === state.selectedRung) || state.rungs[state.rungs.length - 1];
@@ -5052,6 +5091,7 @@ html.standalone .app, body.standalone .app {
   }
   function bindDragNew(node, type) {
     node.addEventListener("pointerdown", (ev) => {
+      if (!state.editMode) return;
       if (ev.button && ev.button !== 0) return;
       hideTip();
       drag = { kind: "new", type, x: ev.clientX, y: ev.clientY, moved: false };
@@ -5060,6 +5100,7 @@ html.standalone .app, body.standalone .app {
   }
   function bindDragElement(node, el, rungId, path) {
     node.addEventListener("pointerdown", (ev) => {
+      if (!state.editMode) return;
       if (ev.button && ev.button !== 0) return;
       if (ev.target.classList.contains("info-badge")) return;
       hideTip();
@@ -5068,6 +5109,77 @@ html.standalone .app, body.standalone .app {
       renderPaletteChrome();
       node.setPointerCapture(ev.pointerId);
     });
+  }
+  function elemBoolTag(el) {
+    const raw = el && (el.tag || el.dest);
+    if (!raw) return null;
+    const tag = tagByName(String(raw).split(".")[0]);
+    return tag && tag.type === "BOOL" ? tag : null;
+  }
+  function toggleElemBool(el) {
+    const tag = elemBoolTag(el);
+    if (!tag) return false;
+    tag.value = !tag.value;
+    tag.pressed = tag.phys === "NC" ? !tag.value : !!tag.value;
+    markInteract();
+    autosave();
+    renderLive();
+    return true;
+  }
+  function handleQuickTap(el, rungId, path) {
+    selectElement(el.id, rungId, path);
+    if (toggleElemBool(el)) return;
+    const raw = el.tag || el.dest;
+    if (!raw) return;
+    const tag = tagByName(String(raw).split(".")[0]);
+    if (tag) openVarMenu(tag.name);
+  }
+  function bindElemInteraction(node, el, rungId, path) {
+    let start = null;
+    let timer = 0;
+    let longFired = false;
+    const clear = () => { clearTimeout(timer); timer = 0; };
+    node.addEventListener("pointerdown", (ev) => {
+      if (ev.button && ev.button !== 0) return;
+      if (ev.target.classList.contains("info-badge")) return;
+      ev.preventDefault();
+      state.lastPointerType = ev.pointerType || "mouse";
+      start = { x: ev.clientX, y: ev.clientY, t: performance.now() };
+      longFired = false;
+      clear();
+      timer = setTimeout(() => {
+        if (!start) return;
+        if (drag && drag.moved) return;
+        longFired = true;
+        selectElement(el.id, rungId, path);
+        openComponentMenu(el, start.x, start.y, ev.pointerType);
+      }, 450);
+      if (state.editMode) {
+        hideTip();
+        drag = { kind: "move", el, rungId, path, x: ev.clientX, y: ev.clientY, moved: false };
+        $("palettePanel").classList.add("drag-open");
+        renderPaletteChrome();
+        try { node.setPointerCapture(ev.pointerId); } catch (e) { /* ignore */ }
+      }
+    });
+    node.addEventListener("pointermove", (ev) => {
+      if (!start) return;
+      if (Math.hypot(ev.clientX - start.x, ev.clientY - start.y) >= 8) clear();
+    });
+    const finish = (ev) => {
+      clear();
+      if (!start) return;
+      const dt = performance.now() - start.t;
+      const dist = Math.hypot(ev.clientX - start.x, ev.clientY - start.y);
+      const wasLong = longFired;
+      start = null;
+      longFired = false;
+      if (wasLong || (drag && drag.moved)) return;
+      if (dt < 450 && dist < 8) handleQuickTap(el, rungId, path);
+    };
+    node.addEventListener("pointerup", finish);
+    node.addEventListener("pointercancel", () => { clear(); start = null; longFired = false; });
+    bindDragElement._bound = true;
   }
 
   function onPointerMove(ev) {
@@ -5115,8 +5227,8 @@ html.standalone .app, body.standalone .app {
     if (dragged) {
       const hit = document.elementFromPoint(ev.clientX, ev.clientY);
       const trash = hit && (hit.id === "trashZone" || (hit.closest && hit.closest("#trashZone")));
-      if (trash && drag.kind === "move") { beginEdit(); removeElem(drag.el.id); showDeleteToast(); }
-      else if (hit && hit.classList.contains("slot")) { beginEdit(); dropOnSlot(hit, drag); }
+      if (state.editMode && trash && drag.kind === "move") { beginEdit(); removeElem(drag.el.id); showDeleteToast(); }
+      else if (state.editMode && hit && hit.classList.contains("slot")) { beginEdit(); dropOnSlot(hit, drag); }
       $("ghost").hidden = true;
       document.querySelectorAll(".slot.over, .trash.over").forEach((n) => n.classList.remove("over"));
       autosave(); renderAll();
@@ -5314,6 +5426,7 @@ html.standalone .app, body.standalone .app {
   }
 
   function openAddMenu(x, y) {
+    if (!state.editMode) return;
     hideTip();
     closeElemMenu();
     const slot = nearestSlot(x, y);
@@ -5554,12 +5667,7 @@ html.standalone .app, body.standalone .app {
       autosave(); renderAll();
       showDeleteToast();
     };
-    if (!touch) {
-      const first = menu.querySelector("button.primary, button[data-set], select");
-      if (first) setTimeout(() => first.focus(), 0);
-    } else if (document.activeElement && document.activeElement.blur) {
-      document.activeElement.blur();
-    }
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     fitOverlayToViewport();
   }
 
@@ -5580,8 +5688,8 @@ html.standalone .app, body.standalone .app {
       origin = { x: ev.clientX, y: ev.clientY };
       timer = setTimeout(() => {
         if (drag && drag.moved) return;
-        openElemMenu(el, ev.clientX, ev.clientY, ev.pointerType);
-      }, 550);
+        openComponentMenu(el, ev.clientX, ev.clientY, ev.pointerType);
+      }, 450);
     });
     node.addEventListener("pointerup", () => { clear(); hideTip(); });
     node.addEventListener("pointercancel", () => { clear(); hideTip(); });
@@ -5592,6 +5700,84 @@ html.standalone .app, body.standalone .app {
         hideTip();
       }
     });
+  }
+  function placeElemMenu(menu, x, y, pointerType) {
+    const touch = (pointerType || state.lastPointerType || "mouse") !== "mouse";
+    menu.hidden = false;
+    menu.classList.toggle("touch-sheet", touch);
+    if (touch) {
+      menu.style.left = "8px";
+      menu.style.right = "8px";
+      menu.style.top = "auto";
+      menu.style.bottom = "8px";
+    } else {
+      menu.style.right = "";
+      menu.style.bottom = "";
+      const w = menu.offsetWidth || 360;
+      const h = menu.offsetHeight || 240;
+      menu.style.left = clamp(x, 8, Math.max(8, window.innerWidth - w - 8)) + "px";
+      menu.style.top = clamp(y, 8, Math.max(8, window.innerHeight - h - 8)) + "px";
+    }
+    menu.onpointerdown = (ev) => ev.stopPropagation();
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  }
+  function openComponentMenu(el, x, y, pointerType) {
+    hideTip();
+    closeAddMenu();
+    const menu = $("elemMenu");
+    const tagName = el.tag || el.dest || "";
+    const tag = tagByName(String(tagName).split(".")[0]);
+    let html = "<h3>" + t("componentMenu") + " · " + paletteLabel(el.type) + (tagName ? " · " + tagName : "") + "</h3><div class='menu-actions'>";
+    if (tag && tag.type === "BOOL") {
+      html += "<button type='button' id='compForceOn'>" + t("forceOn") + "</button>";
+      html += "<button type='button' id='compForceOff'>" + t("forceOff") + "</button>";
+      html += "<button type='button' id='compForceClear'>" + t("forceClear") + "</button>";
+    }
+    if (tag) html += "<button type='button' id='compSet'>" + t("setState") + "</button>";
+    if (tagName) html += "<button type='button' id='elemHighlight'>" + t("highlight") + "</button>";
+    html += "<button type='button' id='elemMachine'>" + t("openMachine") + "</button>";
+    if (state.editMode) {
+      html += "<button type='button' id='compEdit'>" + t("editProps") + "</button>";
+      html += "<button type='button' id='elemDup'>" + t("duplicate") + "</button>";
+      html += "<button type='button' class='danger' id='elemDel'>" + t("deleteElem") + "</button>";
+    }
+    html += "<button type='button' id='elemCancel'>" + t("close") + "</button></div>";
+    menu.innerHTML = html;
+    placeElemMenu(menu, x, y, pointerType);
+    if ($("compForceOn") && tag) $("compForceOn").onclick = () => { closeElemMenu(); setForce(tag, true, true); };
+    if ($("compForceOff") && tag) $("compForceOff").onclick = () => { closeElemMenu(); setForce(tag, true, false); };
+    if ($("compForceClear") && tag) $("compForceClear").onclick = () => { closeElemMenu(); setForce(tag, false, tag.value); };
+    if ($("compSet") && tag) $("compSet").onclick = () => { closeElemMenu(); openVarMenu(tag.name); };
+    if ($("elemHighlight")) $("elemHighlight").onclick = () => { closeElemMenu(); highlightTag(tagName); };
+    $("elemMachine").onclick = () => {
+      closeElemMenu();
+      state.plantOpen = true;
+      setVarsOpen(false);
+      if (typeof setExplainOpen === "function") setExplainOpen(false);
+      renderPlant();
+    };
+    if ($("compEdit")) $("compEdit").onclick = () => { closeElemMenu(); openElemMenu(el, x, y, pointerType); };
+    if ($("elemDup")) $("elemDup").onclick = () => {
+      if (!state.editMode) return;
+      const found = findElem(el.id);
+      if (!found) return;
+      beginEdit();
+      const copy = el.type === "BRANCH"
+        ? { id: uid("br"), type: "BRANCH", legs: el.legs.map((leg) => leg.map((child) => makeElem(child.type, child))) }
+        : makeElem(el.type, { tag: el.tag, srcA: el.srcA, srcB: el.srcB, dest: el.dest });
+      found.list.splice(found.index + 1, 0, copy);
+      closeElemMenu();
+      autosave(); renderAll();
+    };
+    if ($("elemDel")) $("elemDel").onclick = () => {
+      if (!state.editMode) return;
+      beginEdit();
+      removeElem(el.id);
+      closeElemMenu();
+      autosave(); renderAll();
+      showDeleteToast();
+    };
+    $("elemCancel").onclick = closeElemMenu;
   }
 
   /* ------------------------------------------------------------------ */
@@ -7697,6 +7883,10 @@ html.standalone .app, body.standalone .app {
     btnClear: {
       en: ["Clear All", "Asks for confirmation, then removes every rung and variable. Use it to start a blank program. This cannot be undone after you confirm."],
       he: ["נקה הכל", "מבקש אישור ואז מוחק כל שלב ומשתנה. השתמשו בזה כדי להתחיל תוכנית ריקה. אחרי האישור אי אפשר לבטל."]
+    },
+    btnEditModeMenu: {
+      en: ["Edit Mode", "Turns ladder editing on or off. When Edit Mode is off, tap a contact or coil to toggle it, and drag the canvas to pan. When it is on, you can add, drag, and delete parts."],
+      he: ["מצב עריכה", "מדליק או מכבה עריכת סולם. כשמצב עריכה כבוי, הקישו על מגע או סליל כדי להחליף מצב, וגררו את התרשים כדי להזיז. כשהוא פעיל אפשר להוסיף, לגרור ולמחוק רכיבים."]
     }
   };
 
@@ -7879,13 +8069,17 @@ html.standalone .app, body.standalone .app {
       $("newTagName").value = "";
       autosave(); renderAll();
     };
-    $("btnAddRung").onclick = () => { beginEdit(); state.rungs.push(makeRung([])); autosave(); renderAll(); };
+    $("btnAddRung").onclick = () => { if (!state.editMode) return; beginEdit(); state.rungs.push(makeRung([])); autosave(); renderAll(); };
     $("btnInsertRung").onclick = () => {
+      if (!state.editMode) return;
       const i = Math.max(0, state.rungs.findIndex((r) => r.id === state.selectedRung));
       beginEdit();
       state.rungs.splice(i + 1, 0, makeRung([]));
       autosave(); renderAll();
     };
+    const toggleEdit = () => setEditMode(!state.editMode);
+    if ($("btnEditMode")) $("btnEditMode").onclick = toggleEdit;
+    if ($("btnEditModeMenu")) $("btnEditModeMenu").onclick = () => { closeAppMenu(); toggleEdit(); };
     $("btnZoomIn").onclick = () => { hideTip(); markManualZoom(); zoomAt(window.innerWidth / 2, window.innerHeight / 2, state.zoom * 1.15); };
     $("btnZoomOut").onclick = () => { hideTip(); markManualZoom(); zoomAt(window.innerWidth / 2, window.innerHeight / 2, state.zoom / 1.15); };
     $("btnFit").onclick = () => { hideTip(); state.userZoomed = false; fitView(true); };
@@ -7945,7 +8139,8 @@ html.standalone .app, body.standalone .app {
         pan = null;
         return;
       }
-      if (ev.target === stage || ev.target.id === "world" || ev.target.classList.contains("rung-body") || ev.target.classList.contains("wire")) {
+      const panOnElem = !state.editMode && ev.target.closest && (ev.target.closest(".elem") || ev.target.closest(".rung") || ev.target.closest(".slot") || ev.target.closest(".rail") || ev.target.closest(".rung-num"));
+      if (ev.target === stage || ev.target.id === "world" || ev.target.classList.contains("rung-body") || ev.target.classList.contains("wire") || panOnElem) {
         pan = { sx: ev.clientX, sy: ev.clientY, x: state.panX, y: state.panY };
         stage.classList.add("panning");
         hideTip();
@@ -7974,13 +8169,15 @@ html.standalone .app, body.standalone .app {
     stage.addEventListener("contextmenu", (ev) => {
       ev.preventDefault();
       hideTip();
-      if (ev.target.closest && (ev.target.closest(".elem") || ev.target.closest("#addMenu") || ev.target.closest("#elemMenu"))) return;
+      if (ev.target.closest && (ev.target.closest(".elem") || ev.target.closest("#addMenu") || ev.target.closest("#elemMenu") || ev.target.closest(".rung-num") || ev.target.closest(".rail"))) return;
+      if (!state.editMode) return;
       openAddMenu(ev.clientX, ev.clientY);
     });
     let pressT = 0;
     stage.addEventListener("pointerdown", (ev) => {
       if (ev.target.closest && (ev.target.closest(".elem") || ev.target.closest("#addMenu"))) return;
       pressT = setTimeout(() => {
+        if (!state.editMode) return;
         if (drag && drag.moved) return;
         if (pan && (Math.abs(state.panX - pan.x) > 6 || Math.abs(state.panY - pan.y) > 6)) return;
         hideTip();
@@ -8013,7 +8210,11 @@ html.standalone .app, body.standalone .app {
       if (ev.key === "Escape") { closeMenuExplain(); closeModal(); closeAddMenu(); closeElemMenu(); closeStudy(); hideTip(); }
       if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "z" && !ev.shiftKey) { ev.preventDefault(); undoEdit(); return; }
       if ((ev.ctrlKey || ev.metaKey) && (ev.key.toLowerCase() === "y" || (ev.key.toLowerCase() === "z" && ev.shiftKey))) { ev.preventDefault(); redoEdit(); return; }
-      if (ev.key === "Delete" && state.selected) { beginEdit(); removeElem(state.selected.id); autosave(); renderAll(); showDeleteToast(); }
+      if ((ev.key === "Delete" || ev.key === "Backspace") && state.selected) {
+        if (!state.editMode) return;
+        ev.preventDefault();
+        beginEdit(); removeElem(state.selected.id); autosave(); renderAll(); showDeleteToast();
+      }
     });
   }
 
@@ -8190,48 +8391,63 @@ html.standalone .app, body.standalone .app {
     renderAll();
   }
   function decorateRungs() {
-    state.rungs.forEach((rung, idx) => {
+    state.rungs.forEach((rung) => {
       const row = document.querySelector('.rung[data-rung="' + rung.id + '"]');
       if (!row) return;
       const rails = row.querySelectorAll(":scope > .rail");
       if (rails[0]) rails[0].classList.add("hot");
       if (rails[1]) rails[1].classList.toggle("hot", !!rung._hot);
-      const tools = row.querySelector(".rung-tools");
-      if (!tools || tools.querySelector(".rung-move")) return;
-      const mk = (cls, label, fn) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "rung-move " + cls;
-        b.textContent = label;
-        b.title = t(cls === "up" ? "moveUp" : cls === "down" ? "moveDown" : "dupRung");
-        b.setAttribute("aria-label", b.title + " " + (idx + 1));
-        b.addEventListener("click", (ev) => { ev.stopPropagation(); fn(); });
-        tools.appendChild(b);
-      };
-      mk("up", "↑", () => moveRung(rung.id, -1));
-      mk("down", "↓", () => moveRung(rung.id, 1));
-      mk("dup", "⧉", () => duplicateRung(rung.id));
-      tools.addEventListener("contextmenu", (ev) => {
-        ev.preventDefault();
-        ev.stopPropagation();
-        openRungMenu(rung, ev.clientX, ev.clientY);
+      const targets = [row.querySelector(".rung-num"), rails[0], rails[1]].filter(Boolean);
+      targets.forEach((node) => {
+        if (node.dataset.rungBound) return;
+        node.dataset.rungBound = "1";
+        let timer = 0;
+        let origin = null;
+        const clear = () => { clearTimeout(timer); timer = 0; origin = null; };
+        node.addEventListener("contextmenu", (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          if (!state.editMode) return;
+          openRungMenu(rung, ev.clientX, ev.clientY);
+        });
+        node.addEventListener("pointerdown", (ev) => {
+          origin = { x: ev.clientX, y: ev.clientY };
+          timer = setTimeout(() => {
+            if (!state.editMode) return;
+            if (origin && Math.hypot(ev.clientX - origin.x, ev.clientY - origin.y) >= 8) return;
+            openRungMenu(rung, ev.clientX, ev.clientY);
+          }, 450);
+        });
+        node.addEventListener("pointerup", clear);
+        node.addEventListener("pointercancel", clear);
+        node.addEventListener("pointermove", (ev) => {
+          if (!origin) return;
+          if (Math.hypot(ev.clientX - origin.x, ev.clientY - origin.y) >= 8) clear();
+        });
       });
     });
     applyXref();
   }
   function openRungMenu(rung, x, y) {
+    if (!state.editMode) return;
     const menu = $("elemMenu");
     menu.innerHTML = "<h3>" + t("rungActions") + "</h3><div class='menu-actions'>" +
       "<button type='button' id='rungUp'>" + t("moveUp") + "</button>" +
       "<button type='button' id='rungDown'>" + t("moveDown") + "</button>" +
       "<button type='button' id='rungDup'>" + t("dupRung") + "</button>" +
+      "<button type='button' class='danger' id='rungDel'>" + t("deleteRung") + "</button>" +
       "<button type='button' id='elemCancel'>" + t("close") + "</button></div>";
-    menu.hidden = false;
-    menu.style.left = clamp(x, 8, window.innerWidth - 280) + "px";
-    menu.style.top = clamp(y, 8, window.innerHeight - 240) + "px";
+    placeElemMenu(menu, x, y, state.lastPointerType);
     $("rungUp").onclick = () => { closeElemMenu(); moveRung(rung.id, -1); };
     $("rungDown").onclick = () => { closeElemMenu(); moveRung(rung.id, 1); };
     $("rungDup").onclick = () => { closeElemMenu(); duplicateRung(rung.id); };
+    $("rungDel").onclick = () => {
+      beginEdit();
+      state.rungs = state.rungs.filter((r) => r.id !== rung.id);
+      closeElemMenu();
+      autosave(); renderAll();
+      showDeleteToast();
+    };
     $("elemCancel").onclick = closeElemMenu;
   }
 
@@ -8705,8 +8921,8 @@ html.standalone .app, body.standalone .app {
 
   const TUTORIAL = [
     { target: ".app-header", en: ["Welcome to PLCO", "The top bar has Run or Pause, Step, Undo, Redo, the scan counter, and the ☰ Menu."], he: ["ברוכים הבאים ל־PLCO", "בסרגל העליון יש הרצה או השהיה, צעד, ביטול, ביצוע מחדש, מונה הסריקות ותפריט ☰."] },
-    { target: "#stage", en: ["Ladder canvas and power rails", "Power flows from the left rail, through contacts and blocks, to the coils, then to the right rail. Drag or tap to build."], he: ["תרשים הסולם ופסי ההזנה", "המתח זורם מפס ההזנה השמאלי, דרך מגעים ובלוקים, אל הסלילים, ואז אל פס ההזנה הימני. גררו או הקישו כדי לבנות."] },
-    { target: "#btnPalette", en: ["Add and edit elements", "The + button opens the instruction palette. Tap an element to select it. Long-press or right-click opens the editor and context menu."], he: ["הוספה ועריכה של רכיבים", "כפתור + פותח את פלטת הפקודות. הקישו על רכיב כדי לבחור אותו. לחיצה ארוכה או ימנית פותחת את העורך ותפריט ההקשר."] },
+    { target: "#stage", en: ["Ladder canvas and power rails", "Power flows from the left rail, through contacts and blocks, to the coils, then to the right rail. Tap a contact or coil to turn it on or off. Drag the canvas to pan."], he: ["תרשים הסולם ופסי ההזנה", "המתח זורם מפס ההזנה השמאלי, דרך מגעים ובלוקים, אל הסלילים, ואז אל פס ההזנה הימני. הקישו על מגע או סליל כדי להדליק או לכבות. גררו את התרשים כדי להזיז."] },
+    { target: "#btnEditMode", en: ["Edit Mode", "Edit Mode starts off so a tap only toggles a bit. Turn Edit on to add parts, drag them, and open edit actions. Long-press a component for Force, highlight, and machine view."], he: ["מצב עריכה", "מצב עריכה מתחיל כבוי, ולכן הקשה רק מחליפה סיבית. הפעילו עריכה כדי להוסיף רכיבים, לגרור אותם ולפתוח פעולות עריכה. לחיצה ארוכה על רכיב פותחת אילוץ, הדגשה ותצוגת מכונה."] },
     { target: ".sheet-tabs", en: ["Variables and Explanations", "Variables controls inputs and values. Explanations teaches how the current circuit works, rung by rung."], he: ["משתנים והסברים", "משתנים שולט בכניסות ובערכים. הסברים מלמד איך המעגל הנוכחי עובד, שלב אחר שלב."] },
     { target: "#btnMenu", en: ["Menu extras", "The ☰ Menu holds templates, machine view, gate and ST views, the timing diagram, themes, full screen, and Install App."], he: ["תוספות בתפריט", "תפריט ☰ כולל תבניות, תצוגת מכונה, תצוגת שערים וטקסט מובנה, דיאגרמת תזמון, ערכות נושא, מסך מלא והתקנת האפליקציה."] }
   ];
@@ -8885,7 +9101,7 @@ html.standalone .app, body.standalone .app {
     });
     const stage = $("stage");
     if (stage) stage.addEventListener("contextmenu", (ev) => {
-      if (ev.target.closest && ev.target.closest(".rung-tools")) { ev.preventDefault(); ev.stopPropagation(); }
+      if (ev.target.closest && (ev.target.closest(".rung-num") || ev.target.closest(".rail"))) { ev.preventDefault(); ev.stopPropagation(); }
     }, true);
   }
   bindV114();
@@ -8981,6 +9197,7 @@ html.standalone .app, body.standalone .app {
     tagXref,
     moveRung,
     duplicateRung,
+    setEditMode,
     openVarMenu,
     highlightTag,
     setScanSpeed,

@@ -95,13 +95,13 @@ async function boot(page, mobile) {
     const active = document.activeElement;
     return {
       open: menu && !menu.hidden,
-      picker: !!(menu && menu.querySelector(".tag-pick")),
+      menuActions: !!(menu && menu.querySelector("#elemMachine")),
       focusedInput: !!(active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA")),
       activeTag: active ? active.tagName : ""
     };
   });
-  assert(focus.open, "touch long-press opens the editor");
-  assert(focus.picker, "touch editor shows the tag picker");
+  assert(focus.open, "touch long-press opens the component menu");
+  assert(focus.menuActions, "touch component menu shows machine view");
   assert(!focus.focusedInput, "touch long-press must not focus a text input, focused " + focus.activeTag);
 
   await page.evaluate(() => {

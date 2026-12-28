@@ -30,7 +30,7 @@ function assert(cond, msg) {
     const fails = [];
     const check = (cond, msg) => { if (!cond) fails.push(msg); };
     const P = window.PLC;
-    check(document.getElementById("appVersion").textContent === "v1.14.5", "version");
+    check(document.getElementById("appVersion").textContent === "v1.14.6", "version");
 
     check(P.limTrue(10, 15, 20) && !P.limTrue(10, 9, 20), "LIM normal window");
     check(P.limTrue(90, 95, 10) && P.limTrue(90, 5, 10) && !P.limTrue(90, 40, 10), "LIM wrap when low > high");
@@ -211,12 +211,14 @@ function assert(cond, msg) {
 
   await page.evaluate(() => {
     window.PLC.loadTemplate(2);
+    window.PLC.setEditMode(true);
     window.PLC.state.paletteTab = "advanced";
     window.PLC.state.paletteOpen = true;
     document.getElementById("palettePanel").classList.add("open");
     document.getElementById("btnPalette").click();
   });
   await page.evaluate(() => {
+    window.PLC.setEditMode(true);
     window.PLC.state.paletteOpen = true;
     window.PLC.state.paletteTab = "advanced";
     const panel = document.getElementById("palettePanel");

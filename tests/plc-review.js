@@ -446,6 +446,7 @@ async function boot(page) {
     pulse("Pulse");
     const accBefore = P.getTag("C1").acc;
     const rungsBefore = P.state.rungs.length;
+    P.setEditMode(true);
     document.getElementById("btnAddRung").click();
     check(P.state.rungs.length === rungsBefore + 1, "add rung edits the program");
     P.undo();

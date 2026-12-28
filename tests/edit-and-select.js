@@ -103,7 +103,10 @@ async function selectionVisible(page) {
   }
 
   await boot(page, 1366, 768, false);
-  await page.evaluate(() => window.PLC.loadTemplate(12));
+  await page.evaluate(() => {
+    window.PLC.loadTemplate(12);
+    window.PLC.setEditMode(true);
+  });
   const ctu = await page.evaluate(() => {
     const n = [...document.querySelectorAll("#world .elem")].find((el) => el.innerText.includes("CTU"));
     const r = n.getBoundingClientRect();
@@ -111,6 +114,8 @@ async function selectionVisible(page) {
   });
   await page.mouse.click(ctu.x, ctu.y, { button: "right" });
   await page.waitForFunction(() => !document.getElementById("elemMenu").hidden);
+  await page.click("#compEdit");
+  await page.waitForFunction(() => !!document.querySelector("#elemMenu input[data-pre]"));
   const pre = await page.$("#elemMenu input[data-pre]");
   const tag = await page.$("#elemMenu input[data-key='tag']");
   assert(pre && tag, "editor fields missing");
@@ -151,6 +156,7 @@ async function selectionVisible(page) {
 
   assert(!(await page.$("#fab")), "FAB still present");
   assert(!(await page.$("#radial")), "radial menu still present");
+  await page.evaluate(() => window.PLC.setEditMode(true));
   const stage = await (await page.$("#stage")).boundingBox();
   await page.mouse.click(stage.x + stage.width - 24, stage.y + 24, { button: "right" });
   await page.waitForFunction(() => document.getElementById("addMenu").classList.contains("open"));
@@ -178,6 +184,7 @@ async function selectionVisible(page) {
   assert(await page.evaluate(() => window.PLC.getTag("A")) === 42, "INT edit failed");
 
   await boot(page, 412, 915, true);
+  await page.evaluate(() => window.PLC.setEditMode(true));
   assert(await page.$eval("#palettePanel", (el) => !el.classList.contains("open")), "phone palette should start collapsed");
   assert(await page.$eval("#plantTitle", (el) => el.textContent) === "תצוגת מכונה", "machine view title");
   await page.click("#btnPalette");
