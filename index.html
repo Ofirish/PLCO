@@ -321,7 +321,50 @@ header h1 {
   -webkit-overflow-scrolling: touch;
   touch-action: pan-x pan-y;
 }
+.vars-list.compact-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+  gap: 6px;
+  align-content: start;
+}
+@media (max-width: 640px) {
+  .vars-list.compact-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 .tag-card { min-width: 168px; flex: 0 0 180px; margin-bottom: 0; padding: 6px; }
+.vars-list.compact-grid .tag-card { min-width: 0; flex: none; width: auto; }
+.tag-card.expanded { grid-column: 1 / -1; }
+.tag-compact {
+  width: 100%;
+  min-height: 48px;
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 6px;
+  align-items: center;
+  text-align: start;
+  padding: 4px 8px;
+  border: 2px solid var(--line);
+  background: var(--btn);
+  color: var(--ink);
+}
+.tag-compact-name { font-weight: 800; font-size: 1.02rem; overflow-wrap: anywhere; }
+.tag-live-pill {
+  min-width: 52px;
+  min-height: 28px;
+  padding: 2px 8px;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+}
+.tag-live-pill.on { background: var(--line); color: var(--bg); }
+.tag-expand { font-weight: 900; }
+.tag-card.collapsed .tag-body, .tag-card.collapsed header, .tag-card.collapsed .tag-body { display: none; }
+.tag-card.collapsed { padding: 4px; }
+#btnVarsDensity { min-height: 44px; font-weight: 800; }
+[data-theme="bw"] .tag-compact, [data-theme="bw"] .tag-live-pill { background: #111111; color: #ffffff; border-color: #ffffff; }
+[data-theme="bw"] .tag-live-pill.on { background: #ffffff; color: #000000; }
 .tag-card {
   background: var(--bg2);
   border: 2px solid var(--line-dim);
@@ -1390,7 +1433,7 @@ html.standalone .app, body.standalone .app {
 <div class="app">
   <header class="app-header">
     <h1 id="appTitle">PLCO</h1>
-    <button type="button" class="app-version" id="appVersion" title="בדוק עדכונים" aria-label="בדוק עדכונים">v1.14.10</button>
+    <button type="button" class="app-version" id="appVersion" title="בדוק עדכונים" aria-label="בדוק עדכונים">v1.14.11</button>
     <div class="header-actions" id="headerActions">
       <button type="button" id="btnRun" class="run-btn primary">Run</button>
       <button type="button" id="btnStep">Step</button>
@@ -1539,6 +1582,7 @@ html.standalone .app, body.standalone .app {
         </select>
         <input id="newTagName" type="text" maxlength="24" placeholder="Tag name">
         <button type="button" id="btnAddTag">Add</button>
+        <button type="button" id="btnVarsDensity">מצומצם</button>
       </div>
       <div class="vars-list" id="varsList"></div>
     </aside>
@@ -1635,7 +1679,7 @@ html.standalone .app, body.standalone .app {
   /* Constants and helpers                                               */
   /* ------------------------------------------------------------------ */
   const STORAGE_KEY = "plco.design.v1";
-  const APP_VERSION = "v1.14.10";
+  const APP_VERSION = "v1.14.11";
   const HELP_HINT_KEY = "plco.helpHintSeen";
   const LIST_KEY = "plco.elemListOpen";
   const PALETTE_KEY = "plco.paletteOpen";
@@ -1824,6 +1868,9 @@ html.standalone .app, body.standalone .app {
       componentMenu: "Component",
       setState: "Set state / value",
       editProps: "Edit tag / properties",
+      varsCompact: "Compact",
+      varsExpanded: "Expanded",
+      forcedPill: "FORCED",
       pulse: "Pulse",
       momentaryHold: "Momentary",
       unforce: "Unforce",
@@ -2026,6 +2073,9 @@ html.standalone .app, body.standalone .app {
       componentMenu: "רכיב",
       setState: "קבע מצב / ערך",
       editProps: "ערוך תג / מאפיינים",
+      varsCompact: "מצומצם",
+      varsExpanded: "מורחב",
+      forcedPill: "אילוץ",
       pulse: "פעימה",
       momentaryHold: "רגעי",
       unforce: "בטל אילוץ",
@@ -2200,7 +2250,9 @@ html.standalone .app, body.standalone .app {
     watch: [],
     watchOpen: false,
     forcesEnabled: true,
-    editMode: false
+    editMode: false,
+    varsCompact: true,
+    expandedVars: {}
   };
 
 
@@ -3938,6 +3990,10 @@ html.standalone .app, body.standalone .app {
     if ($("btnClearForces")) $("btnClearForces").textContent = t("clearForces");
     if ($("watchClose")) $("watchClose").textContent = t("close");
     $("varsTitle").textContent = t("variables");
+    if ($("btnVarsDensity")) {
+      $("btnVarsDensity").textContent = state.varsCompact ? t("varsCompact") : t("varsExpanded");
+      $("btnVarsDensity").setAttribute("aria-pressed", state.varsCompact ? "true" : "false");
+    }
     $("btnAddTag").textContent = t("add");
     $("newTagName").placeholder = t("tagName");
     $("btnFit").textContent = t("fit");
@@ -3961,9 +4017,30 @@ html.standalone .app, body.standalone .app {
     $("scanInfo").setAttribute("aria-label", t("scanHelpTitle"));
   }
 
+  function tagLivePill(tag) {
+    if (tag.forced) return t("forcedPill");
+    if (tag.type === "BOOL") return tag.value ? t("on") : t("off");
+    if (tag.type === "TIMER" || tag.type === "COUNTER") return String(tag.acc) + "/" + String(tag.pre);
+    if (isNumericType(tag.type)) return String(Math.round(Number(tag.value) * 100) / 100);
+    if (tag.type === "PID") return String(Math.round(tag.pv || 0));
+    if (tag.type === "CONTROL") return "POS " + (tag.pos || 0);
+    if (tag.type === "ARRAY") return String((tag.data || []).length);
+    return tag.type;
+  }
+  function tagIsExpanded(name) {
+    return !state.varsCompact || !!(state.expandedVars && state.expandedVars[name]);
+  }
+  function setTagExpanded(name, on) {
+    state.expandedVars = state.expandedVars || {};
+    if (on) state.expandedVars[name] = true;
+    else delete state.expandedVars[name];
+    renderVars();
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  }
   function renderVars() {
     const box = $("varsList");
     box.innerHTML = "";
+    box.classList.toggle("compact-grid", !!state.varsCompact);
     state.tags.forEach((tag) => {
       const card = document.createElement("div");
       card.className = "tag-card";
@@ -4032,11 +4109,18 @@ html.standalone .app, body.standalone .app {
         card.appendChild(box);
       }
       card.querySelector(".del-tag").addEventListener("click", () => {
+        if (!state.editMode) return;
         beginEdit();
         state.tags = state.tags.filter((x) => x.id !== tag.id);
         autosave(); renderAll();
         showDeleteToast();
       });
+      if (!state.editMode) card.querySelector(".del-tag").hidden = true;
+      const hi = document.createElement("button");
+      hi.type = "button";
+      hi.textContent = t("highlight");
+      hi.onclick = () => highlightTag(tag.name);
+      tools.appendChild(hi);
       if (tag.type === "BOOL" && tag.control === "momentary") {
         const b = document.createElement("button");
         b.type = "button";
@@ -4147,6 +4231,30 @@ html.standalone .app, body.standalone .app {
           : (tag.name + ".CU .CD .DN .ACC .PRE");
         card.appendChild(kids);
       }
+      const compact = document.createElement("button");
+      compact.type = "button";
+      compact.className = "tag-compact";
+      compact.innerHTML = "<span class='tag-compact-name'></span><span class='tag-live-pill'></span><span class='tag-expand'></span>";
+      compact.querySelector(".tag-compact-name").textContent = tag.name;
+      const pill = compact.querySelector(".tag-live-pill");
+      pill.textContent = tagLivePill(tag);
+      pill.classList.toggle("on", tag.type === "BOOL" && !!tag.value && !tag.forced);
+      const expanded = tagIsExpanded(tag.name);
+      compact.querySelector(".tag-expand").textContent = expanded ? "▾" : "▸";
+      compact.setAttribute("aria-expanded", expanded ? "true" : "false");
+      compact.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (!state.varsCompact) return;
+        setTagExpanded(tag.name, !expanded);
+      });
+      const body = document.createElement("div");
+      body.className = "tag-body";
+      while (card.firstChild) body.appendChild(card.firstChild);
+      card.appendChild(compact);
+      card.appendChild(body);
+      card.classList.toggle("expanded", expanded);
+      card.classList.toggle("collapsed", !expanded);
       box.appendChild(card);
     });
   }
@@ -4620,6 +4728,13 @@ html.standalone .app, body.standalone .app {
         : ("ACC " + formatAcc(tag) + " / PRE " + formatPre(tag));
       const typeEl = card.querySelector(".tag-type");
       if (typeEl) typeEl.textContent = tag.type + " · " + live;
+      const pill = card.querySelector(".tag-live-pill");
+      if (pill) {
+        pill.textContent = tagLivePill(tag);
+        pill.classList.toggle("on", tag.type === "BOOL" && !!tag.value && !tag.forced);
+      }
+      const nameCompact = card.querySelector(".tag-compact-name");
+      if (nameCompact) nameCompact.textContent = tag.name;
       const nameInp = card.querySelector(".tag-name");
       if (nameInp && document.activeElement !== nameInp) nameInp.value = tag.name;
       const sw = card.querySelector(".switch");
@@ -8133,6 +8248,12 @@ html.standalone .app, body.standalone .app {
     $("btnForces").onclick = () => { state.forcesEnabled = !state.forcesEnabled; applyForces(); autosave(); renderAll(); closeAppMenu(); };
     $("btnClearForces").onclick = () => { state.tags.forEach((tg) => { tg.forced = false; }); autosave(); renderAll(); closeAppMenu(); };
     $("studyClose").onclick = closeStudy;
+    if ($("btnVarsDensity")) $("btnVarsDensity").onclick = () => {
+      state.varsCompact = !state.varsCompact;
+      if (state.varsCompact) state.expandedVars = {};
+      applyChrome();
+      renderVars();
+    };
     $("btnAddTag").onclick = () => {
       const name = $("newTagName").value.trim();
       if (!validTagName(name) || tagByName(name)) return;
@@ -8835,7 +8956,9 @@ html.standalone .app, body.standalone .app {
     document.querySelectorAll("#varsList .tag-card").forEach((card) => {
       card.addEventListener("click", (ev) => {
         if (ev.target.closest("input, button, select, textarea, label, a")) return;
-        openVarMenu(card.dataset.tag);
+        if (!state.varsCompact) return;
+        const name = card.dataset.tag;
+        setTagExpanded(name, !tagIsExpanded(name));
       });
     });
   };

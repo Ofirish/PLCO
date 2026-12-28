@@ -80,7 +80,7 @@ async function boot(page, freshTutorial) {
   assert(defaults.tabs.join("|") === "משתנים|הסברים", "bottom tabs " + defaults.tabs.join("|"));
   assert(!defaults.plantInTabs && defaults.plantInMenu, "machine view moved to the menu");
   assert(defaults.tutorial, "first-run tutorial is visible");
-  assert(defaults.version === "v1.14.10", "version");
+  assert(defaults.version === "v1.14.11", "version");
   await page.screenshot({ path: ART + "/plco_v114_tutorial_1024x768.png" });
 
   await page.click("#tutorialSkip");
@@ -104,16 +104,17 @@ async function boot(page, freshTutorial) {
   await new Promise((r) => setTimeout(r, 200));
   const opened = await page.evaluate(() => {
     const card = document.querySelector("#varsList .tag-card");
-    card.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    card.querySelector(".tag-compact").click();
+    const live = document.querySelector("#varsList .tag-card");
     const active = document.activeElement;
     return {
-      open: !document.getElementById("varBack").hidden,
+      open: !!(live && live.classList.contains("expanded")),
       focusedInput: !!(active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA")),
-      text: document.getElementById("varMenu").innerText
+      text: card.innerText
     };
   });
-  assert(opened.open, "variable control menu opens");
-  assert(!opened.focusedInput, "variable menu does not auto-focus an input");
+  assert(opened.open, "variable card expands to show its controls");
+  assert(!opened.focusedInput, "variable expand does not auto-focus an input");
   await page.screenshot({ path: ART + "/plco_v114_variable_menu_1024x768.png" });
   await page.keyboard.press("Escape");
 
@@ -365,7 +366,7 @@ async function boot(page, freshTutorial) {
   assert(manifest.id === "./" && manifest.display === "standalone" && manifest.theme_color === "#000000", "manifest");
   assert(manifest.icons.some((i) => i.purpose === "maskable") && manifest.icons.some((i) => String(i.src).includes("icon-512")), "manifest icons");
   const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
-  assert(sw.includes('plco-v1.14.10') && sw.includes("SKIP_WAITING") && sw.includes("icon-maskable-512.png") && sw.includes("res.ok"), "service worker cache");
+  assert(sw.includes('plco-v1.14.11') && sw.includes("SKIP_WAITING") && sw.includes("icon-maskable-512.png") && sw.includes("res.ok"), "service worker cache");
   const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
   assert(html.includes("apple-touch-icon") && html.includes("viewport-fit=cover") && html.includes("apple-mobile-web-app-capable"), "install meta");
 

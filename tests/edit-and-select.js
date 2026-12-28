@@ -171,6 +171,10 @@ async function selectionVisible(page) {
     document.getElementById("controlsDock").classList.remove("collapsed");
     document.getElementById("varsPanel").classList.add("open");
   });
+  await page.evaluate(() => {
+    const card = document.querySelector('.tag-card[data-tag="A"]');
+    if (card && card.classList.contains("collapsed")) card.querySelector(".tag-compact").click();
+  });
   const intBox = await page.evaluate(() => {
     const card = document.querySelector('.tag-card[data-tag="A"]');
     const inp = card.querySelector('input[type="number"]');
