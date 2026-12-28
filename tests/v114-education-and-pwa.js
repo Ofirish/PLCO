@@ -42,6 +42,7 @@ async function boot(page, freshTutorial) {
     if (!fresh) {
       localStorage.setItem("plco.helpHintSeen", "1");
       localStorage.setItem("plco.tutorialDone", "1");
+      localStorage.setItem("plco.menuExplain", "0");
     }
   }, !!freshTutorial);
   await page.reload({ waitUntil: "domcontentloaded" });
@@ -79,13 +80,14 @@ async function boot(page, freshTutorial) {
   assert(defaults.tabs.join("|") === "משתנים|הסברים", "bottom tabs " + defaults.tabs.join("|"));
   assert(!defaults.plantInTabs && defaults.plantInMenu, "machine view moved to the menu");
   assert(defaults.tutorial, "first-run tutorial is visible");
-  assert(defaults.version === "v1.14.3", "version");
+  assert(defaults.version === "v1.14.4", "version");
   await page.screenshot({ path: ART + "/plco_v114_tutorial_1024x768.png" });
 
   await page.click("#tutorialSkip");
   await page.evaluate(() => {
     localStorage.setItem("plco.tutorialDone", "1");
     localStorage.setItem("plco.helpHintSeen", "1");
+    localStorage.setItem("plco.menuExplain", "0");
   });
   await new Promise((r) => setTimeout(r, 200));
   await page.screenshot({ path: ART + "/plco_v114_default_he_bw_1024x768.png" });
@@ -363,7 +365,7 @@ async function boot(page, freshTutorial) {
   assert(manifest.id === "./" && manifest.display === "standalone" && manifest.theme_color === "#000000", "manifest");
   assert(manifest.icons.some((i) => i.purpose === "maskable") && manifest.icons.some((i) => String(i.src).includes("icon-512")), "manifest icons");
   const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
-  assert(sw.includes('plco-v1.14.3') && sw.includes("SKIP_WAITING") && sw.includes("icon-maskable-512.png") && sw.includes("res.ok"), "service worker cache");
+  assert(sw.includes('plco-v1.14.4') && sw.includes("SKIP_WAITING") && sw.includes("icon-maskable-512.png") && sw.includes("res.ok"), "service worker cache");
   const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
   assert(html.includes("apple-touch-icon") && html.includes("viewport-fit=cover") && html.includes("apple-mobile-web-app-capable"), "install meta");
 

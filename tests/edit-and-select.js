@@ -18,6 +18,7 @@ async function boot(page, width, height, mobile) {
   await page.evaluate(() => {
     localStorage.clear();
     localStorage.setItem("plco.helpHintSeen", "1");
+    localStorage.setItem("plco.menuExplain", "0");
   });
   await page.reload({ waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => window.PLC && document.getElementById("appVersion"));

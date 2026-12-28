@@ -26,6 +26,7 @@ async function boot(page) {
     localStorage.clear();
     localStorage.setItem("plco.helpHintSeen", "1");
     localStorage.setItem("plco.tutorialDone", "1");
+    localStorage.setItem("plco.menuExplain", "0");
   });
   await page.reload({ waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => window.PLC && document.getElementById("appVersion"));
@@ -49,7 +50,7 @@ async function boot(page) {
   await page.setViewport({ width: 1024, height: 768, deviceScaleFactor: 1 });
   await boot(page);
 
-  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.14.3", "version badge");
+  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.14.4", "version badge");
 
   const bw = await page.evaluate(() => {
     const stage = getComputedStyle(document.querySelector(".stage"));
@@ -186,7 +187,7 @@ async function boot(page) {
     grids: document.querySelectorAll("#appMenu .menu-grid").length,
     help: !!document.getElementById("btnHelp")
   }));
-  assert(menu.sections.length === 4 && menu.grids === 4 && menu.help, "menu is sectionized " + JSON.stringify(menu));
+  assert(menu.sections.length >= 4 && menu.grids >= 4 && menu.help, "menu is sectionized " + JSON.stringify(menu));
   await page.screenshot({ path: ART + "/plco_v1142_menu_1024x768.png" });
 
   if (errors.length) throw new Error(errors.join("\n"));

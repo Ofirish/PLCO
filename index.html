@@ -797,6 +797,14 @@ body.dragging .trash { display: flex; }
   overflow: auto;
 }
 .modal-back.open { display: flex; align-items: flex-start; justify-content: center; }
+#menuExplainBack { z-index: 84; }
+.menu-explain { width: min(720px, 100%); }
+.menu-explain h2 { margin: 0 0 10px; font-size: 1.45rem; }
+.menu-explain-body { font-size: 1.15rem; line-height: 1.45; margin: 0 0 12px; }
+.menu-explain .modal-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.menu-explain .modal-actions button { min-height: 48px; min-width: 140px; font-size: 1.15rem; font-weight: 800; }
+.menu-explain-opt { display: flex; align-items: center; gap: 8px; margin-top: 12px; min-height: 44px; }
+.menu-explain-opt input { width: 28px; height: 28px; }
 .modal {
   width: min(920px, 100%);
   max-height: calc(100dvh - 24px);
@@ -1333,7 +1341,7 @@ html.standalone .app, body.standalone .app {
 <div class="app">
   <header class="app-header">
     <h1 id="appTitle">PLCO</h1>
-    <button type="button" class="app-version" id="appVersion" title="בדוק עדכונים" aria-label="בדוק עדכונים">v1.14.3</button>
+    <button type="button" class="app-version" id="appVersion" title="בדוק עדכונים" aria-label="בדוק עדכונים">v1.14.4</button>
     <div class="header-actions" id="headerActions">
       <button type="button" id="btnRun" class="run-btn primary">Run</button>
       <button type="button" id="btnStep">Step</button>
@@ -1402,6 +1410,12 @@ html.standalone .app, body.standalone .app {
         <button type="button" id="btnPrint">הדפסה</button>
         <button type="button" id="btnInstall">התקן אפליקציה</button>
         <button type="button" id="btnClear" class="danger">נקה הכל</button>
+      </div>
+    </section>
+    <section class="menu-section" aria-labelledby="menuSettingsTitle">
+      <h3 id="menuSettingsTitle">הגדרות</h3>
+      <div class="menu-grid">
+        <button type="button" id="btnExplainToggle">הסבר לפני הפעלה: פעיל</button>
       </div>
     </section>
   </div>
@@ -1495,6 +1509,18 @@ html.standalone .app, body.standalone .app {
 <div class="modal-back" id="modalBack" hidden>
   <div class="modal" id="modal" role="dialog" aria-modal="true"></div>
 </div>
+<div class="modal-back" id="menuExplainBack" hidden>
+  <div class="modal menu-explain" id="menuExplainModal" role="dialog" aria-modal="true" aria-labelledby="menuExplainTitle">
+    <h2 id="menuExplainTitle"></h2>
+    <p id="menuExplainPrimary" class="menu-explain-body"></p>
+    <p id="menuExplainSecondary" class="menu-explain-body explain-alt"></p>
+    <div class="modal-actions">
+      <button type="button" class="primary" id="menuExplainRun">הפעל</button>
+      <button type="button" id="menuExplainCancel">ביטול</button>
+    </div>
+    <label class="menu-explain-opt"><input type="checkbox" id="menuExplainHide"> <span id="menuExplainHideLabel">אל תציג הסבר לפני הפעלה</span></label>
+  </div>
+</div>
 <div class="add-menu" id="addMenu" hidden></div>
 <div class="elem-menu" id="elemMenu" hidden></div>
 <datalist id="tagChoices"></datalist>
@@ -1557,7 +1583,7 @@ html.standalone .app, body.standalone .app {
   /* Constants and helpers                                               */
   /* ------------------------------------------------------------------ */
   const STORAGE_KEY = "plco.design.v1";
-  const APP_VERSION = "v1.14.3";
+  const APP_VERSION = "v1.14.4";
   const HELP_HINT_KEY = "plco.helpHintSeen";
   const LIST_KEY = "plco.elemListOpen";
   const PALETTE_KEY = "plco.paletteOpen";
@@ -7525,6 +7551,207 @@ html.standalone .app, body.standalone .app {
   /* ------------------------------------------------------------------ */
   /* Events                                                              */
   /* ------------------------------------------------------------------ */
+  const MENU_EXPLAIN_KEY = "plco.menuExplain";
+  let menuExplainBypass = false;
+  let pendingMenuButton = null;
+
+  const MENU_EXPLAIN = {
+    btnMenuLadder: {
+      en: ["Ladder", "Shows the ladder diagram: power rails, contacts, and coils. This is the main view for building and watching a PLC program scan from left to right."],
+      he: ["סולם", "מציג את תרשים הסולם: פסי מתח, מגעים וסלילים. זו התצוגה הראשית לבנייה ולמעקב אחרי סריקת תוכנית הבקר משמאל לימין."]
+    },
+    btnGates: {
+      en: ["Gates", "Draws the selected logic as AND, OR, and NOT gates. Use it to see the same rung as a Boolean circuit and to compare IEC and ANSI symbols."],
+      he: ["שערים", "מצייר את הלוגיקה כשערי AND, OR ו־NOT. כך רואים את אותו שלב כמעגל בוליאני ומשווים בין סימני IEC ו־ANSI."]
+    },
+    btnMenuSt: {
+      en: ["Structured Text", "Translates the ladder into IEC 61131-3 Structured Text with IF / END_IF. It helps connect the drawing to the written PLC language."],
+      he: ["טקסט מובנה", "מתרגם את הסולם לטקסט מובנה של IEC 61131-3 עם IF / END_IF. כך מחברים בין התרשים לשפת הכתיבה של הבקר."]
+    },
+    btnPlantToggle: {
+      en: ["Machine view", "Shows the lamps, motors, valves, and other devices driven by output coils. Turn outputs on in the simulator and watch the machine respond."],
+      he: ["תצוגת מכונה", "מציגה נורות, מנועים, שסתומים והתקנים אחרים שסלילי היציאה מפעילים. הפעילו יציאות בסימולטור וראו את המכונה מגיבה."]
+    },
+    btnTiming: {
+      en: ["Timing Diagram", "Plots selected tags over successive scans, like a logic analyzer. It is the clearest way to see timers, seals, and pulses change over time."],
+      he: ["דיאגרמת תזמון", "משרטטת תגים נבחרים לאורך סריקות, כמו מנתח לוגי. זו הדרך הברורה לראות טיימרים, אטימות ופעימות משתנים בזמן."]
+    },
+    btnFullscreen: {
+      en: ["Full screen", "Expands PLCO to fill the display so the ladder and controls are easier to read on a tablet. Tap again to leave full screen."],
+      he: ["מסך מלא", "מרחיב את PLCO על כל התצוגה כדי שהסולם והבקרות יהיו קריאים יותר בטאבלט. הקישו שוב כדי לצאת ממסך מלא."]
+    },
+    btnTheme: {
+      en: ["Theme", "Switches the colors: Black & White, CRT Green, or Neon Blue. Pick the contrast that is easiest for you to read."],
+      he: ["ערכת נושא", "מחליפה צבעים: שחור-לבן, ירוק CRT או כחול ניאון. בחרו את הניגודיות שהכי נוחה לקריאה."]
+    },
+    btnLang: {
+      en: ["Language", "Switches the interface between Hebrew and English. The ladder itself stays left-to-right, as PLC drawings do."],
+      he: ["שפה", "מחליפה את הממשק בין עברית לאנגלית. תרשים הסולם עצמו נשאר משמאל לימין, כמו בשרטוטי בקר."]
+    },
+    btnSpeed: {
+      en: ["Scan speed", "Slows the scan so you can watch power move through contacts, timers, and seals. Step-by-step mode advances only when you press Step."],
+      he: ["מהירות סריקה", "מאטה את הסריקה כדי לראות את המתח עובר במגעים, בטיימרים ובאטימות. במצב צעד התוכנית מתקדמת רק בלחיצה על צעד."]
+    },
+    btnWatch: {
+      en: ["Watch", "Opens a short list of tags you chose to follow. Use it when the Variables panel is too large and you only need a few live values."],
+      he: ["מעקב", "פותח רשימה קצרה של תגים שבחרתם לעקוב אחריהם. שימושי כשלוח המשתנים גדול וצריך רק כמה ערכים חיים."]
+    },
+    btnForces: {
+      en: ["Forces", "Turns forcing on or off. A forced input stays at the value you chose even if the switch changes, which is useful for testing one condition."],
+      he: ["כפייה", "מדליקה או מכבה כפייה. כניסה כפויה נשארת בערך שבחרתם גם אם המתג משתנה, וזה עוזר לבדוק תנאי אחד."]
+    },
+    btnClearForces: {
+      en: ["Clear forces", "Removes every force so inputs and outputs follow the real switches and the ladder again."],
+      he: ["נקה כפיות", "מסירה כל כפייה, כך שהכניסות והיציאות חוזרות לעקוב אחרי המתגים והסולם."]
+    },
+    btnXref: {
+      en: ["Cross-Reference", "Finds every rung that reads or writes a tag and highlights those elements. Use it to see where a bit is used before you rename or delete it."],
+      he: ["הפניות צולבות", "מוצאת כל שלב שקורא או כותב תג ומדגישה את הרכיבים. כך רואים איפה סיבית בשימוש לפני שינוי שם או מחיקה."]
+    },
+    btnWiring: {
+      en: ["Wiring", "Shows SOURCE and SINK field wiring for the inputs and outputs. It connects the ladder tags to how a real panel is wired."],
+      he: ["חיווט", "מציג חיווט שטח SOURCE ו־SINK לכניסות וליציאות. כך מחברים את תגי הסולם לאופן שבו לוח אמיתי מחווט."]
+    },
+    btnLogic: {
+      en: ["Truth table", "Builds a truth table and Boolean expression for the outputs. Change inputs and see which combinations turn each output on."],
+      he: ["טבלת אמת", "בונה טבלת אמת וביטוי בוליאני ליציאות. שנו כניסות וראו אילו צירופים מדליקים כל יציאה."]
+    },
+    btnBool: {
+      en: ["Boolean to ladder", "Turns a Boolean expression into ladder contacts and coils. It is a bridge from a written equation to a PLC rung."],
+      he: ["בוליאני לסולם", "הופך ביטוי בוליאני למגעים וסלילים בסולם. זה גשר ממשוואה כתובה אל שלב בבקר."]
+    },
+    btnExam: {
+      en: ["Exam practice", "Loads practice circuits and checks whether your ladder matches the required function. Use it to prepare for PLC drawing questions."],
+      he: ["תרגול מבחן", "טוען מעגלי תרגול ובודק אם הסולם שלכם תואם את הפונקציה הנדרשת. מתאים להכנה לשאלות שרטוט בקר."]
+    },
+    btnErrors: {
+      en: ["Errors", "Lists problems that can stop a clean scan, such as a missing tag, a double coil, or divide-by-zero. Fix these before you trust the simulation."],
+      he: ["שגיאות", "מציגה בעיות שעלולות לפגוע בסריקה, כמו תג חסר, סליל כפול או חלוקה באפס. תקנו אותן לפני שסומכים על הסימולציה."]
+    },
+    btnElemList: {
+      en: ["Elements", "Opens a list of every element on the canvas. Tap a row to jump to that contact, coil, or block."],
+      he: ["רכיבים", "פותח רשימה של כל רכיב על הבד. הקישו על שורה כדי לקפוץ למגע, לסליל או לבלוק."]
+    },
+    btnMute: {
+      en: ["Mute sound", "Turns the buzzer beep on or off. The ladder still runs; only the sound is silenced."],
+      he: ["השתק", "מדליק או מכבה את צפצוף הזמזם. הסולם ממשיך לרוץ; רק הצליל מושתק."]
+    },
+    btnResetCircuit: {
+      en: ["Reset Circuit", "Clears the scan counter and run time only. Timers, counters, inputs, and latches keep their values."],
+      he: ["איפוס מעגל", "מנקה רק את מונה הסריקות וזמן הריצה. טיימרים, מונים, כניסות ונעילות שומרים על הערכים שלהם."]
+    },
+    btnTemplates: {
+      en: ["Templates", "Loads a ready teaching circuit, such as a motor seal-in, a timer, or a counter. Press Run and use the inputs to see the idea work."],
+      he: ["תבניות", "טוען מעגל לימוד מוכן, כמו אטימת מנוע, טיימר או מונה. לחצו הרצה והשתמשו בכניסות כדי לראות את הרעיון עובד."]
+    },
+    btnSchool: {
+      en: ["Code School", "Opens short graded lessons. Build the rung, then check it. Progress is saved in this browser."],
+      he: ["בית ספר לקוד", "פותח שיעורים קצרים עם בדיקה. בנו את השלב ואז בדקו אותו. ההתקדמות נשמרת בדפדפן."]
+    },
+    btnTutorial: {
+      en: ["Tutorial", "Replays the first-run tour of the top bar, ladder, palette, bottom tabs, and menu."],
+      he: ["מדריך היכרות", "מפעיל שוב את סיור ההיכרות על הסרגל העליון, הסולם, הפלטה, הלשוניות והתפריט."]
+    },
+    btnGlossary: {
+      en: ["Glossary", "Explains each PLC instruction in plain language, with a typical use. Search when a symbol on the ladder is unfamiliar."],
+      he: ["מילון", "מסביר כל פקודת בקר בשפה פשוטה, עם שימוש טיפוסי. חפשו כשסמל על הסולם אינו מוכר."]
+    },
+    btnHelp: {
+      en: ["Help", "Opens the longer guide: how to build a rung, run the scan, edit elements, and use the keyboard."],
+      he: ["עזרה", "פותח את המדריך הארוך: איך בונים שלב, מריצים סריקה, עורכים רכיבים ומשתמשים במקלדת."]
+    },
+    btnSave: {
+      en: ["Save", "Writes the current design to this browser now. PLCO also auto-saves, and Save confirms that the latest edit is stored."],
+      he: ["שמירה", "כותב את התכנון הנוכחי לדפדפן עכשיו. PLCO שומר גם אוטומטית, ושמירה מאשרת שהעריכה האחרונה נשמרה."]
+    },
+    btnExport: {
+      en: ["Export", "Downloads the design as a JSON file you can keep or open on another device."],
+      he: ["ייצוא", "מוריד את התכנון כקובץ JSON שאפשר לשמור או לפתוח במכשיר אחר."]
+    },
+    btnImport: {
+      en: ["Import", "Loads a PLCO JSON file after checking it. The imported rungs and tags replace the design on screen."],
+      he: ["ייבוא", "טוען קובץ JSON של PLCO אחרי בדיקה. השלבים והתגים המיובאים מחליפים את התכנון שעל המסך."]
+    },
+    btnShare: {
+      en: ["Share", "Puts the whole design in a link and draws a QR code. Another phone or tablet can open the same circuit."],
+      he: ["שיתוף", "שם את כל התכנון בקישור ומצייר קוד QR. טלפון או טאבלט אחר יכולים לפתוח את אותו מעגל."]
+    },
+    btnExportPng: {
+      en: ["PNG", "Saves a picture of the ladder summary so you can paste it into notes or a report."],
+      he: ["PNG", "שומר תמונה של סיכום הסולם כדי להדביק אותה ברשימות או בדוח."]
+    },
+    btnExportSvg: {
+      en: ["SVG", "Saves the ladder summary as a scalable drawing that stays sharp when you zoom or print."],
+      he: ["SVG", "שומר את סיכום הסולם כשרטוט שניתן להגדלה ונשאר חד בהגדלה או בהדפסה."]
+    },
+    btnPrint: {
+      en: ["Print", "Opens the print view of the ladder so you can put the rungs on paper."],
+      he: ["הדפסה", "פותח את תצוגת ההדפסה של הסולם כדי להעביר את השלבים לנייר."]
+    },
+    btnInstall: {
+      en: ["Install App", "Installs PLCO on the home screen so it opens offline, like an app. If the browser cannot install directly, a short guide appears."],
+      he: ["התקן אפליקציה", "מתקין את PLCO במסך הבית כדי שייפתח בלי רשת, כמו אפליקציה. אם הדפדפן לא יכול להתקין ישירות, מופיע מדריך קצר."]
+    },
+    btnClear: {
+      en: ["Clear All", "Asks for confirmation, then removes every rung and variable. Use it to start a blank program. This cannot be undone after you confirm."],
+      he: ["נקה הכל", "מבקש אישור ואז מוחק כל שלב ומשתנה. השתמשו בזה כדי להתחיל תוכנית ריקה. אחרי האישור אי אפשר לבטל."]
+    }
+  };
+
+  function menuExplainEnabled() {
+    try { return localStorage.getItem(MENU_EXPLAIN_KEY) !== "0"; } catch (e) { return true; }
+  }
+  function setMenuExplain(on) {
+    try { localStorage.setItem(MENU_EXPLAIN_KEY, on ? "1" : "0"); } catch (e) { /* ignore */ }
+    updateExplainToggle();
+  }
+  function updateExplainToggle() {
+    const btn = $("btnExplainToggle");
+    if (!btn) return;
+    const on = menuExplainEnabled();
+    btn.textContent = state.lang === "he"
+      ? ("הסבר לפני הפעלה: " + (on ? "פעיל" : "כבוי"))
+      : ("Explain menu items: " + (on ? "ON" : "OFF"));
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+    if ($("menuSettingsTitle")) $("menuSettingsTitle").textContent = state.lang === "he" ? "הגדרות" : "Settings";
+  }
+  function closeMenuExplain() {
+    pendingMenuButton = null;
+    if ($("menuExplainBack")) {
+      $("menuExplainBack").hidden = true;
+      $("menuExplainBack").classList.remove("open");
+    }
+    if (typeof renderInstallChip === "function") renderInstallChip();
+  }
+  function openMenuExplain(btn) {
+    const info = MENU_EXPLAIN[btn.id];
+    pendingMenuButton = btn;
+    closeAppMenu();
+    const primary = state.lang === "he" ? "he" : "en";
+    const secondary = primary === "he" ? "en" : "he";
+    const title = info ? info[primary][0] : (btn.textContent || btn.id);
+    $("menuExplainTitle").textContent = title;
+    $("menuExplainPrimary").textContent = info ? info[primary][1] : "";
+    $("menuExplainSecondary").textContent = info ? (info[secondary][0] + " — " + info[secondary][1]) : "";
+    $("menuExplainRun").textContent = state.lang === "he" ? "הפעל" : "Execute";
+    $("menuExplainCancel").textContent = state.lang === "he" ? "ביטול" : "Cancel";
+    $("menuExplainHideLabel").textContent = state.lang === "he" ? "אל תציג הסבר לפני הפעלה" : "Don't show explanations before running";
+    $("menuExplainHide").checked = false;
+    $("menuExplainBack").hidden = false;
+    $("menuExplainBack").classList.add("open");
+    if (typeof renderInstallChip === "function") renderInstallChip();
+  }
+  function runPendingMenuAction() {
+    const btn = pendingMenuButton;
+    const hide = $("menuExplainHide") && $("menuExplainHide").checked;
+    closeMenuExplain();
+    if (hide) setMenuExplain(false);
+    if (!btn) return;
+    menuExplainBypass = true;
+    btn.click();
+    menuExplainBypass = false;
+  }
+
   function bindUi() {
     if ($("appVersion")) $("appVersion").onclick = () => { checkForUpdates(); };
     if ($("btnUpdateNow")) $("btnUpdateNow").onclick = () => { applyAppUpdate(); };
@@ -7544,7 +7771,29 @@ html.standalone .app, body.standalone .app {
     });
     $("btnResetCircuit").addEventListener("pointerleave", hideTip);
     $("btnHelp").onclick = () => { closeAppMenu(); dismissHelpHint(); openHelp(); };
-    $("appMenu").addEventListener("click", (ev) => { if (ev.target.closest("button")) closeAppMenu(); });
+    $("appMenu").addEventListener("click", (ev) => {
+      const btn = ev.target.closest("button");
+      if (!btn) return;
+      if (btn.id !== "btnExplainToggle" && menuExplainEnabled() && !menuExplainBypass) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        ev.stopImmediatePropagation();
+        openMenuExplain(btn);
+        return;
+      }
+      closeAppMenu();
+    }, true);
+    if ($("btnExplainToggle")) $("btnExplainToggle").onclick = () => {
+      setMenuExplain(!menuExplainEnabled());
+    };
+    if ($("menuExplainRun")) $("menuExplainRun").onclick = () => runPendingMenuAction();
+    if ($("menuExplainCancel")) $("menuExplainCancel").onclick = () => closeMenuExplain();
+    if ($("menuExplainBack")) $("menuExplainBack").addEventListener("click", (ev) => {
+      if (ev.target.id === "menuExplainBack") closeMenuExplain();
+    });
+    if ($("menuExplainHide")) $("menuExplainHide").addEventListener("change", () => {
+      if ($("menuExplainHide").checked) setMenuExplain(false);
+    });
     window.addEventListener("pointerdown", (ev) => { state.lastPointerType = ev.pointerType || "mouse"; }, true);
     if (window.visualViewport) {
       window.visualViewport.addEventListener("resize", fitOverlayToViewport);
@@ -7748,7 +7997,7 @@ html.standalone .app, body.standalone .app {
 
     window.addEventListener("keydown", (ev) => {
       if (isTypingTarget(ev.target)) {
-        if (ev.key === "Escape") { closeModal(); closeAddMenu(); closeElemMenu(); closeStudy(); hideTip(); }
+        if (ev.key === "Escape") { closeMenuExplain(); closeModal(); closeAddMenu(); closeElemMenu(); closeStudy(); hideTip(); }
         return;
       }
       if (ev.key === "+" || ev.key === "=" || ev.code === "NumpadAdd") { ev.preventDefault(); markManualZoom(); zoomAt(innerWidth / 2, innerHeight / 2, state.zoom * 1.15); }
@@ -7756,7 +8005,7 @@ html.standalone .app, body.standalone .app {
       if (ev.key === "0") { state.userZoomed = false; fitView(true); }
       if (ev.key === " ") { ev.preventDefault(); state.running = !state.running; applyChrome(); }
       if (ev.key === ".") { scanOnce(SCAN_MS); renderLive(); }
-      if (ev.key === "Escape") { closeModal(); closeAddMenu(); closeElemMenu(); closeStudy(); hideTip(); }
+      if (ev.key === "Escape") { closeMenuExplain(); closeModal(); closeAddMenu(); closeElemMenu(); closeStudy(); hideTip(); }
       if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "z" && !ev.shiftKey) { ev.preventDefault(); undoEdit(); return; }
       if ((ev.ctrlKey || ev.metaKey) && (ev.key.toLowerCase() === "y" || (ev.key.toLowerCase() === "z" && ev.shiftKey))) { ev.preventDefault(); redoEdit(); return; }
       if (ev.key === "Delete" && state.selected) { beginEdit(); removeElem(state.selected.id); autosave(); renderAll(); showDeleteToast(); }
@@ -7839,6 +8088,7 @@ html.standalone .app, body.standalone .app {
     if ($("menuToolsTitle")) $("menuToolsTitle").textContent = t("menuTools");
     if ($("menuLearnTitle")) $("menuLearnTitle").textContent = t("menuLearn");
     if ($("menuFileTitle")) $("menuFileTitle").textContent = t("menuFile");
+    if (typeof updateExplainToggle === "function") updateExplainToggle();
     if ($("explainTitle")) $("explainTitle").textContent = t("explanations");
     if ($("timingTitle")) $("timingTitle").textContent = t("timing");
     if ($("installChipBtn")) $("installChipBtn").textContent = t("installApp");
@@ -8513,7 +8763,7 @@ html.standalone .app, body.standalone .app {
     openInstallGuide();
   }
   function installChipBlocked() {
-    const ids = ["appMenu", "modalBack", "studyPanel", "timingBack", "watchPanel", "tutorial", "varBack"];
+    const ids = ["appMenu", "modalBack", "menuExplainBack", "studyPanel", "timingBack", "watchPanel", "tutorial", "varBack"];
     return ids.some((id) => $(id) && !$(id).hidden);
   }
   function renderInstallChip() {

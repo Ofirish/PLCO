@@ -30,6 +30,7 @@ function rgb(value) {
     localStorage.clear();
     localStorage.setItem("plco.helpHintSeen", "1");
     localStorage.setItem("plco.tutorialDone", "1");
+    localStorage.setItem("plco.menuExplain", "0");
   });
   await page.reload({ waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => window.PLC);
@@ -38,7 +39,7 @@ function rgb(value) {
     window.PLC.setTheme("bw");
     window.PLC.loadTemplate(2);
   });
-  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.14.3", "version");
+  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.14.4", "version");
 
   const coil = await page.evaluate(() => {
     const node = [...document.querySelectorAll("#world .elem")].find((n) => n.innerText.includes("Motor"));
