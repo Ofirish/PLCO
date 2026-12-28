@@ -576,6 +576,17 @@ body.edit-mode .stage { outline: 3px solid var(--line); outline-offset: -3px; }
 [data-theme="bw"] body.edit-mode .stage { outline-color: #ffffff; }
 [data-theme="bw"] #editBadge { background: #000000; color: #ffffff; border-color: #ffffff; }
 [data-theme="bw"] #btnEditMode[aria-pressed="true"] { background: #ffffff; color: #000000; outline-color: #ffffff; }
+.elem.bit-on { box-shadow: inset 0 0 0 2px var(--hot); }
+.elem .meta.bit-state { font-weight: 800; }
+[data-theme="bw"] .elem.bit-on { box-shadow: inset 0 0 0 2px #ffffff; }
+body:not(.plc-running) .device.on .rotor,
+body:not(.plc-running) .device.on .glow,
+body:not(.plc-running) .device.on .wave,
+body:not(.plc-running) .device.on .heat,
+body:not(.plc-running) .device.on .plunger,
+body:not(.plc-running) .belt.run,
+body:not(.plc-running) .tank-liquid.flow::after,
+body:not(.plc-running) .conveyor-scene.run .bottle { animation: none !important; }
 .elem .sym { font-weight: 900; font-size: 1.28rem; letter-spacing: .04em; }
 .elem .tag { font-size: 1.08rem; font-weight: 700; max-width: 200px; overflow-wrap: anywhere; }
 .elem .meta { font-size: 1.02rem; color: var(--muted); text-align: center; overflow-wrap: anywhere; }
@@ -1376,7 +1387,7 @@ html.standalone .app, body.standalone .app {
 <div class="app">
   <header class="app-header">
     <h1 id="appTitle">PLCO</h1>
-    <button type="button" class="app-version" id="appVersion" title="בדוק עדכונים" aria-label="בדוק עדכונים">v1.14.8</button>
+    <button type="button" class="app-version" id="appVersion" title="בדוק עדכונים" aria-label="בדוק עדכונים">v1.14.9</button>
     <div class="header-actions" id="headerActions">
       <button type="button" id="btnRun" class="run-btn primary">Run</button>
       <button type="button" id="btnStep">Step</button>
@@ -1621,7 +1632,7 @@ html.standalone .app, body.standalone .app {
   /* Constants and helpers                                               */
   /* ------------------------------------------------------------------ */
   const STORAGE_KEY = "plco.design.v1";
-  const APP_VERSION = "v1.14.8";
+  const APP_VERSION = "v1.14.9";
   const HELP_HINT_KEY = "plco.helpHintSeen";
   const LIST_KEY = "plco.elemListOpen";
   const PALETTE_KEY = "plco.paletteOpen";
@@ -2652,6 +2663,7 @@ html.standalone .app, body.standalone .app {
     updateLevelSensors();
     scanProgram(dt);
     applyForces();
+    holdScannedOutputs();
     updatePlantPhysics(dt);
     beepBuzzers();
     state.scanCount += 1;
@@ -3814,6 +3826,7 @@ html.standalone .app, body.standalone .app {
     state.selectedRung = state.rungs[0] ? state.rungs[0].id : null;
     state.scanCount = 0;
     state.running = false;
+    state.heldOutputs = {};
     state.tankLevel = Number(id) === 20 ? 20 : 50;
     state.examId = tpl.exam ? tpl.id : null;
     if (tpl.wiring) {
@@ -3848,6 +3861,7 @@ html.standalone .app, body.standalone .app {
     $("btnRun").textContent = state.running ? t("pause") : t("run");
     $("btnRun").classList.toggle("is-paused", !state.running);
     $("btnRun").setAttribute("aria-pressed", state.running ? "true" : "false");
+    document.body.classList.toggle("plc-running", !!state.running);
     $("btnStep").textContent = t("step");
     if ($("btnResetCircuit")) {
       $("btnResetCircuit").textContent = t("resetCircuit");
@@ -4266,7 +4280,12 @@ html.standalone .app, body.standalone .app {
     node.innerHTML = "<div class='sym'></div><div class='tag'></div><div class='meta'></div>";
     node.querySelector(".sym").textContent = symbolOf(el.type);
     node.querySelector(".tag").textContent = el.tag || el.dest || t("noTag");
+    if (!meta && tag && tag.type === "BOOL") meta = tag.value ? t("on") : t("off");
     node.querySelector(".meta").textContent = meta;
+    if (tag && tag.type === "BOOL") {
+      node.querySelector(".meta").classList.add("bit-state");
+      node.classList.toggle("bit-on", !!tag.value);
+    }
     const liveTag = tagByName(el.tag);
     if (liveTag && liveTag.forced) {
       const fb = document.createElement("span");
@@ -4637,8 +4656,15 @@ html.standalone .app, body.standalone .app {
       if (ov) { ov.hidden = !tag.ov; ov.classList.toggle("on", !!tag.ov); }
       if (un) { un.hidden = !tag.un; un.classList.toggle("on", !!tag.un); }
     }
+    if (tag && tag.type === "BOOL") {
+      node.classList.toggle("bit-on", !!tag.value);
+      if (meta && !TIMERS.has(el.type) && el.type !== "CTU" && el.type !== "CTD" && !CMP.has(el.type) && !MATH.has(el.type)) {
+        meta.textContent = tag.value ? t("on") : t("off");
+        meta.classList.add("bit-state");
+      }
+    }
     const mini = node.querySelector(".device-mini");
-    if (mini && tag) mini.classList.toggle("on", !!tag.value);
+    if (mini && tag) mini.classList.toggle("on", plantOutputOn(tag));
   }
 
   function updateLadderLive() {
@@ -4908,11 +4934,25 @@ html.standalone .app, body.standalone .app {
     updatePlantLive();
   }
 
+  function holdScannedOutputs() {
+    state.heldOutputs = state.heldOutputs || {};
+    state.tags.forEach((tg) => {
+      if (tg.type === "BOOL" && (tg.control === "lamp" || isOutputTag(tg))) state.heldOutputs[tg.name] = !!tg.value;
+    });
+  }
+  function plantOutputOn(tag) {
+    if (!tag) return false;
+    if (!state.running) {
+      if (state.heldOutputs && Object.prototype.hasOwnProperty.call(state.heldOutputs, tag.name)) return !!state.heldOutputs[tag.name];
+      return false;
+    }
+    return !!tag.value;
+  }
   function updatePlantLive() {
     document.querySelectorAll("[data-device]").forEach((node) => {
       const tag = tagByName(node.dataset.device);
       if (!tag) return;
-      const on = !!tag.value;
+      const on = plantOutputOn(tag);
       if (node.classList.contains("device") || node.classList.contains("plant-card")) node.classList.toggle("on", on);
       node.querySelectorAll(".device").forEach((d) => d.classList.toggle("on", on));
     });
@@ -4921,7 +4961,8 @@ html.standalone .app, body.standalone .app {
       ["Red", "Yellow", "Green"].forEach((name) => {
         const bulb = tl.querySelector("[data-aspect='" + name + "']");
         if (bulb) {
-          const on = getBool(name);
+          const tag = tagByName(name);
+          const on = tag ? plantOutputOn(tag) : false;
           bulb.classList.toggle("on", on);
           bulb.style.background = on ? bulb.style.color : "#222";
         }
@@ -4930,14 +4971,15 @@ html.standalone .app, body.standalone .app {
     const liquid = document.querySelector(".tank-liquid");
     if (liquid) {
       liquid.style.height = state.tankLevel + "%";
-      liquid.classList.toggle("flow", getBool("Fill") || getBool("Drain"));
+      liquid.classList.toggle("flow", state.running && (getBool("Fill") || getBool("Drain")));
     }
     const conv = document.querySelector("[data-scene='conveyor']");
     if (conv) {
-      conv.classList.toggle("run", getBool("Conveyor"));
-      conv.classList.toggle("divert", getBool("Diverter"));
+      const conveyorOn = state.running && getBool("Conveyor");
+      conv.classList.toggle("run", conveyorOn);
+      conv.classList.toggle("divert", state.running && getBool("Diverter"));
       const belt = conv.querySelector(".belt");
-      if (belt) belt.classList.toggle("run", getBool("Conveyor"));
+      if (belt) belt.classList.toggle("run", conveyorOn);
     }
   }
 
@@ -5116,17 +5158,25 @@ html.standalone .app, body.standalone .app {
   }
   function refreshLadderAfterToggle() {
     applyForces();
-    scanProgram(0);
-    applyForces();
+    if (state.running) {
+      scanProgram(0);
+      applyForces();
+      holdScannedOutputs();
+    }
     renderLive();
   }
   function toggleElemBool(el) {
     const tag = elemBoolTag(el);
     if (!tag) return false;
+    const outputTap = el.type === "OTE" || el.type === "SET" || el.type === "RST";
+    if (!state.running && outputTap) {
+      markInteract();
+      renderLive();
+      return true;
+    }
     const current = (state.forcesEnabled && tag.forced) ? !!tag.forceValue : !!tag.value;
     const next = !current;
-    const outputTap = el.type === "OTE" || el.type === "SET" || el.type === "RST";
-    if (outputTap || (state.forcesEnabled && tag.forced)) {
+    if (state.running && (outputTap || (state.forcesEnabled && tag.forced))) {
       tag.forced = true;
       tag.forceValue = next;
       state.forcesEnabled = true;
@@ -7962,7 +8012,12 @@ html.standalone .app, body.standalone .app {
     if ($("btnUpdateDismiss")) $("btnUpdateDismiss").onclick = () => { $("updateToast").hidden = true; };
     $("btnLang").onclick = () => { state.lang = state.lang === "en" ? "he" : "en"; autosave(); renderAll(); };
     $("btnTheme").onclick = () => { state.theme = THEME_NEXT[state.theme] || "bw"; autosave(); renderAll(); };
-    $("btnRun").onclick = () => { state.running = !state.running; applyChrome(); };
+    $("btnRun").onclick = () => {
+      state.running = !state.running;
+      if (!state.running) holdScannedOutputs();
+      applyChrome();
+      renderLive();
+    };
     $("btnStep").onclick = () => { scanOnce(SCAN_MS); renderLive(); };
     $("btnResetCircuit").onclick = () => { resetCircuitStats(); };
     $("btnResetCircuit").addEventListener("pointerenter", (ev) => {
@@ -8214,7 +8269,13 @@ html.standalone .app, body.standalone .app {
       if (ev.key === "+" || ev.key === "=" || ev.code === "NumpadAdd") { ev.preventDefault(); markManualZoom(); zoomAt(innerWidth / 2, innerHeight / 2, state.zoom * 1.15); }
       if (ev.key === "-" || ev.code === "NumpadSubtract") { ev.preventDefault(); markManualZoom(); zoomAt(innerWidth / 2, innerHeight / 2, state.zoom / 1.15); }
       if (ev.key === "0") { state.userZoomed = false; fitView(true); }
-      if (ev.key === " ") { ev.preventDefault(); state.running = !state.running; applyChrome(); }
+      if (ev.key === " ") {
+        ev.preventDefault();
+        state.running = !state.running;
+        if (!state.running) holdScannedOutputs();
+        applyChrome();
+        renderLive();
+      }
       if (ev.key === ".") { scanOnce(SCAN_MS); renderLive(); }
       if (ev.key === "Escape") { closeMenuExplain(); closeModal(); closeAddMenu(); closeElemMenu(); closeStudy(); hideTip(); }
       if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "z" && !ev.shiftKey) { ev.preventDefault(); undoEdit(); return; }
