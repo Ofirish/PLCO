@@ -211,7 +211,7 @@ header h1 {
   font-weight: 700;
 }
 .status-banner.show { display: block; height: auto; padding: 4px 10px; border-bottom: 2px solid var(--warn); }
-.status-banner.ok { background: #0d2a16; color: #c8ffd8; border-color: var(--ok); }
+.status-banner.ok { background: var(--bg2); color: var(--ink); border-color: var(--ok); }
 .workspace {
   display: grid;
   grid-template-columns: auto 1fr;
@@ -393,9 +393,9 @@ header h1 {
 .pbtn.held, .pbtn:active {
   transform: translateY(3px);
   border-color: var(--hot);
-  background: radial-gradient(circle at 30% 30%, #9dffb8, #1d7a3a 70%);
+  background: radial-gradient(circle at 30% 30%, var(--hot), var(--line-dim) 70%);
   box-shadow: var(--hot-glow);
-  color: #041208;
+  color: var(--bg);
 }
 .num-row { display: flex; gap: 8px; align-items: center; }
 .num-row input, .tag-card input[type="text"], .tag-card input[type="number"], .inspector input, .inspector select {
@@ -404,7 +404,7 @@ header h1 {
   padding: 8px 10px;
   border-radius: 10px;
   border: 2px solid var(--line-dim);
-  background: #050705;
+  background: var(--bg2);
   color: var(--ink);
 }
 .lamp-row { display: flex; align-items: center; gap: 10px; }
@@ -539,6 +539,7 @@ header h1 {
 .elem:hover .info-badge, .elem.selected .info-badge, .elem:focus-within .info-badge { opacity: 1; }
 .rung-tools .del-rung { opacity: 0; }
 .rung:hover .rung-tools .del-rung, .rung.selected .rung-tools .del-rung { opacity: 1; }
+.rung.selected { outline: 3px solid var(--focus); outline-offset: 3px; }
 .elem .sym { font-weight: 900; font-size: 1.28rem; letter-spacing: .04em; }
 .elem .tag { font-size: 1.08rem; font-weight: 700; max-width: 200px; overflow-wrap: anywhere; }
 .elem .meta { font-size: 1.02rem; color: var(--muted); text-align: center; overflow-wrap: anywhere; }
@@ -591,19 +592,26 @@ header h1 {
   font-size: 1rem;
   font-weight: 800;
 }
-.badge.on { background: var(--hot); color: #041208; }
+.badge.on { background: var(--hot); color: var(--bg); }
 .study-sheet {
   position: fixed;
-  z-index: 38;
-  left: 0; right: 0;
-  bottom: 0;
-  height: min(78dvh, 680px);
+  z-index: 72;
+  left: 4vw; right: 4vw;
+  top: 8vh;
+  bottom: auto;
+  width: auto;
+  height: min(84vh, 760px);
+  min-height: 420px;
+  max-width: 92vw;
+  margin: 0 auto;
   background: var(--panel);
-  border-top: 2px solid var(--line);
+  border: 3px solid var(--line);
+  border-radius: 16px;
   display: flex;
   flex-direction: column;
   box-shadow: var(--shadow);
 }
+.study-sheet[hidden] { display: none !important; }
 .study-bar { display: flex; align-items: center; gap: 8px; padding: 8px; border-bottom: 2px solid var(--line-dim); }
 .study-bar h2 { margin: 0; flex: 1; font-size: 1.15rem; }
 .study-body { overflow: auto; padding: 10px; flex: 1; min-height: 0; -webkit-overflow-scrolling: touch; }
@@ -615,8 +623,8 @@ header h1 {
 .stepper button { min-width: 52px; font-size: 1.4rem; }
 .truth { border-collapse: collapse; width: 100%; font-size: 1.05rem; }
 .truth th, .truth td { border: 2px solid var(--line-dim); padding: 8px; text-align: center; }
-.truth tr.live td { background: #16351f; color: #e8ffe8; font-weight: 800; }
-.wire-svg { width: 100%; height: auto; background: #050705; border: 2px solid var(--line-dim); border-radius: 12px; }
+.truth tr.live td { background: var(--bg2); color: var(--ink); font-weight: 800; }
+.wire-svg { width: 100%; height: auto; background: var(--bg); border: 2px solid var(--line-dim); border-radius: 12px; }
 .wire-svg .hotwire { stroke: var(--hot); stroke-width: 4; filter: drop-shadow(0 0 4px var(--hot)); }
 .exam-banner { margin: 8px 0; padding: 10px; border: 2px solid var(--focus); border-radius: 12px; font-size: 1.05rem; }
 .elem-menu.touch-sheet {
@@ -631,15 +639,15 @@ header h1 {
 }
 .elem-menu .menu-scroll { overflow: auto; flex: 1; min-height: 0; }
 .elem-menu .menu-actions { position: sticky; bottom: 0; background: var(--panel); padding-top: 8px; }
-.gate-card { margin: 0 0 14px; padding: 10px; border: 2px solid var(--line-dim); border-radius: 12px; background: #050705; }
+.gate-card { margin: 0 0 14px; padding: 10px; border: 2px solid var(--line-dim); border-radius: 12px; background: var(--bg); }
 .gate-card h3 { margin: 0 0 8px; font-size: 1.1rem; }
 .gate-svg, .wire-svg { direction: ltr; unicode-bidi: isolate; }
-.gate-svg { width: 100%; height: auto; max-height: 46vh; display: block; background: #050705; }
+.gate-svg { width: 100%; height: auto; min-height: 180px; max-height: none; display: block; background: var(--bg); }
 body.study-open .fab-add, body.study-open .canvas-fabs { visibility: hidden; }
 .gate-svg .hot { stroke: var(--hot); fill: none; filter: drop-shadow(0 0 4px var(--hot)); }
-.gate-svg .dim { stroke: #3a5544; fill: none; }
+.gate-svg .dim { stroke: var(--line-dim); fill: none; }
 .gate-svg .hotfill { fill: var(--hot); }
-.gate-svg .dimfill { fill: #1a2a20; }
+.gate-svg .dimfill { fill: var(--bg2); }
 .gate-svg text { font-family: inherit; font-weight: 800; }
 .gate-expr { margin: 8px 0 0; font-size: 1.1rem; }
 .rung-tools .view-toggle { min-width: 44px; min-height: 36px; font-size: 0.75rem; padding: 2px 4px; }
@@ -767,7 +775,7 @@ body.dragging .trash { display: flex; }
   min-height: 44px;
   border-radius: 10px;
   border: 2px solid var(--line-dim);
-  background: #050705;
+  background: var(--bg2);
   color: var(--ink);
   padding: 6px 8px;
 }
@@ -844,7 +852,7 @@ body.dragging .trash { display: flex; }
   z-index: 40;
   top: 56px;
   inset-inline-end: 8px;
-  width: min(360px, calc(100vw - 16px));
+  width: min(560px, calc(100vw - 16px));
   max-height: calc(100dvh - 72px);
   overflow: auto;
   background: var(--panel);
@@ -853,8 +861,12 @@ body.dragging .trash { display: flex; }
   padding: 10px;
   box-shadow: var(--shadow);
 }
-.app-menu.open { display: flex; flex-direction: column; gap: 8px; }
+.app-menu.open { display: flex; flex-direction: column; gap: 10px; }
 .app-menu button { width: 100%; min-height: 48px; font-size: 1.05rem; text-align: start; }
+.menu-section { border: 2px solid var(--line-dim); border-radius: 12px; padding: 8px; }
+.menu-section h3 { margin: 0 0 8px; font-size: 1.05rem; color: var(--ink); }
+.menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.menu-grid button { min-height: 48px; }
 .menu-badge {
   display: none;
   min-width: 22px;
@@ -949,7 +961,7 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
 
 /* Device visuals and Machine view */
 .device {
-  --dev: #3dff7a;
+  --dev: var(--hot);
   width: 72px; height: 72px;
   position: relative;
   flex: 0 0 auto;
@@ -964,7 +976,7 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
 .device-row select {
   min-height: 44px; min-width: 140px; flex: 1;
   border-radius: 10px; border: 2px solid var(--line-dim);
-  background: #050705; color: var(--ink); padding: 6px 8px;
+  background: var(--bg2); color: var(--ink); padding: 6px 8px;
 }
 .plant {
   background: var(--panel);
@@ -1011,7 +1023,7 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
   min-height: 120px;
   border: 2px solid var(--line-dim);
   border-radius: 12px;
-  background: #050705;
+  background: var(--bg2);
   position: relative;
   overflow: hidden;
 }
@@ -1026,7 +1038,7 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
 .tank-glass {
   position: absolute; inset: 16px 28px 16px 28px;
   border: 3px solid #9ad0ff; border-radius: 8px 8px 14px 14px;
-  overflow: hidden; background: #0a1218;
+  overflow: hidden; background: var(--bg);
 }
 .tank-liquid {
   position: absolute; left: 0; right: 0; bottom: 0;
@@ -1100,14 +1112,14 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
 .slider-wrap input[type=range] { width:100%; min-height:44px; }
 .gauge { height:12px; border:2px solid var(--line-dim); border-radius:8px; overflow:hidden; background:#111; }
 .gauge span { display:block; height:100%; background:var(--hot); }
-.watch-panel { position:fixed; z-index:33; top:56px; inset-inline-end:0; width:min(360px, 92vw); height:calc(100dvh - 108px); background:var(--panel); border-inline-start:2px solid var(--line); display:flex; flex-direction:column; }
+.watch-panel { position:fixed; z-index:73; left:4vw; right:4vw; top:8vh; width:auto; max-width:92vw; height:min(84vh, 760px); min-height:420px; margin:0 auto; background:var(--panel); border:3px solid var(--line); border-radius:16px; display:flex; flex-direction:column; }
 .watch-row { display:flex; flex-wrap:wrap; gap:6px; align-items:center; padding:8px; border-bottom:1px solid var(--line-dim); }
 .watch-row.forced { outline:2px solid #ff8a3b; }
 .rung-comment { flex: 1 0 100%; width:100%; margin:0 0 6px; padding:6px 8px; min-height:44px; border:2px dashed var(--line-dim); border-radius:10px; color:var(--ink); background:transparent; }
 .bit-row { display:flex; flex-wrap:wrap; gap:4px; }
 .bit-row span { min-width:28px; min-height:28px; display:inline-flex; align-items:center; justify-content:center; border:2px solid var(--line-dim); border-radius:6px; }
-.bit-row span.on { background:var(--hot); color:#041208; }
-.trend { background:#050705; border:2px solid var(--line-dim); border-radius:8px; }
+.bit-row span.on { background:var(--hot); color:var(--bg); }
+.trend { background:var(--bg); border:2px solid var(--line-dim); border-radius:8px; }
 .qr { background:#fff; fill:#000; }
 @media print {
   .app-header, .app-menu, .palette, .elem-list, .sheet-tabs, .plant, .controls-dock, .canvas-fabs, .fab-add, .study-sheet, .watch-panel, .inspector { display:none !important; }
@@ -1137,7 +1149,19 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
   --rail: #ffffff;
   --scan: transparent;
 }
-[data-theme="bw"] .stage { background: #000000; }
+[data-theme="bw"] .stage { background: #000000 !important; background-image: none !important; }
+[data-theme="bw"] .elem.selected, [data-theme="bw"] .rung.selected, [data-theme="bw"] .elem.xref-hit, [data-theme="bw"] .rung.xref-rung {
+  outline: 4px solid #ffffff;
+  outline-offset: 2px;
+  background: #ffffff;
+  color: #000000;
+  box-shadow: none;
+}
+[data-theme="bw"] .elem.selected .sym, [data-theme="bw"] .elem.selected .meta, [data-theme="bw"] .elem.selected .tag,
+[data-theme="bw"] .rung.selected { color: #000000; }
+[data-theme="bw"] .view-switch button.primary, [data-theme="bw"] .tag-pick button.primary, [data-theme="bw"] button.primary {
+  background: #ffffff; color: #000000; border-color: #ffffff; box-shadow: none;
+}
 [data-theme="bw"] .wire { height: 3px; background: #909090; box-shadow: none; }
 [data-theme="bw"] .wire.hot {
   height: 7px; background: #ffffff;
@@ -1158,8 +1182,21 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
 [data-theme="bw"] .gate-svg .dim, [data-theme="bw"] .gate-svg .dimfill { stroke: #888888; fill: #222222; }
 [data-theme="bw"] .gate-svg .hot, [data-theme="bw"] .gate-svg .hotfill { stroke: #ffffff; fill: #ffffff; filter: drop-shadow(0 0 4px #ffffff); }
 [data-theme="bw"] .gate-svg text, [data-theme="bw"] .wire-svg text { fill: #ffffff; }
-[data-theme="bw"] button.primary { box-shadow: 0 0 0 2px #ffffff; }
+[data-theme="bw"] .wire-svg line, [data-theme="bw"] .wire-svg rect, [data-theme="bw"] .wire-svg circle { stroke: #ffffff; }
+[data-theme="bw"] .wire-svg line[stroke="#7aa"], [data-theme="bw"] .wire-svg line[stroke="#3a5"] { stroke: #a0a0a0; }
+[data-theme="bw"] .wire-svg rect[fill="#1d7a3a"], [data-theme="bw"] .wire-svg circle[fill="#3dff7a"] { fill: #ffffff; }
+[data-theme="bw"] .wire-svg rect[fill="#222"], [data-theme="bw"] .wire-svg circle[fill="#222"] { fill: #222222; }
+[data-theme="bw"] .device { --dev: #ffffff !important; color: #ffffff !important; }
+[data-theme="bw"] .trend polyline:first-child { stroke: #ffffff; }
+[data-theme="bw"] button.primary { box-shadow: 0 0 0 2px #ffffff; background: #181818; color: #ffffff; border-color: #ffffff; }
 [data-theme="bw"] .status-banner { background: #111111; color: #ffffff; }
+[data-theme="bw"] .device { --dev: #ffffff; color: #ffffff; }
+[data-theme="bw"] .device.on { outline-color: #ffffff; }
+[data-theme="bw"] .elem.coil { color: #ffffff !important; }
+[data-theme="bw"] .tl-bulb { color: #ffffff !important; }
+[data-theme="bw"] .pbtn.held, [data-theme="bw"] .pbtn:active { color: #000000; background: #ffffff; }
+[data-theme="bw"] .badge.on, [data-theme="bw"] .bit-row span.on { color: #000000; background: #ffffff; }
+html[data-theme="bw"], html[data-theme="bw"] body { background: #000000; color: #ffffff; }
 #scanLabel {
   font-variant-numeric: tabular-nums;
   font-family: ui-monospace, "Cascadia Mono", "Segoe UI Mono", Consolas, "Courier New", monospace;
@@ -1181,18 +1218,36 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
   display: flex; gap: 4px; flex-wrap: wrap; max-width: calc(100% - 72px);
 }
 .view-switch.canvas-views button { min-height: 44px; min-width: 44px; }
-.explain-dock, .timing-panel {
+.explain-dock {
   position: fixed; z-index: 29; left: 0; right: 0; bottom: 52px;
   height: min(62vh, 560px); background: var(--panel); border-top: 2px solid var(--line);
   display: flex; flex-direction: column; transform: translateY(120%); pointer-events: none;
 }
 .explain-dock.open { transform: translateY(0); pointer-events: auto; }
-.timing-panel { height: min(70vh, 620px); bottom: 0; z-index: 34; transform: none; pointer-events: auto; }
-.timing-panel[hidden], .explain-dock:not(.open) { }
+.timing-back {
+  position: fixed; inset: 0; z-index: 74;
+  background: rgba(0,0,0,.72);
+  display: flex; align-items: center; justify-content: center;
+  padding: 12px;
+}
+.timing-back[hidden] { display: none !important; }
+.timing-panel {
+  position: relative; z-index: 75;
+  width: min(92vw, 980px);
+  height: 80vh;
+  min-height: 420px;
+  max-height: 92vh;
+  background: var(--panel);
+  border: 3px solid var(--line);
+  border-radius: 16px;
+  display: flex; flex-direction: column;
+  transform: none; pointer-events: auto;
+}
+.timing-panel[hidden] { display: none !important; }
 .explain-body, .timing-body { overflow: auto; padding: 10px; flex: 1; min-height: 0; }
 .explain-alt { color: var(--muted); }
 .explain-rung { border: 2px solid var(--line-dim); border-radius: 12px; padding: 8px; margin: 8px 0; }
-#timingCanvas { width: 100%; height: 240px; background: var(--bg); border: 2px solid var(--line); border-radius: 8px; }
+#timingCanvas { width: 100%; height: min(52vh, 420px); min-height: 240px; background: var(--bg); border: 2px solid var(--line); border-radius: 8px; }
 .var-back {
   position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.72);
   display: flex; align-items: flex-end; justify-content: center; padding: 12px;
@@ -1258,7 +1313,7 @@ html.standalone .app, body.standalone .app {
 <div class="app">
   <header class="app-header">
     <h1 id="appTitle">PLCO</h1>
-    <button type="button" class="app-version" id="appVersion" title="בדוק עדכונים" aria-label="בדוק עדכונים">v1.14.1</button>
+    <button type="button" class="app-version" id="appVersion" title="בדוק עדכונים" aria-label="בדוק עדכונים">v1.14.2</button>
     <div class="header-actions" id="headerActions">
       <button type="button" id="btnRun" class="run-btn primary">Run</button>
       <button type="button" id="btnStep">Step</button>
@@ -1274,39 +1329,61 @@ html.standalone .app, body.standalone .app {
     </div>
   </header>
   <div class="app-menu" id="appMenu" hidden>
-    <button type="button" id="btnLang">English</button>
-    <button type="button" id="btnTheme">Theme</button>
-    <button type="button" id="btnPlantToggle">תצוגת מכונה</button>
-    <button type="button" id="btnTutorial">מדריך היכרות</button>
-    <button type="button" id="btnTiming">דיאגרמת תזמון</button>
-    <button type="button" id="btnXref">הפניות צולבות</button>
-    <button type="button" id="btnSpeed">מהירות סריקה</button>
-    <button type="button" id="btnFullscreen">מסך מלא</button>
-    <button type="button" id="btnInstall">התקן אפליקציה</button>
-    <button type="button" id="btnHelp">Help</button>
-    <button type="button" id="btnTemplates">Templates</button>
-    <button type="button" id="btnGlossary">Glossary</button>
-    <button type="button" id="btnErrors">Errors</button>
-    <button type="button" id="btnSave">Save</button>
-    <button type="button" id="btnExport">Export</button>
-    <button type="button" id="btnImport">Import</button>
-    <button type="button" id="btnResetCircuit">Reset Circuit</button>
-    <button type="button" id="btnMute">Mute sound</button>
-    <button type="button" id="btnElemList">Elements</button>
-      <button type="button" id="btnWiring">Wiring</button>
-      <button type="button" id="btnLogic">Truth table</button>
-      <button type="button" id="btnBool">Boolean to ladder</button>
-      <button type="button" id="btnExam">Exam practice</button>
-      <button type="button" id="btnGates">Gates</button>
-      <button type="button" id="btnWatch">Watch</button>
-      <button type="button" id="btnShare">Share</button>
-      <button type="button" id="btnPrint">Print</button>
-      <button type="button" id="btnExportPng">PNG</button>
-      <button type="button" id="btnExportSvg">SVG</button>
-      <button type="button" id="btnSchool">Code School</button>
-      <button type="button" id="btnForces">Forces</button>
-      <button type="button" id="btnClearForces">Clear forces</button>
-      <button type="button" id="btnClear" class="danger">Clear All</button>
+    <section class="menu-section" aria-labelledby="menuViewTitle">
+      <h3 id="menuViewTitle">תצוגה</h3>
+      <div class="menu-grid">
+        <button type="button" id="btnMenuLadder">סולם</button>
+        <button type="button" id="btnGates">שערים</button>
+        <button type="button" id="btnMenuSt">טקסט מובנה</button>
+        <button type="button" id="btnPlantToggle">תצוגת מכונה</button>
+        <button type="button" id="btnTiming">דיאגרמת תזמון</button>
+        <button type="button" id="btnFullscreen">מסך מלא</button>
+        <button type="button" id="btnTheme">ערכת נושא</button>
+        <button type="button" id="btnLang">English</button>
+      </div>
+    </section>
+    <section class="menu-section" aria-labelledby="menuToolsTitle">
+      <h3 id="menuToolsTitle">סימולציה וכלים</h3>
+      <div class="menu-grid">
+        <button type="button" id="btnSpeed">מהירות סריקה</button>
+        <button type="button" id="btnWatch">מעקב</button>
+        <button type="button" id="btnForces">כפייה</button>
+        <button type="button" id="btnClearForces">נקה כפיות</button>
+        <button type="button" id="btnXref">הפניות צולבות</button>
+        <button type="button" id="btnWiring">חיווט</button>
+        <button type="button" id="btnLogic">טבלת אמת</button>
+        <button type="button" id="btnBool">בוליאני לסולם</button>
+        <button type="button" id="btnExam">תרגול מבחן</button>
+        <button type="button" id="btnErrors">שגיאות</button>
+        <button type="button" id="btnElemList">רכיבים</button>
+        <button type="button" id="btnMute">השתק</button>
+        <button type="button" id="btnResetCircuit">איפוס מעגל</button>
+      </div>
+    </section>
+    <section class="menu-section" aria-labelledby="menuLearnTitle">
+      <h3 id="menuLearnTitle">לימוד ותבניות</h3>
+      <div class="menu-grid">
+        <button type="button" id="btnTemplates">תבניות</button>
+        <button type="button" id="btnSchool">בית ספר לקוד</button>
+        <button type="button" id="btnTutorial">מדריך היכרות</button>
+        <button type="button" id="btnGlossary">מילון</button>
+        <button type="button" id="btnHelp">עזרה</button>
+      </div>
+    </section>
+    <section class="menu-section" aria-labelledby="menuFileTitle">
+      <h3 id="menuFileTitle">קובץ ושיתוף</h3>
+      <div class="menu-grid">
+        <button type="button" id="btnSave">שמירה</button>
+        <button type="button" id="btnExport">ייצוא</button>
+        <button type="button" id="btnImport">ייבוא</button>
+        <button type="button" id="btnShare">שיתוף</button>
+        <button type="button" id="btnExportPng">PNG</button>
+        <button type="button" id="btnExportSvg">SVG</button>
+        <button type="button" id="btnPrint">הדפסה</button>
+        <button type="button" id="btnInstall">התקן אפליקציה</button>
+        <button type="button" id="btnClear" class="danger">נקה הכל</button>
+      </div>
+    </section>
   </div>
   <div class="status-banner" id="statusBanner" role="status"></div>
   <div class="palette" id="palettePanel">
@@ -1406,7 +1483,8 @@ html.standalone .app, body.standalone .app {
   <div class="study-bar"><h2 id="watchTitle">Watch</h2><button type="button" id="watchClose">Close</button></div>
   <div class="study-body" id="watchBody"></div>
 </aside>
-<div class="timing-panel" id="timingPanel" hidden>
+<div class="timing-back" id="timingBack" hidden>
+<div class="timing-panel" id="timingPanel" role="dialog" aria-modal="true">
   <div class="study-bar">
     <h2 id="timingTitle">דיאגרמת תזמון</h2>
     <button type="button" id="timingPause">השהיה</button>
@@ -1417,6 +1495,7 @@ html.standalone .app, body.standalone .app {
     <div class="tag-pick" id="timingPicks"></div>
     <canvas id="timingCanvas" width="640" height="240" aria-label="Timing diagram"></canvas>
   </div>
+</div>
 </div>
 <div class="var-back" id="varBack" hidden>
   <div class="var-menu" id="varMenu" role="dialog" aria-modal="true"></div>
@@ -1458,7 +1537,7 @@ html.standalone .app, body.standalone .app {
   /* Constants and helpers                                               */
   /* ------------------------------------------------------------------ */
   const STORAGE_KEY = "plco.design.v1";
-  const APP_VERSION = "v1.14.1";
+  const APP_VERSION = "v1.14.2";
   const HELP_HINT_KEY = "plco.helpHintSeen";
   const LIST_KEY = "plco.elemListOpen";
   const PALETTE_KEY = "plco.paletteOpen";
@@ -1554,6 +1633,10 @@ html.standalone .app, body.standalone .app {
       updateAvailable: "New version available ({v})!",
       updateNow: "Update now",
       upToDate: "Up to date ({v})",
+      menuView: "View",
+      menuTools: "Simulation & Tools",
+      menuLearn: "Learn & Templates",
+      menuFile: "File & Share",
       dupLabel: "Duplicate label", missingLabel: "Jump target label is missing", badBit: "Bit address is out of range",
 
       close: "Close", source: "SOURCE", sink: "SINK", physNo: "Physical NO", physNc: "Physical NC",
@@ -1745,6 +1828,10 @@ html.standalone .app, body.standalone .app {
       updateAvailable: "גרסה חדשה זמינה ({v})!",
       updateNow: "עדכן עכשיו",
       upToDate: "מעודכן לגרסה האחרונה ({v})",
+      menuView: "תצוגה",
+      menuTools: "סימולציה וכלים",
+      menuLearn: "לימוד ותבניות",
+      menuFile: "קובץ ושיתוף",
       dupLabel: "תווית כפולה", missingLabel: "תווית היעד של הקפיצה חסרה", badBit: "כתובת הסיבית מחוץ לטווח",
 
       source: "SOURCE", sink: "SINK", physNo: "התקן NO", physNc: "התקן NC",
@@ -2051,7 +2138,7 @@ html.standalone .app, body.standalone .app {
       return `<svg ${common}><circle class="still" cx="36" cy="36" r="26" fill="#111" stroke="currentColor" stroke-width="3"/><g class="rotor"><path d="M36 36c8-16 20-10 16 0-10 4-16-2-16 0zM36 36c16 8 10 20 0 16-4-10 2-16 0-16zM36 36c-8 16-20 10-16 0 10-4 16 2 16 0zM36 36c-16-8-10-20 0-16 4 10-2 16 0 16z" fill="currentColor"/></g><circle cx="36" cy="36" r="5" fill="#111"/></svg>`;
     }
     if (type === "pump") {
-      return `<svg ${common}><circle class="still" cx="34" cy="36" r="20" fill="#123" stroke="currentColor" stroke-width="3"/><g class="rotor"><path d="M34 20v32M18 36h32M23 25l22 22M23 47l22-22" stroke="currentColor" stroke-width="3"/></g><path d="M54 36h12" stroke="currentColor" stroke-width="4"/></svg>`;
+      return `<svg ${common}><circle class="still" cx="34" cy="36" r="20" fill="#111" stroke="currentColor" stroke-width="3"/><g class="rotor"><path d="M34 20v32M18 36h32M23 25l22 22M23 47l22-22" stroke="currentColor" stroke-width="3"/></g><path d="M54 36h12" stroke="currentColor" stroke-width="4"/></svg>`;
     }
     if (type === "conveyor") {
       return `<svg ${common}><rect class="still" x="8" y="40" width="56" height="12" rx="6" fill="#222" stroke="currentColor" stroke-width="3"/><g class="rotor"><circle cx="18" cy="46" r="6" fill="#111" stroke="currentColor" stroke-width="2"/><circle cx="54" cy="46" r="6" fill="#111" stroke="currentColor" stroke-width="2"/></g><rect x="28" y="24" width="14" height="16" rx="3" fill="currentColor"/></svg>`;
@@ -2072,7 +2159,7 @@ html.standalone .app, body.standalone .app {
       return `<svg ${common}><rect class="still" x="24" y="6" width="24" height="60" rx="6" fill="#111" stroke="currentColor" stroke-width="3"/><circle class="glow" cx="36" cy="20" r="7" fill="currentColor"/><circle cx="36" cy="36" r="7" fill="#333"/><circle cx="36" cy="52" r="7" fill="#333"/></svg>`;
     }
     if (type === "tank") {
-      return `<svg ${common}><rect class="still" x="20" y="10" width="32" height="52" rx="4" fill="#0a1218" stroke="currentColor" stroke-width="3"/><rect x="23" y="36" width="26" height="23" fill="currentColor" opacity=".7"/></svg>`;
+      return `<svg ${common}><rect class="still" x="20" y="10" width="32" height="52" rx="4" fill="#111111" stroke="currentColor" stroke-width="3"/><rect x="23" y="36" width="26" height="23" fill="currentColor" opacity=".7"/></svg>`;
     }
     if (type === "relay") {
       return `<svg ${common}><rect class="still" x="12" y="16" width="48" height="40" rx="4" fill="#222" stroke="currentColor" stroke-width="3"/><rect class="arm" x="18" y="28" width="28" height="8" fill="currentColor"/><circle cx="50" cy="44" r="5" fill="currentColor"/></svg>`;
@@ -2086,8 +2173,9 @@ html.standalone .app, body.standalone .app {
     el.className = "device device-" + type + (mini ? " device-mini" : "") + (tag.value ? " on" : "");
     el.dataset.device = tag.name;
     el.dataset.kind = type;
-    el.style.setProperty("--dev", LAMP_COLORS[tag.color] || LAMP_COLORS.green);
-    el.style.color = LAMP_COLORS[tag.color] || LAMP_COLORS.green;
+    const lamp = state.theme === "bw" ? "#ffffff" : (LAMP_COLORS[tag.color] || LAMP_COLORS.green);
+    el.style.setProperty("--dev", lamp);
+    el.style.color = lamp;
     el.innerHTML = deviceSvg(type);
     el.title = deviceLabel(type) + " · " + tag.name;
     return el;
@@ -4042,7 +4130,7 @@ html.standalone .app, body.standalone .app {
     node.dataset.el = el.id;
     node.tabIndex = 0;
     const tag = tagByName(el.tag);
-    const color = tag && tag.color ? LAMP_COLORS[tag.color] : "var(--hot)";
+    const color = state.theme === "bw" ? "#ffffff" : (tag && tag.color ? LAMP_COLORS[tag.color] : "var(--hot)");
     node.style.color = OUTS.has(el.type) && el._hot ? color : "";
     let meta = "";
     if (TIMERS.has(el.type) && tag) {
@@ -4675,7 +4763,7 @@ html.standalone .app, body.standalone .app {
       const scene = document.createElement("div");
       scene.className = "scene traffic-scene";
       scene.dataset.scene = "traffic";
-      scene.innerHTML = "<div class='tl-head'><div class='tl-bulb' data-aspect='Red' style='color:#ff3b3b'></div><div class='tl-bulb' data-aspect='Yellow' style='color:#ffbf3b'></div><div class='tl-bulb' data-aspect='Green' style='color:#3dff7a'></div></div>";
+      scene.innerHTML = "<div class='tl-head'><div class='tl-bulb' data-aspect='Red' style='color:#ff3b3b'></div><div class='tl-bulb' data-aspect='Yellow' style='color:#ffbf3b'></div><div class='tl-bulb' data-aspect='Green' style='color:var(--hot)'></div></div>";
       body.appendChild(scene);
     }
     state.tags.filter((tg) => tg.slider && isNumericType(tg.type)).forEach((tag) => {
@@ -5515,6 +5603,10 @@ html.standalone .app, body.standalone .app {
 
   function openStudy(mode) {
     closeAppMenu();
+    state.timingOpen = false;
+    if ($("timingBack")) $("timingBack").hidden = true;
+    state.watchOpen = false;
+    if ($("watchPanel")) $("watchPanel").hidden = true;
     studyMode = mode;
     $("studyPanel").hidden = false;
     document.body.classList.add("study-open");
@@ -5564,23 +5656,23 @@ html.standalone .app, body.standalone .app {
       const closed = tg.phys === "NC" ? !tg.pressed : !!tg.pressed || !!tg.value;
       const hot = on ? " class='hotwire'" : "";
       svg += "<g data-wire-in='" + tg.name + "'>";
-      svg += "<text x='" + x + "' y='70' fill='#e8ffe8' font-size='16' text-anchor='middle'>" + (tg.wireLabel || tg.name) + "</text>";
-      svg += "<text x='" + x + "' y='90' fill='#9ab' font-size='13' text-anchor='middle'>" + (tg.phys === "NC" ? "NC" : "NO") + "</text>";
+      svg += "<text x='" + x + "' y='70' fill='var(--ink)' font-size='16' text-anchor='middle'>" + (tg.wireLabel || tg.name) + "</text>";
+      svg += "<text x='" + x + "' y='90' fill='#888888' font-size='13' text-anchor='middle'>" + (tg.phys === "NC" ? "NC" : "NO") + "</text>";
       if (srcIn) {
         svg += "<line x1='" + x + "' y1='" + plusY + "' x2='" + x + "' y2='120'" + hot + " stroke='#3a5' stroke-width='3'/>";
         svg += "<rect x='" + (x - 28) + "' y='120' width='56' height='44' rx='8' fill='" + (closed ? "#1d7a3a" : "#222") + "' stroke='#3dff7a'/>";
-        svg += "<text x='" + x + "' y='148' fill='#e8ffe8' font-size='14' text-anchor='middle'>" + t("pressHere") + "</text>";
+        svg += "<text x='" + x + "' y='148' fill='var(--ink)' font-size='14' text-anchor='middle'>" + t("pressHere") + "</text>";
         svg += "<line x1='" + x + "' y1='164' x2='" + x + "' y2='230'" + hot + " stroke='#3a5' stroke-width='3'/>";
         svg += "<circle cx='" + x + "' cy='248' r='10' fill='" + (on ? "#3dff7a" : "#222") + "' stroke='#3dff7a'/>";
-        svg += "<text x='" + x + "' y='278' fill='#e8ffe8' font-size='14' text-anchor='middle'>" + tg.name + "</text>";
+        svg += "<text x='" + x + "' y='278' fill='var(--ink)' font-size='14' text-anchor='middle'>" + tg.name + "</text>";
         svg += "<line x1='" + x + "' y1='258' x2='" + x + "' y2='" + zeroY + "' stroke='#7aa' stroke-width='2'/>";
       } else {
         svg += "<line x1='" + x + "' y1='" + plusY + "' x2='" + x + "' y2='230'" + hot + " stroke='#3a5' stroke-width='3'/>";
         svg += "<circle cx='" + x + "' cy='248' r='10' fill='" + (on ? "#3dff7a" : "#222") + "' stroke='#3dff7a'/>";
-        svg += "<text x='" + x + "' y='278' fill='#e8ffe8' font-size='14' text-anchor='middle'>" + tg.name + "</text>";
+        svg += "<text x='" + x + "' y='278' fill='var(--ink)' font-size='14' text-anchor='middle'>" + tg.name + "</text>";
         svg += "<line x1='" + x + "' y1='258' x2='" + x + "' y2='300'" + hot + " stroke='#3a5' stroke-width='3'/>";
         svg += "<rect x='" + (x - 28) + "' y='300' width='56' height='44' rx='8' fill='" + (closed ? "#1d7a3a" : "#222") + "' stroke='#3dff7a'/>";
-        svg += "<text x='" + x + "' y='328' fill='#e8ffe8' font-size='14' text-anchor='middle'>" + t("pressHere") + "</text>";
+        svg += "<text x='" + x + "' y='328' fill='var(--ink)' font-size='14' text-anchor='middle'>" + t("pressHere") + "</text>";
         svg += "<line x1='" + x + "' y1='344' x2='" + x + "' y2='" + zeroY + "' stroke='#7aa' stroke-width='2'/>";
       }
       svg += "</g>";
@@ -5591,21 +5683,21 @@ html.standalone .app, body.standalone .app {
       const on = !!tg.value;
       const hot = on ? " class='hotwire'" : "";
       svg += "<g>";
-      svg += "<text x='" + x + "' y='70' fill='#e8ffe8' font-size='16' text-anchor='middle'>" + (tg.wireLabel || tg.name) + "</text>";
+      svg += "<text x='" + x + "' y='70' fill='var(--ink)' font-size='16' text-anchor='middle'>" + (tg.wireLabel || tg.name) + "</text>";
       if (srcOut) {
         svg += "<line x1='" + x + "' y1='" + plusY + "' x2='" + x + "' y2='200'" + hot + " stroke='#3a5' stroke-width='3'/>";
         svg += "<circle cx='" + x + "' cy='220' r='16' fill='" + (on ? "#f5d76e" : "#222") + "' stroke='#f5d76e'/>";
-        svg += "<text x='" + x + "' y='258' fill='#e8ffe8' font-size='14' text-anchor='middle'>" + tg.name + "</text>";
+        svg += "<text x='" + x + "' y='258' fill='var(--ink)' font-size='14' text-anchor='middle'>" + tg.name + "</text>";
         svg += "<line x1='" + x + "' y1='236' x2='" + x + "' y2='" + zeroY + "' stroke='#7aa' stroke-width='2'/>";
       } else {
         svg += "<line x1='" + x + "' y1='" + plusY + "' x2='" + x + "' y2='200' stroke='#7aa' stroke-width='2'/>";
         svg += "<circle cx='" + x + "' cy='220' r='16' fill='" + (on ? "#f5d76e" : "#222") + "' stroke='#f5d76e'/>";
-        svg += "<text x='" + x + "' y='258' fill='#e8ffe8' font-size='14' text-anchor='middle'>" + tg.name + "</text>";
+        svg += "<text x='" + x + "' y='258' fill='var(--ink)' font-size='14' text-anchor='middle'>" + tg.name + "</text>";
         svg += "<line x1='" + x + "' y1='236' x2='" + x + "' y2='" + zeroY + "'" + hot + " stroke='#3a5' stroke-width='3'/>";
       }
       svg += "</g>";
     });
-    svg += "<text x='16' y='400' fill='#9ab' font-size='13'>IN COM " + (srcIn ? "0V" : "+24V") + " · OUT COM " + (srcOut ? "0V" : "+24V") + "</text>";
+    svg += "<text x='16' y='400' fill='#888888' font-size='13'>IN COM " + (srcIn ? "0V" : "+24V") + " · OUT COM " + (srcOut ? "0V" : "+24V") + "</text>";
     svg += "</svg>";
     const hasNc = ins.some((tg) => tg.phys === "NC");
     body.innerHTML =
@@ -6065,8 +6157,9 @@ html.standalone .app, body.standalone .app {
     const study = $("studyPanel");
     if (study && !study.hidden && vv) {
       const kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
-      study.style.bottom = kb + "px";
-      study.style.height = Math.min(vv.height * 0.78, 680) + "px";
+      study.style.bottom = "auto";
+      study.style.top = Math.max(8, vv.offsetTop + 8) + "px";
+      study.style.height = Math.max(420, Math.min(vv.height * 0.84, 760)) + "px";
     }
   }
 
@@ -6220,12 +6313,12 @@ html.standalone .app, body.standalone .app {
     }
     if (style === "ansi" && kind === "not") {
       return "<path class='" + cls + " " + fill + "' d='M " + x + " " + y + " L " + (x + w - 12) + " " + (y + h / 2) + " L " + x + " " + (y + h) + " Z' fill-opacity='0.25'/>" +
-        "<circle class='" + cls + "' cx='" + (x + w - 6) + "' cy='" + (y + h / 2) + "' r='6' fill='#050705'/>";
+        "<circle class='" + cls + "' cx='" + (x + w - 6) + "' cy='" + (y + h / 2) + "' r='6' fill='var(--bg)'/>";
     }
     const label = kind === "and" ? "&amp;" : kind === "or" ? "≥1" : kind === "not" ? "1" : kind;
     let svg = "<rect class='" + cls + " " + fill + "' x='" + x + "' y='" + y + "' width='" + w + "' height='" + h + "' rx='6' fill-opacity='0.25'/>";
-    svg += "<text x='" + (x + w / 2) + "' y='" + (y + h / 2 + 6) + "' text-anchor='middle' fill='" + (hot ? "#e8ffe8" : "#8aa") + "' font-size='18'>" + label + "</text>";
-    if (kind === "not") svg += "<circle class='" + cls + "' cx='" + (x + w + 7) + "' cy='" + (y + h / 2) + "' r='6' fill='#050705'/>";
+    svg += "<text x='" + (x + w / 2) + "' y='" + (y + h / 2 + 6) + "' text-anchor='middle' fill='" + (hot ? "var(--ink)" : "#888888") + "' font-size='18'>" + label + "</text>";
+    if (kind === "not") svg += "<circle class='" + cls + "' cx='" + (x + w + 7) + "' cy='" + (y + h / 2) + "' r='6' fill='var(--bg)'/>";
     return svg;
   }
 
@@ -6238,7 +6331,7 @@ html.standalone .app, body.standalone .app {
       const inv = node && node.inv;
       svg += "<g class='gate-in' data-in='" + (node && node.tag ? String(node.tag).replace(/'/g, "") : "") + "'>";
       svg += "<rect class='" + gateStroke(hot) + " " + (hot ? "hotfill" : "dimfill") + "' x='" + x + "' y='" + (y + m.h / 2 - 18) + "' width='70' height='36' rx='8' fill-opacity='0.3'/>";
-      svg += "<text x='" + (x + 35) + "' y='" + (y + m.h / 2 + 6) + "' text-anchor='middle' fill='#e8ffe8' font-size='16'>" + label + "</text>";
+      svg += "<text x='" + (x + 35) + "' y='" + (y + m.h / 2 + 6) + "' text-anchor='middle' fill='var(--ink)' font-size='16'>" + label + "</text>";
       let ox = x + 70;
       const oy = y + m.h / 2;
       if (inv) {
@@ -6246,7 +6339,7 @@ html.standalone .app, body.standalone .app {
         ox += style === "ansi" ? 52 : 58;
       }
       svg += "<line class='" + gateStroke(hot) + "' x1='" + ox + "' y1='" + oy + "' x2='" + (x + m.w) + "' y2='" + oy + "' stroke-width='3'/>";
-      svg += "<text x='" + (ox + 8) + "' y='" + (oy - 8) + "' fill='" + (hot ? "#9dffb8" : "#789") + "' font-size='13'>" + (hot ? "1" : "0") + "</text>";
+      svg += "<text x='" + (ox + 8) + "' y='" + (oy - 8) + "' fill='" + (hot ? "var(--hot)" : "#888888") + "' font-size='13'>" + (hot ? "1" : "0") + "</text>";
       svg += "</g>";
       return { svg, outX: x + m.w, outY: oy, h: m.h, hot };
     }
@@ -6257,17 +6350,17 @@ html.standalone .app, body.standalone .app {
       svg += drawGateShape("not", gx, child.outY - 16, 36, 32, hot, style);
       const ox = gx + (style === "ansi" ? 52 : 58);
       svg += "<line class='" + gateStroke(hot) + "' x1='" + (gx + 44) + "' y1='" + child.outY + "' x2='" + (x + m.w) + "' y2='" + child.outY + "' stroke-width='3'/>";
-      svg += "<text x='" + (x + m.w - 10) + "' y='" + (child.outY - 6) + "' fill='" + (hot ? "#9dffb8" : "#789") + "' font-size='13'>" + (hot ? "1" : "0") + "</text>";
+      svg += "<text x='" + (x + m.w - 10) + "' y='" + (child.outY - 6) + "' fill='" + (hot ? "var(--hot)" : "#888888") + "' font-size='13'>" + (hot ? "1" : "0") + "</text>";
       return { svg, outX: x + m.w, outY: child.outY, h: m.h, hot };
     }
     if (node.kind === "fb") {
       const label = node.type + (node.tag ? " " + node.tag : "");
       const extra = [node.srcA, node.srcB, node.dest].filter(Boolean).join(" ");
       svg += "<rect class='" + gateStroke(hot) + " " + (hot ? "hotfill" : "dimfill") + "' x='" + x + "' y='" + (y + 6) + "' width='130' height='66' rx='8' fill-opacity='0.25'/>";
-      svg += "<text x='" + (x + 65) + "' y='" + (y + 34) + "' text-anchor='middle' fill='#e8ffe8' font-size='16'>" + label + "</text>";
-      svg += "<text x='" + (x + 65) + "' y='" + (y + 54) + "' text-anchor='middle' fill='#9ab' font-size='12'>" + extra + "</text>";
+      svg += "<text x='" + (x + 65) + "' y='" + (y + 34) + "' text-anchor='middle' fill='var(--ink)' font-size='16'>" + label + "</text>";
+      svg += "<text x='" + (x + 65) + "' y='" + (y + 54) + "' text-anchor='middle' fill='#888888' font-size='12'>" + extra + "</text>";
       svg += "<line class='" + gateStroke(hot) + "' x1='" + (x + 130) + "' y1='" + (y + m.h / 2) + "' x2='" + (x + m.w) + "' y2='" + (y + m.h / 2) + "' stroke-width='3'/>";
-      svg += "<text x='" + (x + m.w - 10) + "' y='" + (y + m.h / 2 - 6) + "' fill='" + (hot ? "#9dffb8" : "#789") + "' font-size='13'>" + (hot ? "1" : "0") + "</text>";
+      svg += "<text x='" + (x + m.w - 10) + "' y='" + (y + m.h / 2 - 6) + "' fill='" + (hot ? "var(--hot)" : "#888888") + "' font-size='13'>" + (hot ? "1" : "0") + "</text>";
       return { svg, outX: x + m.w, outY: y + m.h / 2, h: m.h, hot };
     }
     const parts = node.kind === "and" ? node.kids : node.legs;
@@ -6289,7 +6382,7 @@ html.standalone .app, body.standalone .app {
     svg += drawGateShape(node.kind, gx, gy, 56, 48, hot, style);
     const outX = gx + (style === "ansi" && node.kind === "or" ? 56 : 56);
     svg += "<line class='" + gateStroke(hot) + "' x1='" + outX + "' y1='" + (gy + 24) + "' x2='" + (x + m.w) + "' y2='" + (gy + 24) + "' stroke-width='3'/>";
-    svg += "<text x='" + (x + m.w - 10) + "' y='" + (gy + 16) + "' fill='" + (hot ? "#9dffb8" : "#789") + "' font-size='13'>" + (hot ? "1" : "0") + "</text>";
+    svg += "<text x='" + (x + m.w - 10) + "' y='" + (gy + 16) + "' fill='" + (hot ? "var(--hot)" : "#888888") + "' font-size='13'>" + (hot ? "1" : "0") + "</text>";
     return { svg, outX: x + m.w, outY: gy + 24, h: m.h, hot };
   }
 
@@ -6304,24 +6397,24 @@ html.standalone .app, body.standalone .app {
     const feedback = !!(coil && inputs.some((n) => n.tag === coil.tag || String(n.tag).split(".")[0] === coil.tag));
     const width = m.w + 180;
     const height = Math.max(m.h, 90) + (feedback ? 36 : 16);
-    let svg = "<svg class='gate-svg' viewBox='0 0 " + width + " " + height + "' role='img' aria-label='" + t("gates") + " " + (idx + 1) + "'>";
+    let svg = "<svg class='gate-svg' width='" + width + "' height='" + height + "' viewBox='0 0 " + width + " " + height + "' role='img' aria-label='" + t("gates") + " " + (idx + 1) + "'>";
     const drawn = drawGate(model.tree, 8, 8, env, style);
     svg += drawn.svg;
     const bx = drawn.outX + 16;
     const by = drawn.outY - 24;
     if (coil && (coil.type === "SET" || coil.type === "RST")) {
       svg += "<rect class='" + gateStroke(outHot) + " " + (outHot ? "hotfill" : "dimfill") + "' x='" + bx + "' y='" + (by - 8) + "' width='78' height='64' rx='8' fill-opacity='0.25'/>";
-      svg += "<text x='" + (bx + 39) + "' y='" + (by + 18) + "' text-anchor='middle' fill='#e8ffe8' font-size='14'>" + t("srLatch") + "</text>";
-      svg += "<text x='" + (bx + 39) + "' y='" + (by + 38) + "' text-anchor='middle' fill='#e8ffe8' font-size='14'>" + coil.type + " " + outName + "</text>";
+      svg += "<text x='" + (bx + 39) + "' y='" + (by + 18) + "' text-anchor='middle' fill='var(--ink)' font-size='14'>" + t("srLatch") + "</text>";
+      svg += "<text x='" + (bx + 39) + "' y='" + (by + 38) + "' text-anchor='middle' fill='var(--ink)' font-size='14'>" + coil.type + " " + outName + "</text>";
     } else {
       svg += "<circle class='" + gateStroke(outHot) + " " + (outHot ? "hotfill" : "dimfill") + "' cx='" + (bx + 22) + "' cy='" + drawn.outY + "' r='18' fill-opacity='0.3'/>";
-      svg += "<text x='" + (bx + 22) + "' y='" + (drawn.outY + 6) + "' text-anchor='middle' fill='#e8ffe8' font-size='14'>" + outName + "</text>";
+      svg += "<text x='" + (bx + 22) + "' y='" + (drawn.outY + 6) + "' text-anchor='middle' fill='var(--ink)' font-size='14'>" + outName + "</text>";
     }
     svg += "<line class='" + gateStroke(drawn.hot) + "' x1='" + drawn.outX + "' y1='" + drawn.outY + "' x2='" + bx + "' y2='" + drawn.outY + "' stroke-width='3'/>";
     if (feedback) {
       const fy = height - 12;
       svg += "<path class='" + gateStroke(outHot) + "' d='M " + (bx + 40) + " " + (drawn.outY + 18) + " V " + fy + " H 20 V " + (drawn.outY) + "' stroke-width='3' fill='none' stroke-dasharray='6 4'/>";
-      svg += "<text x='28' y='" + (fy - 4) + "' fill='#9ab' font-size='12'>" + t("feedback") + "</text>";
+      svg += "<text x='28' y='" + (fy - 4) + "' fill='#888888' font-size='12'>" + t("feedback") + "</text>";
     }
     svg += "</svg>";
     let html = "<article class='gate-card' data-gate-rung='" + rung.id + "' data-gate-sig='" + model.sig.replace(/'/g, "") + "'>";
@@ -7138,9 +7231,9 @@ html.standalone .app, body.standalone .app {
     });
     const tags = state.tags.map((tg) => tg.name + " " + tg.type + (tg.desc ? " — " + tg.desc : "")).join("\n");
     const svg = "<svg xmlns='http://www.w3.org/2000/svg' width='900' height='" + (80 + rows.length * 28) + "'>" +
-      "<rect width='100%' height='100%' fill='" + (light ? "#fff" : "#070907") + "'/>" +
-      "<text x='16' y='28' fill='" + (light ? "#111" : "#9dffb8") + "' font-size='20'>PLCO " + APP_VERSION + "</text>" +
-      rows.map((line, i) => "<text x='16' y='" + (60 + i * 28) + "' fill='" + (light ? "#111" : "#e8ffe8") + "' font-size='16'>" + line.replace(/[<>&]/g, "") + "</text>").join("") +
+      "<rect width='100%' height='100%' fill='" + (light ? "#fff" : (state.theme === "bw" ? "#000000" : "#070907")) + "'/>" +
+      "<text x='16' y='28' fill='" + (light ? "#111" : (state.theme === "bw" ? "#ffffff" : "#9dffb8")) + "' font-size='20'>PLCO " + APP_VERSION + "</text>" +
+      rows.map((line, i) => "<text x='16' y='" + (60 + i * 28) + "' fill='" + (light ? "#111" : (state.theme === "bw" ? "#ffffff" : "#e8ffe8")) + "' font-size='16'>" + line.replace(/[<>&]/g, "") + "</text>").join("") +
       "</svg>";
     if (kind === "svg" || kind === "print") {
       if (kind === "print") { window.print(); return svg; }
@@ -7283,7 +7376,7 @@ html.standalone .app, body.standalone .app {
     if (!pid || !pid.trend || !pid.trend.length) return "";
     const w = 280, h = 80;
     const pts = (key, color) => pid.trend.map((p, i) => (i * (w / Math.max(1, pid.trend.length - 1))) + "," + (h - clamp(p[key], 0, 100) / 100 * h)).join(" ");
-    return "<svg class='trend' viewBox='0 0 " + w + " " + h + "' width='100%' height='80'><polyline fill='none' stroke='#3dff7a' points='" + pts("pv") + "'/><polyline fill='none' stroke='#ffbf3b' points='" + pts("sp") + "'/><polyline fill='none' stroke='#3b8bff' points='" + pts("cv") + "'/></svg>";
+    return "<svg class='trend' viewBox='0 0 " + w + " " + h + "' width='100%' height='80'><polyline fill='none' stroke='var(--hot)' points='" + pts("pv") + "'/><polyline fill='none' stroke='#ffbf3b' points='" + pts("sp") + "'/><polyline fill='none' stroke='#3b8bff' points='" + pts("cv") + "'/></svg>";
   }
 
   let swRegistration = null;
@@ -7415,7 +7508,7 @@ html.standalone .app, body.standalone .app {
     if ($("btnUpdateNow")) $("btnUpdateNow").onclick = () => { applyAppUpdate(); };
     if ($("btnUpdateDismiss")) $("btnUpdateDismiss").onclick = () => { $("updateToast").hidden = true; };
     $("btnLang").onclick = () => { state.lang = state.lang === "en" ? "he" : "en"; autosave(); renderAll(); };
-    $("btnTheme").onclick = () => { state.theme = state.theme === "crt" ? "neon" : "crt"; autosave(); renderAll(); };
+    $("btnTheme").onclick = () => { state.theme = THEME_NEXT[state.theme] || "bw"; autosave(); renderAll(); };
     $("btnRun").onclick = () => { state.running = !state.running; applyChrome(); };
     $("btnStep").onclick = () => { scanOnce(SCAN_MS); renderLive(); };
     $("btnResetCircuit").onclick = () => { resetCircuitStats(); };
@@ -7480,7 +7573,17 @@ html.standalone .app, body.standalone .app {
     $("btnBool").onclick = () => openStudy("bool");
     $("btnExam").onclick = () => openStudy("exam");
     $("btnGates").onclick = () => openStudy("gates");
-    $("btnWatch").onclick = () => { state.watchOpen = !state.watchOpen; renderWatch(); closeAppMenu(); };
+    $("btnWatch").onclick = () => {
+      const open = !state.watchOpen;
+      if (open) {
+        state.timingOpen = false;
+        if ($("timingBack")) $("timingBack").hidden = true;
+        closeStudy();
+      }
+      state.watchOpen = open;
+      renderWatch();
+      closeAppMenu();
+    };
     $("watchClose").onclick = () => { state.watchOpen = false; renderWatch(); };
     $("btnShare").onclick = () => { closeAppMenu(); shareDesign(); };
     $("btnPrint").onclick = () => { closeAppMenu(); exportLadder("print"); };
@@ -7707,6 +7810,12 @@ html.standalone .app, body.standalone .app {
     if ($("btnViewLadder")) $("btnViewLadder").textContent = t("ladderView");
     if ($("btnViewGates")) $("btnViewGates").textContent = t("gatesView");
     if ($("btnViewSt")) $("btnViewSt").textContent = t("stView");
+    if ($("btnMenuLadder")) $("btnMenuLadder").textContent = t("ladderView");
+    if ($("btnMenuSt")) $("btnMenuSt").textContent = t("stView");
+    if ($("menuViewTitle")) $("menuViewTitle").textContent = t("menuView");
+    if ($("menuToolsTitle")) $("menuToolsTitle").textContent = t("menuTools");
+    if ($("menuLearnTitle")) $("menuLearnTitle").textContent = t("menuLearn");
+    if ($("menuFileTitle")) $("menuFileTitle").textContent = t("menuFile");
     if ($("explainTitle")) $("explainTitle").textContent = t("explanations");
     if ($("timingTitle")) $("timingTitle").textContent = t("timing");
     if ($("installChip")) $("installChip").textContent = t("installApp");
@@ -8208,10 +8317,24 @@ html.standalone .app, body.standalone .app {
       ctx.stroke();
     });
   }
+  function closeSecondaryViews() {
+    state.timingOpen = false;
+    if ($("timingBack")) $("timingBack").hidden = true;
+    if ($("timingPanel")) $("timingPanel").hidden = true;
+    state.watchOpen = false;
+    if ($("watchPanel")) $("watchPanel").hidden = true;
+    state.plantOpen = false;
+    if (typeof renderPlant === "function") renderPlant();
+    if (typeof closeStudy === "function") closeStudy();
+    if (typeof setExplainOpen === "function") setExplainOpen(false);
+    if (typeof closeModal === "function") closeModal();
+  }
+
   function renderTimingChrome() {
     const panel = $("timingPanel");
     if (!panel) return;
     panel.hidden = !state.timingOpen;
+    if ($("timingBack")) $("timingBack").hidden = !state.timingOpen;
     if (!state.timingOpen) return;
     $("timingTitle").textContent = t("timing");
     $("timingPause").textContent = state.tracePaused ? t("run") : t("pause");
@@ -8424,7 +8547,16 @@ html.standalone .app, body.standalone .app {
   function bindV114() {
     if ($("btnExplain")) $("btnExplain").onclick = () => setExplainOpen(!state.explainOpen);
     if ($("btnTutorial")) $("btnTutorial").onclick = () => { closeAppMenu(); openTutorial(0); };
-    if ($("btnTiming")) $("btnTiming").onclick = () => { closeAppMenu(); state.timingOpen = !state.timingOpen; renderTimingChrome(); };
+    if ($("btnTiming")) $("btnTiming").onclick = () => {
+      closeAppMenu();
+      const open = !state.timingOpen;
+      closeSecondaryViews();
+      state.timingOpen = open;
+      renderTimingChrome();
+    };
+    if ($("timingBack")) $("timingBack").addEventListener("click", (ev) => {
+      if (ev.target.id === "timingBack") { state.timingOpen = false; renderTimingChrome(); }
+    });
     if ($("btnXref")) $("btnXref").onclick = openXref;
     if ($("btnSpeed")) $("btnSpeed").onclick = openSpeedMenu;
     if ($("btnFullscreen")) $("btnFullscreen").onclick = () => { closeAppMenu(); toggleFullscreen(); };
@@ -8435,6 +8567,8 @@ html.standalone .app, body.standalone .app {
     if ($("btnViewLadder")) $("btnViewLadder").onclick = () => setCanvasView("ladder");
     if ($("btnViewGates")) $("btnViewGates").onclick = () => setCanvasView("gates");
     if ($("btnViewSt")) $("btnViewSt").onclick = () => setCanvasView("st");
+    if ($("btnMenuLadder")) $("btnMenuLadder").onclick = () => { closeAppMenu(); setCanvasView("ladder"); };
+    if ($("btnMenuSt")) $("btnMenuSt").onclick = () => { closeAppMenu(); setCanvasView("st"); };
     if ($("explainClose")) $("explainClose").onclick = () => setExplainOpen(false);
     if ($("timingClose")) $("timingClose").onclick = () => { state.timingOpen = false; renderTimingChrome(); };
     if ($("timingPause")) $("timingPause").onclick = () => { state.tracePaused = !state.tracePaused; renderTimingChrome(); };
