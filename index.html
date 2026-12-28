@@ -800,7 +800,9 @@ body.dragging .trash { display: flex; }
 #menuExplainBack { z-index: 84; }
 .menu-explain { width: min(720px, 100%); }
 .menu-explain h2 { margin: 0 0 10px; font-size: 1.45rem; }
-.menu-explain-body { font-size: 1.15rem; line-height: 1.45; margin: 0 0 12px; }
+.menu-explain-body { font-size: 1.15rem; line-height: 1.45; margin: 0 0 12px; unicode-bidi: isolate; }
+.menu-explain-body[dir="ltr"], .explain-alt[dir="ltr"] { text-align: left; }
+.menu-explain-body[dir="rtl"], .explain-alt[dir="rtl"] { text-align: right; }
 .menu-explain .modal-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .menu-explain .modal-actions button { min-height: 48px; min-width: 140px; font-size: 1.15rem; font-weight: 800; }
 .menu-explain-opt { display: flex; align-items: center; gap: 8px; margin-top: 12px; min-height: 44px; }
@@ -1271,7 +1273,7 @@ html[data-theme="bw"], html[data-theme="bw"] body { background: #000000; color: 
 }
 .timing-panel[hidden] { display: none !important; }
 .explain-body, .timing-body { overflow: auto; padding: 10px; flex: 1; min-height: 0; }
-.explain-alt { color: var(--muted); }
+.explain-alt { color: var(--muted); unicode-bidi: isolate; }
 .explain-rung { border: 2px solid var(--line-dim); border-radius: 12px; padding: 8px; margin: 8px 0; }
 #timingCanvas { width: 100%; height: min(52vh, 420px); min-height: 240px; background: var(--bg); border: 2px solid var(--line); border-radius: 8px; direction: ltr; }
 .var-back {
@@ -1341,7 +1343,7 @@ html.standalone .app, body.standalone .app {
 <div class="app">
   <header class="app-header">
     <h1 id="appTitle">PLCO</h1>
-    <button type="button" class="app-version" id="appVersion" title="בדוק עדכונים" aria-label="בדוק עדכונים">v1.14.4</button>
+    <button type="button" class="app-version" id="appVersion" title="בדוק עדכונים" aria-label="בדוק עדכונים">v1.14.5</button>
     <div class="header-actions" id="headerActions">
       <button type="button" id="btnRun" class="run-btn primary">Run</button>
       <button type="button" id="btnStep">Step</button>
@@ -1374,9 +1376,9 @@ html.standalone .app, body.standalone .app {
       <h3 id="menuToolsTitle">סימולציה וכלים</h3>
       <div class="menu-grid">
         <button type="button" id="btnSpeed">מהירות סריקה</button>
-        <button type="button" id="btnWatch">מעקב</button>
-        <button type="button" id="btnForces">כפייה</button>
-        <button type="button" id="btnClearForces">נקה כפיות</button>
+        <button type="button" id="btnWatch">טבלת מעקב</button>
+        <button type="button" id="btnForces">אילוצים</button>
+        <button type="button" id="btnClearForces">נקה אילוצים</button>
         <button type="button" id="btnXref">הפניות צולבות</button>
         <button type="button" id="btnWiring">חיווט</button>
         <button type="button" id="btnLogic">טבלת אמת</button>
@@ -1583,7 +1585,7 @@ html.standalone .app, body.standalone .app {
   /* Constants and helpers                                               */
   /* ------------------------------------------------------------------ */
   const STORAGE_KEY = "plco.design.v1";
-  const APP_VERSION = "v1.14.4";
+  const APP_VERSION = "v1.14.5";
   const HELP_HINT_KEY = "plco.helpHintSeen";
   const LIST_KEY = "plco.elemListOpen";
   const PALETTE_KEY = "plco.paletteOpen";
@@ -1860,13 +1862,13 @@ html.standalone .app, body.standalone .app {
       iecStyle: "IEC", ansiStyle: "ANSI / US",
       gateNote: "בשלב זה יש בלוק פונקציה. המגעים נשארים בוליאניים; טיימרים, מונים, השוואות וחשבון מוצגים כבלוקים מסומנים.",
       srLatch: "נועל SR", feedback: "משוב",
-      watch: "מעקב", share: "שיתוף", shareHelp: "סרקו את קוד ה־QR או העתיקו את הקישור. כל התכנון שמור בכתובת.",
+      watch: "טבלת מעקב", share: "שיתוף", shareHelp: "סרקו את קוד ה־QR או העתיקו את הקישור. כל התכנון שמור בכתובת.",
       shareOverwrite: "לטעון את התכנון המשותף ולהחליף את התוכנית הנוכחית?",
       school: "בית ספר לקוד", grade: "בדיקה", hint: "רמז", check: "בדיקה", pass: "עבר", fail: "נכשל",
       lessonPass: "השיעור עבר.", lessonFail: "עדיין לא. קראו את הרמז ונסו שוב.",
-      forces: "כפייה", forcesActive: "כפייה פעילה", clearForces: "נקה כפיות",
+      forces: "אילוצים", forcesActive: "אילוצים פעילים", clearForces: "נקה אילוצים",
       printLadder: "הדפסה", exportPng: "PNG", exportSvg: "SVG",
-      comment: "הערה", watchAdd: "מעקב", forceOn: "כפה פועל", forceOff: "כפה כבוי", forceClear: "בטל כפייה",
+      comment: "הערה", watchAdd: "מעקב", forceOn: "אלץ ON", forceOff: "אלץ OFF", forceClear: "בטל אילוץ",
       updateReady: "גרסה חדשה של PLCO מוכנה. לרענן עכשיו?",
       checkUpdates: "בדוק עדכונים",
       checkingUpdates: "בודק עדכונים...",
@@ -1894,7 +1896,7 @@ html.standalone .app, body.standalone .app {
       sequentialNote: "היציאה תלויה במצב הקודם של עצמה, ולכן היא סדרתית.",
       skipNote: "טיימרים, מונים והשוואות מדולגים בתצוגה הבוליאנית.",
       wiringHelp: "כניסות SOURCE משתמשות בהתקני PNP: הזרם נכנס לכניסה, ו־COM הוא 0V. כניסות SINK משתמשות בהתקני NPN: הזרם יוצא מהכניסה ל־0V, ו־COM הוא ‎+24V. לחצן NC פיזי סגור במנוחה, ולכן כניסת הבקר פועלת עד שלוחצים. לחצן עצירה NC מתוכנת בדרך כלל עם מגע NO בסולם.",
-      ncTip: "לחצן עצירה NC: במנוחה הכניסה פועלת. השתמשו במגע NO כדי שהשלב יהיה אמיתי עד שלוחצים על עצירה.",
+      ncTip: "לחצן עצירה NC: במנוחה הכניסה פועלת. השתמשו במגע NO כדי שהשלב יתקיים עד שלוחצים על עצירה.",
       undo: "בטל", redo: "בצע שוב",
       undoHelp: "בטל את העריכה האחרונה", redoHelp: "בצע שוב את העריכה שבוטלה",
       deletedUndo: "נמחק — בטל",
@@ -1962,7 +1964,7 @@ html.standalone .app, body.standalone .app {
       highlight: "הדגש בתרשים",
       pulse: "פעימה",
       momentaryHold: "רגעי",
-      unforce: "בטל כפייה",
+      unforce: "בטל אילוץ",
       resetTag: "איפוס",
       setZero: "אפס ל־0",
       done: "סיום",
@@ -1972,7 +1974,7 @@ html.standalone .app, body.standalone .app {
       goal: "מטרה",
       howItWorks: "איך הסולם עובד",
       tagsUsed: "כניסות, יציאות ותגים",
-      instructionsUsed: "הפקודות על הבד",
+      instructionsUsed: "הפקודות בתרשים",
       customCircuit: "מעגל מותאם",
       customExplain: "המעגל נבנה ידנית. כל שלב מוסבר למטה בשפה פשוטה.",
       inputTag: "כניסה או סיבית פנימית",
@@ -1983,7 +1985,7 @@ html.standalone .app, body.standalone .app {
       rungActions: "פעולות שלב",
       clearTrace: "נקה",
       rungWord: "שלב",
-      noXref: "התג אינו בשימוש על הבד.",
+      noXref: "התג אינו בשימוש בתרשים.",
       speedNormal: "רגיל",
       speedHalf: "0.5×",
       speedSlow: "הילוך איטי 0.2×",
@@ -1999,16 +2001,16 @@ html.standalone .app, body.standalone .app {
   };
 
   const ELEM_I18N = {
-    NO:  { en: ["NO contact ] [", "Passes power when the BOOL tag is ON (examine if closed)."], he: ["מגע NO ‏] [", "מעביר מתח כאשר תג הבוליאני פועל (בדיקת סגור)."] },
-    NC:  { en: ["NC contact ]/[", "Passes power when the BOOL tag is OFF (examine if open)."], he: ["מגע NC ‏]/[", "מעביר מתח כאשר תג הבוליאני כבוי (בדיקת פתוח)."] },
-    OTE: { en: ["Output coil ( )", "Turns the BOOL tag ON while the rung is true, OFF when false."], he: ["סליל יציאה ( )", "מדליק את תג הבוליאני כשהשלב אמיתי, ומכבה כשהוא שקרי."] },
+    NO:  { en: ["NO contact ] [", "Passes power when the BOOL tag is ON (examine if closed)."], he: ["מגע פתוח (NO) ‏] [", "מעביר מתח כאשר התג הבוליאני פועל. זה מגע פתוח במנוחה, שנסגר כשהתג נדלק."] },
+    NC:  { en: ["NC contact ]/[", "Passes power when the BOOL tag is OFF (examine if open)."], he: ["מגע סגור (NC) ‏]/[", "מעביר מתח כאשר התג הבוליאני כבוי. זה מגע סגור במנוחה, שנפתח כשהתג נדלק."] },
+    OTE: { en: ["Output coil ( )", "Turns the BOOL tag ON while the rung is true, OFF when false."], he: ["סליל יציאה ( )", "מדליק את התג הבוליאני כשהשלב מתקיים, ומכבה כשהשלב אינו מתקיים."] },
     SET: { en: ["Set / Latch (S)", "Latches the BOOL tag ON. It stays ON until a Reset."], he: ["נעילה / Set ‏(S)", "נועל את התג במצב פועל. נשאר פועל עד Reset."] },
     RST: { en: ["Reset / Unlatch (R)", "Unlatches the BOOL tag OFF."], he: ["שחרור / Reset ‏(R)", "משחרר את התג למצב כבוי."] },
-    TON: { en: ["TON on-delay", "Times while the rung is true. DN turns ON after PRE. ACC clears when the rung goes false."], he: ["טיימר TON השהיית הפעלה", "סופר זמן כל עוד השלב אמיתי. DN נדלק אחרי PRE. ACC מתאפס כשהשלב כבה."] },
-    TOF: { en: ["TOF off-delay", "DN is ON while the rung is true. After the rung goes false, DN stays ON for PRE."], he: ["טיימר TOF השהיית כיבוי", "DN פועל כל עוד השלב אמיתי. אחרי כיבוי השלב, DN נשאר פועל למשך PRE."] },
+    TON: { en: ["TON on-delay", "Times while the rung is true. DN turns ON after PRE. ACC clears when the rung goes false."], he: ["טיימר TON השהיית הפעלה", "סופר זמן כל עוד השלב מתקיים. DN נדלק אחרי PRE. ACC מתאפס כשהשלב כבה."] },
+    TOF: { en: ["TOF off-delay", "DN is ON while the rung is true. After the rung goes false, DN stays ON for PRE."], he: ["טיימר TOF השהיית כיבוי", "DN פועל כל עוד השלב מתקיים. אחרי כיבוי השלב, DN נשאר פועל למשך PRE."] },
     RTO: { en: ["RTO retentive timer", "Like TON, but ACC is kept when the rung goes false. Use RES to clear."], he: ["טיימר RTO צובר", "כמו TON, אך ACC נשמר כשהשלב כבה. RES מאפס."] },
-    CTU: { en: ["CTU count up", "Adds 1 to ACC on each rising edge. DN when ACC ≥ PRE. ACC is a 16-bit INT: overflow sets OV and wraps to -32768."], he: ["מונה CTU עולה", "מוסיף 1 ל־ACC בכל עליית שפה. DN כאשר ACC ≥ PRE. ACC הוא INT של 16 סיביות: גלישה מדליקה OV ועוטפת ל־32768-."] },
-    CTD: { en: ["CTD count down", "Subtracts 1 from ACC on each rising edge. DN when ACC ≥ PRE. ACC may go negative. Underflow sets UN and wraps to 32767."], he: ["מונה CTD יורד", "מחסיר 1 מ־ACC בכל עליית שפה. DN כאשר ACC ≥ PRE. ACC יכול להיות שלילי. גלישה למטה מדליקה UN ועוטפת ל־32767."] },
+    CTU: { en: ["CTU count up", "Adds 1 to ACC on each rising edge. DN when ACC ≥ PRE. ACC is a 16-bit INT: overflow sets OV and wraps to -32768."], he: ["מונה CTU עולה", "מוסיף 1 ל־ACC בכל עליית אות. DN כאשר ACC ≥ PRE. ACC הוא INT של 16 סיביות: גלישה מדליקה OV והערך חוזר ל־32768-."] },
+    CTD: { en: ["CTD count down", "Subtracts 1 from ACC on each rising edge. DN when ACC ≥ PRE. ACC may go negative. Underflow sets UN and wraps to 32767."], he: ["מונה CTD יורד", "מחסיר 1 מ־ACC בכל עליית אות. DN כאשר ACC ≥ PRE. ACC יכול להיות שלילי. גלישה למטה מדליקה UN והערך חוזר ל־32767."] },
     RES: { en: ["RES reset", "Clears a timer or counter: ACC and status bits go to the reset state."], he: ["איפוס RES", "מאפס טיימר או מונה: ACC וסיביות המצב חוזרים למצב ההתחלתי."] },
     EQU: { en: ["EQU equal", "True when Source A equals Source B. INT compares exactly. REAL compares within 1e-6 relative or absolute tolerance."], he: ["EQU שווה", "אמת כאשר מקור א שווה למקור ב. INT מושווה במדויק. REAL מושווה בטווח 1e-6 יחסי או מוחלט."] },
     NEQ: { en: ["NEQ not equal", "True when Source A differs from Source B. REAL uses the same 1e-6 tolerance as EQU. Use NEQ 0 as a divide-by-zero guard."], he: ["NEQ שונה", "אמת כאשר מקור א שונה ממקור ב. REAL משתמש באותו טווח 1e-6 כמו EQU. משמש כהגנת חלוקה באפס מול 0."] },
@@ -2016,39 +2018,39 @@ html.standalone .app, body.standalone .app {
     GEQ: { en: ["GEQ greater or equal", "True when Source A ≥ Source B."], he: ["GEQ גדול או שווה", "אמת כאשר מקור א גדול או שווה למקור ב."] },
     LES: { en: ["LES less than", "True when Source A < Source B."], he: ["LES קטן מ", "אמת כאשר מקור א קטן ממקור ב."] },
     LEQ: { en: ["LEQ less or equal", "True when Source A ≤ Source B."], he: ["LEQ קטן או שווה", "אמת כאשר מקור א קטן או שווה למקור ב."] },
-    ADD: { en: ["ADD add", "Dest = Source A + Source B while the rung is true."], he: ["ADD חיבור", "יעד = מקור א + מקור ב כל עוד השלב אמיתי."] },
-    SUB: { en: ["SUB subtract", "Dest = Source A − Source B while the rung is true."], he: ["SUB חיסור", "יעד = מקור א − מקור ב כל עוד השלב אמיתי."] },
-    MUL: { en: ["MUL multiply", "Dest = Source A × Source B while the rung is true."], he: ["MUL כפל", "יעד = מקור א × מקור ב כל עוד השלב אמיתי."] },
+    ADD: { en: ["ADD add", "Dest = Source A + Source B while the rung is true."], he: ["ADD חיבור", "יעד = מקור א + מקור ב כל עוד השלב מתקיים."] },
+    SUB: { en: ["SUB subtract", "Dest = Source A − Source B while the rung is true."], he: ["SUB חיסור", "יעד = מקור א − מקור ב כל עוד השלב מתקיים."] },
+    MUL: { en: ["MUL multiply", "Dest = Source A × Source B while the rung is true."], he: ["MUL כפל", "יעד = מקור א × מקור ב כל עוד השלב מתקיים."] },
     DIV: { en: ["DIV divide", "Dest = Source A ÷ Source B. Blocked when Source B is 0."], he: ["DIV חילוק", "יעד = מקור א ÷ מקור ב. נחסם כאשר מקור ב הוא 0."] },
-    MOV: { en: ["MOV move", "Copies Source A into Dest while the rung is true."], he: ["MOV העברה", "מעתיק את מקור א אל היעד כל עוד השלב אמיתי."] },
+    MOV: { en: ["MOV move", "Copies Source A into Dest while the rung is true."], he: ["MOV העברה", "מעתיק את מקור א אל היעד כל עוד השלב מתקיים."] },
     MOD: { en: ["MOD modulo", "Dest = remainder of Source A divided by Source B. Blocked when Source B is 0."], he: ["MOD שארית", "יעד = השארית של מקור א חלקי מקור ב. נחסם כאשר מקור ב הוא 0."] },
-    AND: { en: ["AND bitwise", "Dest = Source A AND Source B, bit by bit, while the rung is true."], he: ["AND סיביות", "יעד = מקור א AND מקור ב, סיבית אחר סיבית, כל עוד השלב אמיתי."] },
-    OR: { en: ["OR bitwise", "Dest = Source A OR Source B, bit by bit, while the rung is true."], he: ["OR סיביות", "יעד = מקור א OR מקור ב, סיבית אחר סיבית, כל עוד השלב אמיתי."] },
+    AND: { en: ["AND bitwise", "Dest = Source A AND Source B, bit by bit, while the rung is true."], he: ["AND סיביות", "יעד = מקור א AND מקור ב, סיבית אחר סיבית, כל עוד השלב מתקיים."] },
+    OR: { en: ["OR bitwise", "Dest = Source A OR Source B, bit by bit, while the rung is true."], he: ["OR סיביות", "יעד = מקור א OR מקור ב, סיבית אחר סיבית, כל עוד השלב מתקיים."] },
     XOR: { en: ["XOR bitwise", "Dest = Source A XOR Source B, bit by bit. A bit is 1 only when the two source bits differ."], he: ["XOR סיביות", "יעד = מקור א XOR מקור ב, סיבית אחר סיבית. סיבית היא 1 רק כששתי סיביות המקור שונות."] },
 
     ONS: { en: ["ONS one-shot", "True for one scan when the rung-in condition rises. Needs a BOOL storage bit."], he: ["ONS פעימה", "אמת לסריקה אחת כשתנאי הכניסה עולה. דורש סיבית אחסון BOOL."] },
-    OSR: { en: ["OSR rising one-shot", "Sets the output bit for one scan on a false-to-true rung transition."], he: ["OSR פעימת עלייה", "מדליק את סיבית היציאה לסריקה אחת במעבר משקר לאמת."] },
-    OSF: { en: ["OSF falling one-shot", "Sets the output bit for one scan on a true-to-false rung transition."], he: ["OSF פעימת ירידה", "מדליק את סיבית היציאה לסריקה אחת במעבר מאמת לשקר."] },
-    LIM: { en: ["LIM limit", "True when Low ≤ Test ≤ High. If Low > High, the test wraps: true when Test ≥ Low or Test ≤ High."], he: ["LIM גבול", "אמת כאשר Low ≤ Test ≤ High. אם Low > High הבדיקה נכרכת: אמת כש־Test ≥ Low או Test ≤ High."] },
+    OSR: { en: ["OSR rising one-shot", "Sets the output bit for one scan on a false-to-true rung transition."], he: ["OSR פעימת עלייה", "מדליק את סיבית היציאה לסריקה אחת בעליית אות, במעבר משקר לאמת."] },
+    OSF: { en: ["OSF falling one-shot", "Sets the output bit for one scan on a true-to-false rung transition."], he: ["OSF פעימת ירידה", "מדליק את סיבית היציאה לסריקה אחת בירידת אות, במעבר מאמת לשקר."] },
+    LIM: { en: ["LIM limit", "True when Low ≤ Test ≤ High. If Low > High, the test wraps: true when Test ≥ Low or Test ≤ High."], he: ["LIM גבול", "אמת כאשר Low ≤ Test ≤ High. אם Low > High הבדיקה עוטפת את התחום: אמת כש־Test ≥ Low או Test ≤ High."] },
     MEQ: { en: ["MEQ masked equal", "True when (Source AND Mask) equals (Compare AND Mask)."], he: ["MEQ שוויון עם מסכה", "אמת כאשר (מקור AND מסכה) שווה ל־(השוואה AND מסכה)."] },
-    NEG: { en: ["NEG negate", "Dest = −Source while the rung is true."], he: ["NEG שלילה", "יעד = −מקור כל עוד השלב אמיתי."] },
-    CLR: { en: ["CLR clear", "Writes 0 to Dest while the rung is true."], he: ["CLR איפוס", "כותב 0 ליעד כל עוד השלב אמיתי."] },
+    NEG: { en: ["NEG negate", "Dest = −Source while the rung is true."], he: ["NEG שלילה", "יעד = −מקור כל עוד השלב מתקיים."] },
+    CLR: { en: ["CLR clear", "Writes 0 to Dest while the rung is true."], he: ["CLR איפוס", "כותב 0 ליעד כל עוד השלב מתקיים."] },
     CTUD: { en: ["CTUD up/down counter", "CU counts up and CD counts down. DN when ACC ≥ PRE. RES clears ACC."], he: ["CTUD מונה עולה/יורד", "CU סופר למעלה ו־CD למטה. DN כאשר ACC ≥ PRE. RES מאפס."] },
-    BSL: { en: ["BSL bit shift left", "On a rising edge, shifts the file left, loads the source bit, and unloads into UL."], he: ["BSL הזזה שמאלה", "בעליית שפה מזיז את הקובץ שמאלה, טוען את סיבית המקור ופורק ל־UL."] },
-    BSR: { en: ["BSR bit shift right", "On a rising edge, shifts the file right, loads the source bit, and unloads into UL."], he: ["BSR הזזה ימינה", "בעליית שפה מזיז את הקובץ ימינה, טוען את סיבית המקור ופורק ל־UL."] },
+    BSL: { en: ["BSL bit shift left", "On a rising edge, shifts the file left, loads the source bit, and unloads into UL."], he: ["BSL הזזה שמאלה", "בעליית אות מזיז את הקובץ שמאלה, טוען את סיבית המקור ופורק ל־UL."] },
+    BSR: { en: ["BSR bit shift right", "On a rising edge, shifts the file right, loads the source bit, and unloads into UL."], he: ["BSR הזזה ימינה", "בעליית אות מזיז את הקובץ ימינה, טוען את סיבית המקור ופורק ל־UL."] },
     JMP: { en: ["JMP jump", "When true, skips to the matching LBL. A scan guard stops backward infinite loops."], he: ["JMP קפיצה", "כשאמת, מדלג אל LBL התואם. מגן סריקה עוצר לולאות אינסופיות לאחור."] },
     LBL: { en: ["LBL label", "Target of a JMP. Does not change rung power."], he: ["LBL תווית", "יעד של JMP. לא משנה את מתח השלב."] },
-    MCR: { en: ["MCR zone", "Starts or ends a master-control zone. Outputs in a false zone are de-energized."], he: ["MCR אזור", "מתחיל או מסיים אזור בקרת מאסטר. יציאות באזור שקרי מכובות."] },
-    SQO: { en: ["SQO sequencer", "On a rising edge, copies File[step] AND Mask into Dest and advances the step."], he: ["SQO סיקוונסר", "בעליית שפה מעתיק File[step] AND Mask אל Dest ומקדם את הצעד."] },
-    FFL: { en: ["FFL FIFO load", "On a rising edge, loads Source into the next FIFO slot."], he: ["FFL טעינת FIFO", "בעליית שפה טוען את המקור לתא הבא ב־FIFO."] },
-    FFU: { en: ["FFU FIFO unload", "On a rising edge, unloads the oldest FIFO value into Dest."], he: ["FFU פריקת FIFO", "בעליית שפה פורק את הערך הוותיק ב־FIFO אל Dest."] },
+    MCR: { en: ["MCR zone", "Starts or ends a master-control zone. Outputs in a false zone are de-energized."], he: ["MCR אזור", "מתחיל או מסיים אזור בקרת מאסטר. יציאות באזור שאינו מתקיים מכובות."] },
+    SQO: { en: ["SQO sequencer", "On a rising edge, copies File[step] AND Mask into Dest and advances the step."], he: ["SQO סיקוונסר", "בעליית אות מעתיק File[step] AND Mask אל Dest ומקדם את הצעד."] },
+    FFL: { en: ["FFL FIFO load", "On a rising edge, loads Source into the next FIFO slot."], he: ["FFL טעינת FIFO", "בעליית אות טוען את המקור לתא הבא ב־FIFO."] },
+    FFU: { en: ["FFU FIFO unload", "On a rising edge, unloads the oldest FIFO value into Dest."], he: ["FFU פריקת FIFO", "בעליית אות פורק את הערך הוותיק ב־FIFO אל Dest."] },
     PID: { en: ["PID loop", "Simple PID with Kp/Ki/Kd, SP/PV/CV, auto/manual, clamp, and a live trend."], he: ["PID בקר", "PID פשוט עם Kp/Ki/Kd, SP/PV/CV, אוטו/ידני, הגבלה ומגמה חיה."] },
-    BRANCH: { en: ["Parallel OR branch", "Power passes if any parallel leg is true."], he: ["ענף OR מקבילי", "המתח עובר אם לפחות ענף מקבילי אחד אמיתי."] }
+    BRANCH: { en: ["Parallel OR branch", "Power passes if any parallel leg is true."], he: ["ענף OR מקבילי", "המתח עובר אם לפחות ענף מקבילי אחד מתקיים."] }
   };
 
   const GLOSS_USE = {
-    NO: { en: "Start buttons, seal-in contacts, sensor inputs.", he: "לחצני התנעה, מגעי אטימה, כניסות חיישן." },
-    NC: { en: "Stop, E-Stop and overload contacts that must fail safe.", he: "לחצני עצירה, חירום ועומס יתר שחייבים להיכשל בבטחה." },
+    NO: { en: "Start buttons, seal-in contacts, sensor inputs.", he: "לחצני התנעה, מגעי החזקה עצמית, כניסות חיישן." },
+    NC: { en: "Stop, E-Stop and overload contacts that must fail safe.", he: "לחצני עצירה, חירום ועומס יתר שחייבים להישאר בטוחים גם בתקלה." },
     OTE: { en: "Motor contactors, lamps, solenoids.", he: "מגעוני מנוע, נורות, סולנואידים." },
     SET: { en: "Latch a fault or a run request.", he: "נעילת תקלה או בקשת ריצה." },
     RST: { en: "Clear a latched fault or run bit.", he: "שחרור תקלה או סיבית ריצה נעולה." },
@@ -2068,7 +2070,7 @@ html.standalone .app, body.standalone .app {
     SUB: { en: "Remaining quantity, error.", he: "כמות נותרת, שגיאה." },
     MUL: { en: "Scale a count into engineering units.", he: "המרת ספירה ליחידות הנדסיות." },
     DIV: { en: "Averages and unit conversion, always with a zero guard.", he: "ממוצעים והמרת יחידות, תמיד עם הגנת אפס." },
-    MOV: { en: "Load a preset into a working register.", he: "טעינת ערך קבוע לרגיסטר עבודה." },
+    MOV: { en: "Load a preset into a working register.", he: "טעינת ערך קבוע לאוגר עבודה." },
     MOD: { en: "Split a count into groups and keep the leftover.", he: "פיצול ספירה לקבוצות ושמירת השארית." },
     AND: { en: "Keep only the bits that are set in both words.", he: "השארת הסיביות שדולקות בשתי המילים." },
     OR: { en: "Combine flags from two status words.", he: "איחוד דגלים משתי מילות מצב." },
@@ -2077,21 +2079,21 @@ html.standalone .app, body.standalone .app {
     ONS: { en: "Detect a start pulse without holding the output.", he: "זיהוי פעימת התנעה בלי להחזיק את היציאה." },
     OSR: { en: "Trigger a one-scan action on a rising input.", he: "הפעלת פעולה של סריקה אחת בעליית כניסה." },
     OSF: { en: "Trigger a one-scan action when a signal drops.", he: "הפעלת פעולה של סריקה אחת כשאות יורד." },
-    LIM: { en: "In-range checks, including wrap-around windows.", he: "בדיקת תחום, כולל חלון נכרך." },
+    LIM: { en: "In-range checks, including wrap-around windows.", he: "בדיקת תחום, כולל חלון עוטף." },
     MEQ: { en: "Compare selected bits of two words.", he: "השוואת סיביות נבחרות של שתי מילים." },
     NEG: { en: "Reverse a signed value.", he: "היפוך ערך מסומן." },
-    CLR: { en: "Zero a register at the start of a batch.", he: "איפוס רגיסטר בתחילת מנה." },
+    CLR: { en: "Zero a register at the start of a batch.", he: "איפוס אוגר בתחילת מנה." },
     CTUD: { en: "Parts in minus parts out.", he: "חלקים נכנסים פחות חלקים יוצאים." },
     BSL: { en: "Track a bit through a shift register.", he: "מעקב סיבית באוגר הזזה." },
     BSR: { en: "Shift a status word toward bit 0.", he: "הזזת מילת מצב לכיוון סיבית 0." },
     JMP: { en: "Skip unused rungs.", he: "דילוג על שלבים שאינם בשימוש." },
-    LBL: { en: "Landing point for a jump.", he: "נקודת נחיתה לקפיצה." },
+    LBL: { en: "Landing point for a jump.", he: "יעד הקפיצה." },
     MCR: { en: "Disable a block of outputs together.", he: "כיבוי משותף של קבוצת יציאות." },
     SQO: { en: "Step through a recipe table.", he: "מעבר על טבלת מתכון." },
     FFL: { en: "Queue a part number.", he: "תור של מספר חלק." },
     FFU: { en: "Take the oldest queued value.", he: "לקיחת הערך הוותיק בתור." },
     PID: { en: "Hold tank level with a modulating valve.", he: "שמירת מפלס מכל עם שסתום מווסת." },
-    BRANCH: { en: "Start OR seal-in, multi-station start.", he: "התנעה או אטימה, התנעה מכמה עמדות." }
+    BRANCH: { en: "Start OR seal-in, multi-station start.", he: "התנעה או החזקה עצמית, התנעה מכמה עמדות." }
   };
 
   /* ------------------------------------------------------------------ */
@@ -2141,7 +2143,7 @@ html.standalone .app, body.standalone .app {
   const DEVICE_GLOSS = {
     lamp: { en: "Pilot light that glows and pulses in the chosen color while the output is ON.", he: "נורת סימון שזוהרת ופועמת בצבע שנבחר כל עוד היציאה פועלת." },
     motor: { en: "Motor with a rotating rotor while the coil is energized.", he: "מנוע עם רוטור מסתובב כל עוד הסליל מופעל." },
-    motorRev: { en: "Reverse motor. The rotor spins the opposite way while ON.", he: "מנוע אחורי. הרוטור מסתובב לכיוון ההפוך כשהוא פועל." },
+    motorRev: { en: "Reverse motor. The rotor spins the opposite way while ON.", he: "מנוע בכיוון הפוך. הרוטור מסתובב לכיוון ההפוך כשהוא פועל." },
     fan: { en: "Cooling fan with spinning blades. Used by the TOF run-on template.", he: "מאוורר קירור עם להבים מסתובבים. משמש בתבנית השהיית הכיבוי TOF." },
     pump: { en: "Pump with a spinning impeller and flowing liquid while ON.", he: "משאבה עם אימפלר מסתובב ונוזל זורם כשהיא פועלת." },
     conveyor: { en: "Conveyor belt with moving rollers. Bottles ride the belt in the counter template.", he: "מסוע עם גלילים נעים. בקבוקים נעים על הסרט בתבנית המונה." },
@@ -2812,8 +2814,8 @@ html.standalone .app, body.standalone .app {
     },
     {
       id: 2, hint: "Start",
-      title: { en: "2 · Seal-In / Latching Motor Starter", he: "2 · מתנע מנוע עם מגע אטימה" },
-      desc: { en: "Classic three-wire start: Start OR Motor seal, series Stop NC. Motor stays on after Start is released.", he: "התנעת שלושה חוטים: Start או מגע אטימה של Motor, בטור עם Stop NC. המנוע נשאר פועל אחרי שחרור Start." },
+      title: { en: "2 · Seal-In / Latching Motor Starter", he: "2 · מתנע מנוע עם החזקה עצמית" },
+      desc: { en: "Classic three-wire start: Start OR Motor seal, series Stop NC. Motor stays on after Start is released.", he: "התנעת שלושה חוטים: Start או מגע החזקה עצמית של Motor, בטור עם Stop NC. המנוע נשאר פועל אחרי שחרור Start." },
       build() {
         return {
           tags: [
@@ -2828,7 +2830,7 @@ html.standalone .app, body.standalone .app {
     {
       id: 3, hint: "Start",
       title: { en: "3 · Start/Stop with E-Stop & Overload", he: "3 · התנעה/עצירה עם חירום ועומס יתר" },
-      desc: { en: "Seal-in starter with series NC E-Stop and NC overload. Either fault drops the motor.", he: "מתנע עם אטימה, ובטור חירום NC ועומס יתר NC. כל תקלה מפילה את המנוע." },
+      desc: { en: "Seal-in starter with series NC E-Stop and NC overload. Either fault drops the motor.", he: "מתנע עם החזקה עצמית, ובטור חירום NC ועומס יתר NC. כל תקלה מכבה את המנוע." },
       build() {
         return {
           tags: [
@@ -2897,7 +2899,7 @@ html.standalone .app, body.standalone .app {
     {
       id: 7, hint: "FwdPB",
       title: { en: "7 · Interlocking Forward/Reverse", he: "7 · קדימה/אחורה עם נעילה הדדית" },
-      desc: { en: "Forward and reverse contactors seal in, each blocked by the opposite coil NC.", he: "מגעוני קדימה ואחורה נאטמים, וכל אחד חסום במגע NC של הסליל הנגדי." },
+      desc: { en: "Forward and reverse contactors seal in, each blocked by the opposite coil NC.", he: "מגעוני קדימה ואחורה מחזיקים את עצמם, וכל אחד חסום במגע NC של הסליל הנגדי." },
       build() {
         return {
           tags: [
@@ -2966,8 +2968,8 @@ html.standalone .app, body.standalone .app {
     },
     {
       id: 11, hint: "Input",
-      title: { en: "11 · One-Shot / Pulse Generator", he: "11 · מחולל פולס חד־פעמי" },
-      desc: { en: "Rising edge of Input produces a one-scan Pulse. PulseMem stores the previous Input. ClearSeen resets the Seen latch.", he: "עליית שפה של Input מייצרת Pulse לסריקה אחת. PulseMem שומר את Input הקודם. ClearSeen מאפס את נעילת Seen." },
+      title: { en: "11 · One-Shot / Pulse Generator", he: "11 · מחולל פעימה חד־פעמית" },
+      desc: { en: "Rising edge of Input produces a one-scan Pulse. PulseMem stores the previous Input. ClearSeen resets the Seen latch.", he: "עליית אות של Input מייצרת Pulse לסריקה אחת. PulseMem שומר את Input הקודם. ClearSeen מאפס את נעילת Seen." },
       build() {
         return {
           tags: [
@@ -2989,7 +2991,7 @@ html.standalone .app, body.standalone .app {
     {
       id: 12, hint: "Pulse",
       title: { en: "12 · CTU with Reset & Done lamp", he: "12 · CTU עם איפוס ונורת סיום" },
-      desc: { en: "Each Pulse rising edge counts up. Done lights at PRE = 3. Reset clears the counter.", he: "כל עליית Pulse סופרת למעלה. Done נדלק ב־PRE = 3. Reset מאפס את המונה." },
+      desc: { en: "Each Pulse rising edge counts up. Done lights at PRE = 3. Reset clears the counter.", he: "כל עליית אות של Pulse סופרת למעלה. Done נדלק ב־PRE = 3. Reset מאפס את המונה." },
       build() {
         return {
           tags: [
@@ -3103,7 +3105,7 @@ html.standalone .app, body.standalone .app {
     },
     {
       id: 17, hint: "Start",
-      title: { en: "17 · Sequential 3-stage start", he: "17 · התנעה רציפה בשלושה שלבים" },
+      title: { en: "17 · Sequential 3-stage start", he: "17 · התנעה מדורגת בשלושה שלבים" },
       desc: { en: "Start enables T1. Each timer DN starts the next stage lamp and the next timer.", he: "Start מפעיל את T1. כל DN מדליק את נורת השלב הבא ואת הטיימר הבא." },
       build() {
         return {
@@ -3169,7 +3171,7 @@ html.standalone .app, body.standalone .app {
     {
       id: 19, hint: "Sensor",
       title: { en: "19 · Conveyor bottle counter & diverter", he: "19 · מונה בקבוקים ומסיט במסוע" },
-      desc: { en: "Conveyor runs while Run is ON. Each Sensor pulse counts. At 3 bottles the diverter gate opens.", he: "המסוע רץ כל עוד Run פועל. כל פולס Sensor סופר. ב־3 בקבוקים שער המסיט נפתח." },
+      desc: { en: "Conveyor runs while Run is ON. Each Sensor pulse counts. At 3 bottles the diverter gate opens.", he: "המסוע רץ כל עוד Run פועל. כל פעימת Sensor סופרת. ב־3 בקבוקים שער המסיט נפתח." },
       build() {
         return {
           tags: [
@@ -3302,9 +3304,9 @@ html.standalone .app, body.standalone .app {
     },
     {
       id: 26, hint: "I1", exam: true, sequential: true, refExpr: "(I1 + Q1) · I2",
-      title: { en: "Exam 6 · Seal-in with NC stop", he: "מבחן 6 · אטימה עם עצירת NC" },
-      desc: { en: "I1 is a NO start. I2 is a physical NC stop, so the PLC input is ON at rest. Seal Q1 with an NO contact of I2.", he: "I1 הוא התנעת NO. I2 הוא עצירת NC פיזית, ולכן כניסת הבקר פועלת במנוחה. אטמו את Q1 עם מגע NO של I2." },
-      explain: { en: "At rest the NC stop keeps I2 ON. The ladder uses an NO contact of I2 so the rung drops when Stop is pressed. Q1 seals around Start.", he: "במנוחה עצירת NC משאירה את I2 פועל. בסולם משתמשים במגע NO של I2 כדי שהשלב ייפול בלחיצה. Q1 אוטם סביב Start." },
+      title: { en: "Exam 6 · Seal-in with NC stop", he: "מבחן 6 · החזקה עצמית עם עצירת NC" },
+      desc: { en: "I1 is a NO start. I2 is a physical NC stop, so the PLC input is ON at rest. Seal Q1 with an NO contact of I2.", he: "I1 הוא התנעת NO. I2 הוא עצירת NC פיזית, ולכן כניסת הבקר פועלת במנוחה. החזיקו את Q1 עם מגע NO של I2." },
+      explain: { en: "At rest the NC stop keeps I2 ON. The ladder uses an NO contact of I2 so the rung drops when Stop is pressed. Q1 seals around Start.", he: "במנוחה עצירת NC משאירה את I2 פועל. בסולם משתמשים במגע NO של I2 כדי שהשלב ייכבה בלחיצה. Q1 מחזיק את עצמו סביב Start." },
       wiring: { inputMode: "source", outputMode: "source" },
       build() {
         return {
@@ -7313,7 +7315,7 @@ html.standalone .app, body.standalone .app {
     { id: 2, title: { en: "2 · Stop with NC", he: "2 · עצירה עם NC" }, goal: { en: "Q1 follows I1 and drops when I2 is on.", he: "Q1 עוקב אחרי I1 ויורד כאשר I2 פועל." }, hint: { en: "I1 NO in series with I2 NC.", he: "I1 NO בטור עם I2 NC." },
       setup: { tags: [{ name: "I1", type: "BOOL" }, { name: "I2", type: "BOOL" }, { name: "Q1", type: "BOOL", control: "lamp" }] },
       checks: [{ steps: [{ set: { I1: true, I2: false } }, { scan: 1 }, { expect: { Q1: true } }, { set: { I2: true } }, { scan: 1 }, { expect: { Q1: false } }] }] },
-    { id: 3, title: { en: "3 · Seal-in", he: "3 · אטימה" }, goal: { en: "Start I1, seal with Q1, stop with I2 NC.", he: "התניעו עם I1, אטמו עם Q1, עצרו עם I2 NC." }, hint: { en: "Parallel I1 and Q1, then NC I2.", he: "I1 במקביל ל־Q1, ואז NC של I2." },
+    { id: 3, title: { en: "3 · Seal-in", he: "3 · החזקה עצמית" }, goal: { en: "Start I1, seal with Q1, stop with I2 NC.", he: "התניעו עם I1, החזיקו עם Q1, עצרו עם I2 NC." }, hint: { en: "Parallel I1 and Q1, then NC I2.", he: "I1 במקביל ל־Q1, ואז NC של I2." },
       setup: { tags: [{ name: "I1", type: "BOOL" }, { name: "I2", type: "BOOL" }, { name: "Q1", type: "BOOL", control: "lamp" }] },
       checks: [{ steps: [{ set: { I1: true, I2: false } }, { scan: 1 }, { set: { I1: false } }, { scan: 1 }, { expect: { Q1: true } }, { set: { I2: true } }, { scan: 1 }, { expect: { Q1: false } }] }] },
     { id: 4, title: { en: "4 · One-shot", he: "4 · פעימה חד־פעמית" }, goal: { en: "Q1 pulses for one scan when I1 rises.", he: "Q1 פועם לסריקה אחת כש־I1 עולה." }, hint: { en: "I1 then ONS or OSR.", he: "I1 ואז ONS או OSR." },
@@ -7331,7 +7333,7 @@ html.standalone .app, body.standalone .app {
     { id: 8, title: { en: "8 · LIM window", he: "8 · חלון LIM" }, goal: { en: "Q1 on when N1 is between 20 and 80.", he: "Q1 פועל כאשר N1 בין 20 ל־80." }, hint: { en: "LIM 20, N1, 80.", he: "LIM עם 20, N1, 80." },
       setup: { tags: [{ name: "N1", type: "INT" }, { name: "Q1", type: "BOOL", control: "lamp" }] },
       checks: [{ steps: [{ set: { N1: 10 } }, { scan: 1 }, { expect: { Q1: false } }, { set: { N1: 40 } }, { scan: 1 }, { expect: { Q1: true } }] }] },
-    { id: 9, title: { en: "9 · Sequencer step", he: "9 · צעד סיקוונסר" }, goal: { en: "Advance a SQO so Dest changes after a rising edge.", he: "קדמו SQO כך שהיעד משתנה אחרי עליית שפה." }, hint: { en: "SQO with a file of at least two steps.", he: "SQO עם קובץ של לפחות שני צעדים." },
+    { id: 9, title: { en: "9 · Sequencer step", he: "9 · צעד סיקוונסר" }, goal: { en: "Advance a SQO so Dest changes after a rising edge.", he: "קדמו SQO כך שהיעד משתנה אחרי עליית אות." }, hint: { en: "SQO with a file of at least two steps.", he: "SQO עם קובץ של לפחות שני צעדים." },
       setup: { tags: [{ name: "I1", type: "BOOL" }, { name: "SQC", type: "CONTROL" }, { name: "File1", type: "ARRAY", len: 4, data: [1, 2, 4, 8] }, { name: "Dest", type: "INT" }] },
       checks: [{ steps: [{ set: { I1: true } }, { scan: 1 }, { expectMin: { Dest: 1 } }] }] },
     { id: 10, title: { en: "10 · FIFO", he: "10 · FIFO" }, goal: { en: "Load 7 into a FIFO, then unload it.", he: "טענו 7 ל־FIFO ואז פרקו אותו." }, hint: { en: "FFL then FFU on the same file and control.", he: "FFL ואז FFU על אותו קובץ ובקרה." },
@@ -7558,7 +7560,7 @@ html.standalone .app, body.standalone .app {
   const MENU_EXPLAIN = {
     btnMenuLadder: {
       en: ["Ladder", "Shows the ladder diagram: power rails, contacts, and coils. This is the main view for building and watching a PLC program scan from left to right."],
-      he: ["סולם", "מציג את תרשים הסולם: פסי מתח, מגעים וסלילים. זו התצוגה הראשית לבנייה ולמעקב אחרי סריקת תוכנית הבקר משמאל לימין."]
+      he: ["סולם", "מציג את תרשים הסולם: פסי הזנה, מגעים וסלילים. זו התצוגה הראשית לבנייה ולמעקב אחרי סריקת תוכנית הבקר משמאל לימין."]
     },
     btnGates: {
       en: ["Gates", "Draws the selected logic as AND, OR, and NOT gates. Use it to see the same rung as a Boolean circuit and to compare IEC and ANSI symbols."],
@@ -7574,7 +7576,7 @@ html.standalone .app, body.standalone .app {
     },
     btnTiming: {
       en: ["Timing Diagram", "Plots selected tags over successive scans, like a logic analyzer. It is the clearest way to see timers, seals, and pulses change over time."],
-      he: ["דיאגרמת תזמון", "משרטטת תגים נבחרים לאורך סריקות, כמו מנתח לוגי. זו הדרך הברורה לראות טיימרים, אטימות ופעימות משתנים בזמן."]
+      he: ["דיאגרמת תזמון", "משרטטת תגים נבחרים לאורך סריקות, כמו מנתח לוגיקה. זו הדרך הברורה לראות טיימרים, החזקות עצמיות ופעימות משתנים בזמן."]
     },
     btnFullscreen: {
       en: ["Full screen", "Expands PLCO to fill the display so the ladder and controls are easier to read on a tablet. Tap again to leave full screen."],
@@ -7590,19 +7592,19 @@ html.standalone .app, body.standalone .app {
     },
     btnSpeed: {
       en: ["Scan speed", "Slows the scan so you can watch power move through contacts, timers, and seals. Step-by-step mode advances only when you press Step."],
-      he: ["מהירות סריקה", "מאטה את הסריקה כדי לראות את המתח עובר במגעים, בטיימרים ובאטימות. במצב צעד התוכנית מתקדמת רק בלחיצה על צעד."]
+      he: ["מהירות סריקה", "מאטה את הסריקה כדי לראות את המתח עובר במגעים, בטיימרים ובהחזקות עצמיות. במצב צעד התוכנית מתקדמת רק בלחיצה על צעד."]
     },
     btnWatch: {
       en: ["Watch", "Opens a short list of tags you chose to follow. Use it when the Variables panel is too large and you only need a few live values."],
-      he: ["מעקב", "פותח רשימה קצרה של תגים שבחרתם לעקוב אחריהם. שימושי כשלוח המשתנים גדול וצריך רק כמה ערכים חיים."]
+      he: ["טבלת מעקב", "פותחת רשימה קצרה של תגים שבחרתם לעקוב אחריהם. שימושית כשלוח המשתנים גדול וצריך רק כמה ערכים חיים."]
     },
     btnForces: {
       en: ["Forces", "Turns forcing on or off. A forced input stays at the value you chose even if the switch changes, which is useful for testing one condition."],
-      he: ["כפייה", "מדליקה או מכבה כפייה. כניסה כפויה נשארת בערך שבחרתם גם אם המתג משתנה, וזה עוזר לבדוק תנאי אחד."]
+      he: ["אילוצים", "מפעיל או מכבה אילוץ ערכים. אילוץ (Force) דורס ערך של כניסה או יציאה לצורך בדיקה, בלי קשר ללוגיקת הסולם או למצב המתג הפיזי."]
     },
     btnClearForces: {
       en: ["Clear forces", "Removes every force so inputs and outputs follow the real switches and the ladder again."],
-      he: ["נקה כפיות", "מסירה כל כפייה, כך שהכניסות והיציאות חוזרות לעקוב אחרי המתגים והסולם."]
+      he: ["נקה אילוצים", "מנקה את כל האילוצים, כך שהכניסות והיציאות חוזרות לעקוב אחרי המתגים והסולם."]
     },
     btnXref: {
       en: ["Cross-Reference", "Finds every rung that reads or writes a tag and highlights those elements. Use it to see where a bit is used before you rename or delete it."],
@@ -7610,7 +7612,7 @@ html.standalone .app, body.standalone .app {
     },
     btnWiring: {
       en: ["Wiring", "Shows SOURCE and SINK field wiring for the inputs and outputs. It connects the ladder tags to how a real panel is wired."],
-      he: ["חיווט", "מציג חיווט שטח SOURCE ו־SINK לכניסות וליציאות. כך מחברים את תגי הסולם לאופן שבו לוח אמיתי מחווט."]
+      he: ["חיווט", "מציג חיווט שדה SOURCE ו־SINK לכניסות וליציאות. כך מחברים את תגי הסולם לאופן שבו לוח אמיתי מחווט."]
     },
     btnLogic: {
       en: ["Truth table", "Builds a truth table and Boolean expression for the outputs. Change inputs and see which combinations turn each output on."],
@@ -7630,7 +7632,7 @@ html.standalone .app, body.standalone .app {
     },
     btnElemList: {
       en: ["Elements", "Opens a list of every element on the canvas. Tap a row to jump to that contact, coil, or block."],
-      he: ["רכיבים", "פותח רשימה של כל רכיב על הבד. הקישו על שורה כדי לקפוץ למגע, לסליל או לבלוק."]
+      he: ["רכיבים", "פותח רשימה של כל רכיב בתרשים. הקישו על שורה כדי לקפוץ למגע, לסליל או לבלוק."]
     },
     btnMute: {
       en: ["Mute sound", "Turns the buzzer beep on or off. The ladder still runs; only the sound is silenced."],
@@ -7642,7 +7644,7 @@ html.standalone .app, body.standalone .app {
     },
     btnTemplates: {
       en: ["Templates", "Loads a ready teaching circuit, such as a motor seal-in, a timer, or a counter. Press Run and use the inputs to see the idea work."],
-      he: ["תבניות", "טוען מעגל לימוד מוכן, כמו אטימת מנוע, טיימר או מונה. לחצו הרצה והשתמשו בכניסות כדי לראות את הרעיון עובד."]
+      he: ["תבניות", "טוען מעגל לימוד מוכן, כמו החזקה עצמית של מנוע, טיימר או מונה. לחצו הרצה והשתמשו בכניסות כדי לראות את הרעיון עובד."]
     },
     btnSchool: {
       en: ["Code School", "Opens short graded lessons. Build the rung, then check it. Progress is saved in this browser."],
@@ -7731,8 +7733,11 @@ html.standalone .app, body.standalone .app {
     const secondary = primary === "he" ? "en" : "he";
     const title = info ? info[primary][0] : (btn.textContent || btn.id);
     $("menuExplainTitle").textContent = title;
+    $("menuExplainTitle").setAttribute("dir", primary === "he" ? "rtl" : "ltr");
     $("menuExplainPrimary").textContent = info ? info[primary][1] : "";
+    $("menuExplainPrimary").setAttribute("dir", primary === "he" ? "rtl" : "ltr");
     $("menuExplainSecondary").textContent = info ? (info[secondary][0] + " — " + info[secondary][1]) : "";
+    $("menuExplainSecondary").setAttribute("dir", secondary === "he" ? "rtl" : "ltr");
     $("menuExplainRun").textContent = state.lang === "he" ? "הפעל" : "Execute";
     $("menuExplainCancel").textContent = state.lang === "he" ? "ביטול" : "Cancel";
     $("menuExplainHideLabel").textContent = state.lang === "he" ? "אל תציג הסבר לפני הפעלה" : "Don't show explanations before running";
@@ -8353,23 +8358,25 @@ html.standalone .app, body.standalone .app {
     if (!body) return;
     const lang = state.lang;
     const other = lang === "he" ? "en" : "he";
+    const langDir = lang === "he" ? "rtl" : "ltr";
+    const otherDir = other === "he" ? "rtl" : "ltr";
     const tpl = TEMPLATES.find((x) => x.id === state.activeTemplate);
     const esc = (s) => String(s || "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
     let html = "";
     if (tpl) {
-      html += "<h3>" + esc(tpl.title[lang]) + "</h3>";
-      html += "<p><strong>" + t("goal") + ":</strong> " + esc(tpl.desc[lang]) + "</p>";
-      html += "<p class='explain-alt'>" + esc(tpl.title[other]) + " — " + esc(tpl.desc[other]) + "</p>";
+      html += "<h3 dir='" + langDir + "'>" + esc(tpl.title[lang]) + "</h3>";
+      html += "<p dir='" + langDir + "'><strong>" + t("goal") + ":</strong> " + esc(tpl.desc[lang]) + "</p>";
+      html += "<p class='explain-alt' dir='" + otherDir + "'>" + esc(tpl.title[other]) + " — " + esc(tpl.desc[other]) + "</p>";
     } else {
-      html += "<h3>" + t("customCircuit") + "</h3>";
-      html += "<p>" + t("customExplain") + "</p>";
+      html += "<h3 dir='" + langDir + "'>" + t("customCircuit") + "</h3>";
+      html += "<p dir='" + langDir + "'>" + t("customExplain") + "</p>";
     }
-    html += "<h3>" + t("howItWorks") + "</h3>";
+    html += "<h3 dir='" + langDir + "'>" + t("howItWorks") + "</h3>";
     state.rungs.forEach((rung, idx) => {
       html += "<article class='explain-rung'><strong>" + (lang === "he" ? "שלב " : "Rung ") + (idx + 1) + "</strong>";
-      if (rung.comment) html += "<p>" + esc(rung.comment) + "</p>";
-      html += "<p>" + esc(rungPlain(rung, lang)) + "</p>";
-      html += "<p class='explain-alt'>" + esc(rungPlain(rung, other)) + "</p></article>";
+      if (rung.comment) html += "<p dir='" + langDir + "'>" + esc(rung.comment) + "</p>";
+      html += "<p dir='" + langDir + "'>" + esc(rungPlain(rung, lang)) + "</p>";
+      html += "<p class='explain-alt' dir='" + otherDir + "'>" + esc(rungPlain(rung, other)) + "</p></article>";
     });
     html += "<h3>" + t("tagsUsed") + "</h3><ul>";
     state.tags.forEach((tg) => {
@@ -8380,7 +8387,7 @@ html.standalone .app, body.standalone .app {
     usedInstructions().forEach((type) => {
       const info = ELEM_I18N[type] ? ELEM_I18N[type][lang] : [type, ""];
       const alt = ELEM_I18N[type] ? ELEM_I18N[type][other] : [type, ""];
-      html += "<p><strong>" + esc(info[0]) + "</strong> — " + esc(info[1]) + "<br><span class='explain-alt'>" + esc(alt[0]) + " — " + esc(alt[1]) + "</span></p>";
+      html += "<p dir='" + langDir + "'><strong>" + esc(info[0]) + "</strong> — " + esc(info[1]) + "<br><span class='explain-alt' dir='" + otherDir + "'>" + esc(alt[0]) + " — " + esc(alt[1]) + "</span></p>";
     });
     html += "<h3>" + t("glossaryTitle") + "</h3>";
     html += "<input id='explainSearch' type='search' placeholder='" + t("search") + "' autocomplete='off'>";
@@ -8698,7 +8705,7 @@ html.standalone .app, body.standalone .app {
 
   const TUTORIAL = [
     { target: ".app-header", en: ["Welcome to PLCO", "The top bar has Run or Pause, Step, Undo, Redo, the scan counter, and the ☰ Menu."], he: ["ברוכים הבאים ל־PLCO", "בסרגל העליון יש הרצה או השהיה, צעד, ביטול, ביצוע מחדש, מונה הסריקות ותפריט ☰."] },
-    { target: "#stage", en: ["Ladder canvas and power rails", "Power flows from the left rail, through contacts and blocks, to the coils, then to the right rail. Drag or tap to build."], he: ["בד הסולם ופסי המתח", "המתח זורם מהפס השמאלי, דרך מגעים ובלוקים, אל הסלילים, ואז אל הפס הימני. גררו או הקישו כדי לבנות."] },
+    { target: "#stage", en: ["Ladder canvas and power rails", "Power flows from the left rail, through contacts and blocks, to the coils, then to the right rail. Drag or tap to build."], he: ["תרשים הסולם ופסי ההזנה", "המתח זורם מפס ההזנה השמאלי, דרך מגעים ובלוקים, אל הסלילים, ואז אל פס ההזנה הימני. גררו או הקישו כדי לבנות."] },
     { target: "#btnPalette", en: ["Add and edit elements", "The + button opens the instruction palette. Tap an element to select it. Long-press or right-click opens the editor and context menu."], he: ["הוספה ועריכה של רכיבים", "כפתור + פותח את פלטת הפקודות. הקישו על רכיב כדי לבחור אותו. לחיצה ארוכה או ימנית פותחת את העורך ותפריט ההקשר."] },
     { target: ".sheet-tabs", en: ["Variables and Explanations", "Variables controls inputs and values. Explanations teaches how the current circuit works, rung by rung."], he: ["משתנים והסברים", "משתנים שולט בכניסות ובערכים. הסברים מלמד איך המעגל הנוכחי עובד, שלב אחר שלב."] },
     { target: "#btnMenu", en: ["Menu extras", "The ☰ Menu holds templates, machine view, gate and ST views, the timing diagram, themes, full screen, and Install App."], he: ["תוספות בתפריט", "תפריט ☰ כולל תבניות, תצוגת מכונה, תצוגת שערים וטקסט מובנה, דיאגרמת תזמון, ערכות נושא, מסך מלא והתקנת האפליקציה."] }

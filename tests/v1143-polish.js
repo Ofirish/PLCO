@@ -39,7 +39,7 @@ function rgb(value) {
     window.PLC.setTheme("bw");
     window.PLC.loadTemplate(2);
   });
-  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.14.4", "version");
+  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.14.5", "version");
 
   const coil = await page.evaluate(() => {
     const node = [...document.querySelectorAll("#world .elem")].find((n) => n.innerText.includes("Motor"));

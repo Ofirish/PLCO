@@ -1,5 +1,6 @@
 const puppeteer = require("/tmp/plco-test/node_modules/puppeteer-core");
 const fs = require("fs");
+const path = require("path");
 
 const BASE = process.env.PLCO_URL || "http://127.0.0.1:8080/index.html";
 const ART = "/opt/cursor/artifacts";
@@ -32,7 +33,10 @@ async function fresh(page) {
   await page.setViewport({ width: 1024, height: 768 });
   await fresh(page);
 
-  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.14.4", "version");
+  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.14.5", "version");
+  const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+  assert(!html.includes("כפיות") && !html.includes("אטימות"), "Hebrew spoons/opacity mistranslations are gone");
+  assert(html.includes("אילוצים") && html.includes("החזקה עצמית"), "Hebrew PLC force and seal-in terms are present");
   const toggleHe = await page.$eval("#btnExplainToggle", (el) => el.textContent);
   assert(toggleHe.includes("פעיל"), "default explain setting is ON in Hebrew, got " + toggleHe);
 
@@ -43,6 +47,8 @@ async function fresh(page) {
     title: document.getElementById("menuExplainTitle").textContent,
     he: document.getElementById("menuExplainPrimary").textContent,
     en: document.getElementById("menuExplainSecondary").textContent,
+    primaryDir: document.getElementById("menuExplainPrimary").getAttribute("dir"),
+    secondaryDir: document.getElementById("menuExplainSecondary").getAttribute("dir"),
     run: document.getElementById("menuExplainRun").textContent,
     cancel: document.getElementById("menuExplainCancel").textContent,
     runH: document.getElementById("menuExplainRun").getBoundingClientRect().height,
@@ -51,6 +57,8 @@ async function fresh(page) {
   assert(heModal.open, "menu explanation modal opens");
   assert(heModal.he.length > 20 && /[\u0590-\u05FF]/.test(heModal.he), "Hebrew explanation is present");
   assert(heModal.en.length > 20, "English explanation is also shown");
+  assert(heModal.primaryDir === "rtl" && heModal.secondaryDir === "ltr", "Hebrew modal keeps English secondary line LTR");
+  assert(!/^\./.test(heModal.en.trim()), "English secondary line does not start with a jumped period");
   assert(heModal.run === "הפעל" && heModal.cancel === "ביטול", "Hebrew execute and cancel");
   assert(heModal.runH >= 44, "Execute button is at least 44px");
   assert(!heModal.timingOpen, "timing does not open before Execute");
@@ -79,11 +87,16 @@ async function fresh(page) {
   await page.click("#btnTiming");
   const enModal = await page.evaluate(() => ({
     text: document.getElementById("menuExplainPrimary").textContent,
+    secondary: document.getElementById("menuExplainSecondary").textContent,
+    primaryDir: document.getElementById("menuExplainPrimary").getAttribute("dir"),
+    secondaryDir: document.getElementById("menuExplainSecondary").getAttribute("dir"),
     run: document.getElementById("menuExplainRun").textContent,
     cancel: document.getElementById("menuExplainCancel").textContent,
     timing: !document.getElementById("timingBack").hidden
   }));
   assert(/[A-Za-z]/.test(enModal.text) && enModal.text.length > 20, "English explanation");
+  assert(enModal.primaryDir === "ltr" && enModal.secondaryDir === "rtl", "English modal keeps Hebrew secondary line RTL");
+  assert(/[\u0590-\u05FF]/.test(enModal.secondary), "Hebrew explanation is also shown in English UI");
   assert(enModal.run === "Execute" && enModal.cancel === "Cancel", "English buttons");
   assert(!enModal.timing, "English preview does not run yet");
   await page.screenshot({ path: ART + "/plco_v1144_menu_explain_en_1024x768.png" });
