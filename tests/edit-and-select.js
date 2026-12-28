@@ -178,7 +178,7 @@ async function selectionVisible(page) {
 
   await boot(page, 412, 915, true);
   assert(await page.$eval("#palettePanel", (el) => !el.classList.contains("open")), "phone palette should start collapsed");
-  assert(await page.$eval("#plantTitle", (el) => el.textContent) === "Machine view", "machine view title");
+  assert(await page.$eval("#plantTitle", (el) => el.textContent) === "תצוגת מכונה", "machine view title");
   await page.click("#btnPalette");
   await new Promise((r) => setTimeout(r, 280));
   assert(await page.$eval("#palettePanel", (el) => el.classList.contains("open")), "palette did not open");

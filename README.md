@@ -13,14 +13,14 @@ The app is one self-contained `index.html`. There are no CDNs, fonts, or build s
 - Drag-and-drop placement, reordering, and delete-to-trash using pointer events (finger, stylus, mouse)
 - Pinch-to-zoom, one-finger pan, mouse wheel, keyboard `+` / `-`, Fit to Screen
 - Right-click empty canvas, or long-press empty canvas on touch, to insert an instruction at that spot. Drag from the top palette to place the same instructions.
-- Two high-contrast themes: Retro Green CRT and Sci-Fi Neon Blue
+- Three high-contrast themes: Black & White (default), Retro Green CRT, and Sci-Fi Neon Blue. Fresh visits open in Hebrew
 - Instant English (LTR) / Hebrew (RTL) toggle; the ladder itself stays LTR; the product name stays **PLCO** in both languages
 - Glossary, live diagnostics, 20 ready-to-simulate templates, idle hint highlighting
 - Exam-study tools: SOURCE/SINK wiring view, truth tables and Boolean expressions, Boolean-to-ladder, nested OR branches, and 9 exam-practice circuits with Check my answer
 - Gate diagram view (Function Block Diagram) with IEC or ANSI/US symbols, live 0/1 wire values, and a Ladder | Gates switch on the selected rung
 - Touch editor uses a large tag picker and +/- steppers, and does not open the on-screen keyboard until a field is tapped
 - Auto-save to `localStorage` (`plco.design.v1`), manual Save, JSON export/import (`plco-design.json`, including device types), Clear All with confirmation
-- Tablet-first layout: one slim top bar, a Menu sheet, a slide-in Elements drawer, and Machine view and Variables as bottom sheets. The ladder canvas fills most of the screen.
+- Tablet-first layout: one slim top bar, a Menu sheet, a slide-in Elements drawer, and Variables and Explanations as bottom sheets. Machine view opens from the menu or an element context menu. The ladder canvas fills most of the screen.
 - Help modal in English and Hebrew, plus a scan counter that explains each PLC scan cycle
 - Double-click, right-click, or long-press a placed element to edit its tag, sources, preset, and device type. On touch, the editor is a bottom sheet with a tag picker; text fields stay unfocused until tapped
 - Rename tags and edit INT, REAL, and preset values in the Controls panel

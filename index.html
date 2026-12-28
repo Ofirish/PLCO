@@ -1,13 +1,18 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr" data-theme="crt">
+<html lang="he" dir="rtl" data-theme="bw">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PLCO">
 <title>PLCO</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23070907'/><path d='M4 8h6v16H4zm18 0h6v16h-6zM10 15h12v2H10z' fill='%233dff7a'/></svg>">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#070907">
+<meta name="theme-color" content="#000000">
 <style>
 /* =====================================================================
    PLCO — single-file offline ladder editor + simulator
@@ -746,7 +751,7 @@ body.dragging .trash { display: flex; }
   position: fixed;
   inset: 0;
   background: rgba(0,0,0,.62);
-  z-index: 20;
+  z-index: 80;
   padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
   overflow: auto;
 }
@@ -1079,13 +1084,148 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
 @media (prefers-reduced-motion: reduce) {
   .wire.hot::after, .hint-blink { animation: none; }
 }
+
+[data-theme="bw"] {
+  --bg: #000000;
+  --bg2: #111111;
+  --panel: #111111;
+  --ink: #ffffff;
+  --muted: #f2f2f2;
+  --line: #ffffff;
+  --line-dim: #8a8a8a;
+  --hot: #ffffff;
+  --hot-glow: 0 0 8px #ffffff, 0 0 18px #ffffff;
+  --warn: #ffffff;
+  --bad: #ffffff;
+  --ok: #ffffff;
+  --btn: #181818;
+  --btn-ink: #ffffff;
+  --focus: #ffffff;
+  --rail: #ffffff;
+  --scan: transparent;
+}
+[data-theme="bw"] .stage { background: #000000; }
+[data-theme="bw"] .wire { height: 3px; background: #909090; box-shadow: none; }
+[data-theme="bw"] .wire.hot {
+  height: 7px; background: #ffffff;
+  box-shadow: 0 0 6px #ffffff, 0 0 14px #ffffff;
+  animation: bwPulse 1.1s ease-in-out infinite;
+}
+[data-theme="bw"] .wire.hot::after { background: repeating-linear-gradient(90deg, transparent 0 8px, rgba(0,0,0,.4) 8px 12px); }
+@keyframes bwPulse { 50% { box-shadow: 0 0 2px #ffffff, 0 0 8px #ffffff; } }
+[data-theme="bw"] .rail { background: #909090; box-shadow: none; width: 6px; flex-basis: 6px; }
+[data-theme="bw"] .rail.hot { background: #ffffff; box-shadow: 0 0 8px #ffffff, 0 0 16px #ffffff; width: 10px; flex-basis: 10px; animation: bwPulse 1.1s ease-in-out infinite; }
+[data-theme="bw"] .elem, [data-theme="bw"] .gate-card, [data-theme="bw"] .modal, [data-theme="bw"] .study-sheet,
+[data-theme="bw"] .elem-menu, [data-theme="bw"] .app-menu, [data-theme="bw"] .add-menu, [data-theme="bw"] .watch-panel,
+[data-theme="bw"] .plant, [data-theme="bw"] .controls-dock, [data-theme="bw"] .explain-dock, [data-theme="bw"] .timing-panel,
+[data-theme="bw"] .var-menu, [data-theme="bw"] .tutorial-card, [data-theme="bw"] select, [data-theme="bw"] input, [data-theme="bw"] textarea {
+  background: #111111; color: #ffffff; border-color: #ffffff;
+}
+[data-theme="bw"] .gate-svg, [data-theme="bw"] .wire-svg, [data-theme="bw"] .trend { background: #000000; }
+[data-theme="bw"] .gate-svg .dim, [data-theme="bw"] .gate-svg .dimfill { stroke: #888888; fill: #222222; }
+[data-theme="bw"] .gate-svg .hot, [data-theme="bw"] .gate-svg .hotfill { stroke: #ffffff; fill: #ffffff; filter: drop-shadow(0 0 4px #ffffff); }
+[data-theme="bw"] .gate-svg text, [data-theme="bw"] .wire-svg text { fill: #ffffff; }
+[data-theme="bw"] button.primary { box-shadow: 0 0 0 2px #ffffff; }
+[data-theme="bw"] .status-banner { background: #111111; color: #ffffff; }
+#scanLabel {
+  font-variant-numeric: tabular-nums;
+  font-family: ui-monospace, "Cascadia Mono", "Segoe UI Mono", Consolas, "Courier New", monospace;
+  flex: 0 0 auto;
+  flex-shrink: 0;
+  white-space: nowrap;
+  text-align: end;
+  min-width: 190px;
+  display: inline-block;
+}
+.scan-box { flex-shrink: 0; white-space: nowrap; }
+.rail { background: var(--line-dim); box-shadow: none; }
+.rail.hot { background: var(--rail); box-shadow: var(--hot-glow); }
+.rung-tools { width: auto; min-width: 48px; max-width: 108px; flex-direction: row; flex-wrap: wrap; }
+.rung-tools button { min-width: 44px; min-height: 44px; padding: 0; }
+.elem.xref-hit, .rung.xref-rung { outline: 4px solid var(--warn); outline-offset: 2px; }
+.view-switch.canvas-views {
+  position: absolute; z-index: 6; top: 8px; inset-inline-start: 8px;
+  display: flex; gap: 4px; flex-wrap: wrap; max-width: calc(100% - 72px);
+}
+.view-switch.canvas-views button { min-height: 44px; min-width: 44px; }
+.explain-dock, .timing-panel {
+  position: fixed; z-index: 29; left: 0; right: 0; bottom: 52px;
+  height: min(62vh, 560px); background: var(--panel); border-top: 2px solid var(--line);
+  display: flex; flex-direction: column; transform: translateY(120%); pointer-events: none;
+}
+.explain-dock.open { transform: translateY(0); pointer-events: auto; }
+.timing-panel { height: min(70vh, 620px); bottom: 0; z-index: 34; transform: none; pointer-events: auto; }
+.timing-panel[hidden], .explain-dock:not(.open) { }
+.explain-body, .timing-body { overflow: auto; padding: 10px; flex: 1; min-height: 0; }
+.explain-alt { color: var(--muted); }
+.explain-rung { border: 2px solid var(--line-dim); border-radius: 12px; padding: 8px; margin: 8px 0; }
+#timingCanvas { width: 100%; height: 240px; background: var(--bg); border: 2px solid var(--line); border-radius: 8px; }
+.var-back {
+  position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.72);
+  display: flex; align-items: flex-end; justify-content: center; padding: 12px;
+}
+.var-back[hidden] { display: none; }
+.var-menu {
+  width: min(560px, 100%); max-height: min(86vh, 720px); overflow: auto;
+  background: var(--panel); color: var(--ink); border: 3px solid var(--line); border-radius: 16px; padding: 14px;
+}
+.var-head { display: flex; justify-content: space-between; gap: 8px; align-items: center; font-size: 1.25rem; }
+.type-badge { border: 2px solid var(--line); border-radius: 8px; padding: 2px 8px; }
+.var-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
+.var-big { min-height: 56px; font-size: 1.2rem; font-weight: 800; }
+.var-field { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
+.var-field button { min-width: 56px; min-height: 56px; font-size: 1.4rem; }
+.var-menu input[type=range], .var-menu input[type=number] { width: 100%; min-height: 48px; margin: 6px 0; }
+.tutorial {
+  position: fixed; inset: 0; z-index: 70; background: rgba(0,0,0,.55);
+}
+.tutorial[hidden] { display: none; }
+.tutorial-hole {
+  position: fixed; border: 3px solid #ffffff; border-radius: 12px;
+  box-shadow: 0 0 0 9999px rgba(0,0,0,.62); pointer-events: none;
+}
+.tutorial-card {
+  position: fixed; left: 12px; right: 12px; bottom: max(12px, env(safe-area-inset-bottom));
+  background: var(--panel); color: var(--ink); border: 3px solid var(--line); border-radius: 16px; padding: 14px;
+  z-index: 71;
+}
+.tutorial-card h2 { margin: 0 0 8px; font-size: 1.4rem; }
+.tutorial-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.tutorial-actions button { min-height: 48px; min-width: 88px; flex: 1; }
+.install-chip {
+  position: fixed; z-index: 40; inset-inline-end: 12px; bottom: 64px;
+  min-height: 48px; display: flex; gap: 6px; align-items: center;
+}
+.install-chip[hidden] { display: none; }
+.st-code {
+  direction: ltr; text-align: left; white-space: pre-wrap; font-family: ui-monospace, Consolas, monospace;
+  font-size: 1.05rem; line-height: 1.45; background: var(--bg); color: var(--ink);
+  border: 2px solid var(--line); border-radius: 12px; padding: 12px; margin: 0;
+}
+body.focus-mode .app { position: fixed; inset: 0; height: 100dvh; z-index: 50; }
+body.focus-mode .sheet-tabs, body.focus-mode .explain-dock, body.focus-mode .controls-dock, body.focus-mode .plant { display: none; }
+html.standalone .app, body.standalone .app {
+  padding-top: env(safe-area-inset-top);
+  padding-right: env(safe-area-inset-right);
+  padding-bottom: env(safe-area-inset-bottom);
+  padding-left: env(safe-area-inset-left);
+}
+@media (display-mode: standalone) {
+  .app {
+    padding-top: env(safe-area-inset-top);
+    padding-right: env(safe-area-inset-right);
+    padding-bottom: env(safe-area-inset-bottom);
+    padding-left: env(safe-area-inset-left);
+  }
+}
+
 </style>
 </head>
 <body>
 <div class="app">
   <header class="app-header">
     <h1 id="appTitle">PLCO</h1>
-    <span class="app-version" id="appVersion" title="Build">v1.13.0</span>
+    <span class="app-version" id="appVersion" title="Build">v1.14.0</span>
     <div class="header-actions" id="headerActions">
       <button type="button" id="btnRun" class="run-btn primary">Run</button>
       <button type="button" id="btnStep">Step</button>
@@ -1093,7 +1233,7 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
       <button type="button" id="btnRedo" aria-label="Redo">Redo</button>
       <span class="forces-warn" id="forcesWarn" hidden>Forces active</span>
       <span class="scan-box" id="scanBox">
-        <span id="scanLabel">Scan 0</span>
+        <span id="scanLabel">סריקה 0</span>
         <span id="scanRate" hidden>20 ms/scan</span>
         <button type="button" class="info-badge scan-info" id="scanInfo" aria-label="Scan help">i</button>
       </span>
@@ -1101,8 +1241,15 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
     </div>
   </header>
   <div class="app-menu" id="appMenu" hidden>
-    <button type="button" id="btnLang">עברית</button>
+    <button type="button" id="btnLang">English</button>
     <button type="button" id="btnTheme">Theme</button>
+    <button type="button" id="btnPlantToggle">תצוגת מכונה</button>
+    <button type="button" id="btnTutorial">מדריך היכרות</button>
+    <button type="button" id="btnTiming">דיאגרמת תזמון</button>
+    <button type="button" id="btnXref">הפניות צולבות</button>
+    <button type="button" id="btnSpeed">מהירות סריקה</button>
+    <button type="button" id="btnFullscreen">מסך מלא</button>
+    <button type="button" id="btnInstall">התקן אפליקציה</button>
     <button type="button" id="btnHelp">Help</button>
     <button type="button" id="btnTemplates">Templates</button>
     <button type="button" id="btnGlossary">Glossary</button>
@@ -1143,12 +1290,18 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
     <section class="stage-wrap">
       <div class="inspector" id="inspector"></div>
       <div class="stage" id="stage">
+        <div class="view-switch canvas-views" id="viewSwitch" role="tablist">
+          <button type="button" id="btnViewLadder">סולם</button>
+          <button type="button" id="btnViewGates">שערים</button>
+          <button type="button" id="btnViewSt">ST</button>
+        </div>
         <div class="world" id="world"></div>
         <button type="button" class="fab-add" id="btnPalette" aria-label="Add element">＋</button>
         <div class="canvas-fabs">
           <button type="button" id="btnZoomIn" aria-label="Zoom in">+</button>
           <button type="button" id="btnZoomOut" aria-label="Zoom out">−</button>
           <button type="button" id="btnFit">Fit</button>
+        <button type="button" id="btnFull" aria-label="Full screen">⛶</button>
           <button type="button" id="btnAddRung" aria-label="Add rung">+</button>
           <button type="button" id="btnInsertRung" aria-label="Insert rung">↳</button>
         </div>
@@ -1156,8 +1309,8 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
     </section>
   </div>
   <div class="sheet-tabs">
-    <button type="button" id="btnPlantToggle">Machine view</button>
-    <button type="button" id="btnDrawer">Variables</button>
+    <button type="button" id="btnDrawer">משתנים</button>
+    <button type="button" id="btnExplain">הסברים</button>
   </div>
   <section class="plant" id="plantPanel">
     <div class="plant-bar">
@@ -1165,6 +1318,13 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
       <button type="button" class="info-badge scan-info" id="plantInfo" aria-label="Machine view help">i</button>
     </div>
     <div class="plant-body" id="plantBody"></div>
+  </section>
+  <section class="explain-dock" id="explainDock">
+    <div class="plant-bar">
+      <h2 id="explainTitle">הסברים</h2>
+      <button type="button" id="explainClose">סגירה</button>
+    </div>
+    <div class="explain-body" id="explainBody"></div>
   </section>
   <section class="controls-dock" id="controlsDock">
     <aside class="vars-panel open" id="varsPanel">
@@ -1213,6 +1373,38 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
   <div class="study-bar"><h2 id="watchTitle">Watch</h2><button type="button" id="watchClose">Close</button></div>
   <div class="study-body" id="watchBody"></div>
 </aside>
+<div class="timing-panel" id="timingPanel" hidden>
+  <div class="study-bar">
+    <h2 id="timingTitle">דיאגרמת תזמון</h2>
+    <button type="button" id="timingPause">השהיה</button>
+    <button type="button" id="timingClear">נקה</button>
+    <button type="button" id="timingClose">סגירה</button>
+  </div>
+  <div class="timing-body">
+    <div class="tag-pick" id="timingPicks"></div>
+    <canvas id="timingCanvas" width="640" height="240" aria-label="Timing diagram"></canvas>
+  </div>
+</div>
+<div class="var-back" id="varBack" hidden>
+  <div class="var-menu" id="varMenu" role="dialog" aria-modal="true"></div>
+</div>
+<div class="tutorial" id="tutorial" hidden>
+  <div class="tutorial-hole" id="tutorialHole"></div>
+  <div class="tutorial-card" role="dialog" aria-modal="true">
+    <div id="tutorialStep">1 / 5</div>
+    <h2 id="tutorialTitle"></h2>
+    <p id="tutorialBody"></p>
+    <div class="tutorial-actions">
+      <button type="button" id="tutorialBack">הקודם</button>
+      <button type="button" id="tutorialSkip">דלג</button>
+      <button type="button" id="tutorialNext" class="primary">הבא</button>
+    </div>
+  </div>
+</div>
+<div class="install-chip" id="installChip" hidden>
+  <button type="button" id="installChipBtn">התקן אפליקציה</button>
+  <button type="button" id="installChipClose" aria-label="Close">✕</button>
+</div>
 <div class="toast" id="toast" hidden>
   <span id="toastText">Deleted — Undo</span>
   <button type="button" id="toastUndo">Undo</button>
@@ -1228,7 +1420,7 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
   /* Constants and helpers                                               */
   /* ------------------------------------------------------------------ */
   const STORAGE_KEY = "plco.design.v1";
-  const APP_VERSION = "v1.13.0";
+  const APP_VERSION = "v1.14.0";
   const HELP_HINT_KEY = "plco.helpHintSeen";
   const LIST_KEY = "plco.elemListOpen";
   const PALETTE_KEY = "plco.paletteOpen";
@@ -1238,8 +1430,8 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
     cyan: "#3be0ff", magenta: "#ff3be0", orange: "#ff8a3b", white: "#f4f4f4"
   };
   const COND = new Set(["NO", "NC", "ONS", "EQU", "NEQ", "GRT", "GEQ", "LES", "LEQ", "LIM", "MEQ"]);
-  const OUTS = new Set(["OTE", "SET", "RST", "TON", "TOF", "RTO", "CTU", "CTD", "CTUD", "RES", "ADD", "SUB", "MUL", "DIV", "MOV", "NEG", "CLR", "OSR", "OSF", "BSL", "BSR", "JMP", "LBL", "MCR", "SQO", "FFL", "FFU", "PID"]);
-  const MATH = new Set(["ADD", "SUB", "MUL", "DIV", "MOV", "NEG", "CLR"]);
+  const OUTS = new Set(["OTE", "SET", "RST", "TON", "TOF", "RTO", "CTU", "CTD", "CTUD", "RES", "ADD", "SUB", "MUL", "DIV", "MOV", "MOD", "AND", "OR", "XOR", "NEG", "CLR", "OSR", "OSF", "BSL", "BSR", "JMP", "LBL", "MCR", "SQO", "FFL", "FFU", "PID"]);
+  const MATH = new Set(["ADD", "SUB", "MUL", "DIV", "MOV", "MOD", "AND", "OR", "XOR", "NEG", "CLR"]);
   const CMP = new Set(["EQU", "NEQ", "GRT", "GEQ", "LES", "LEQ", "LIM", "MEQ"]);
   const TIMERS = new Set(["TON", "TOF", "RTO"]);
 
@@ -1386,7 +1578,55 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
       addHere: "Add instruction",
       invalidTag: "Use a tag name with letters, digits, dot, or underscore.",
       invalidValue: "Enter a valid number.",
-      tagExists: "That tag name is already used."
+      tagExists: "That tag name is already used.",
+      themeBw: "Black & White",
+      explanations: "Explanations",
+      tutorial: "Tutorial",
+      timing: "Timing Diagram",
+      xref: "Cross-Reference",
+      scanSpeed: "Scan speed",
+      fullscreen: "Full screen",
+      exitFullscreen: "Exit full screen",
+      installApp: "Install App",
+      installed: "Installed ✓",
+      stView: "ST",
+      openMachine: "Open Machine View",
+      highlight: "Highlight on canvas",
+      pulse: "Pulse",
+      momentaryHold: "Momentary",
+      unforce: "Unforce",
+      resetTag: "Reset",
+      setZero: "Set 0",
+      done: "Done",
+      next: "Next",
+      back: "Back",
+      skip: "Skip",
+      goal: "Goal",
+      howItWorks: "How the ladder works",
+      tagsUsed: "Inputs, outputs, and tags",
+      instructionsUsed: "Instructions on the canvas",
+      customCircuit: "Custom circuit",
+      customExplain: "This circuit was built by hand. Each rung is explained below in plain language.",
+      inputTag: "input or internal bit",
+      outputTag: "output",
+      moveUp: "Move up",
+      moveDown: "Move down",
+      dupRung: "Duplicate rung",
+      rungActions: "Rung actions",
+      clearTrace: "Clear",
+      rungWord: "Rung",
+      noXref: "This tag is not used on the canvas.",
+      speedNormal: "Normal",
+      speedHalf: "0.5×",
+      speedSlow: "Slow-Mo 0.2×",
+      speedStep: "Step-by-step",
+      installLead: "Install PLCO so it opens full screen, works offline, and stays on the home screen.",
+      installAndroid: "Android Chrome",
+      installAndroidBody: "Open the browser menu and choose Install app or Add to Home screen. Confirm, then open PLCO from the home screen.",
+      installIos: "iPhone and iPad Safari",
+      installIosBody: "Tap Share, then Add to Home Screen. Confirm the name PLCO and open it from the home screen.",
+      installDesktop: "Desktop",
+      installDesktopBody: "Use the install icon in the address bar, or the browser menu Install PLCO. If that icon is missing, this guide still explains the steps.",
     },
     he: {
       title: "PLCO",
@@ -1523,7 +1763,55 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
       addHere: "הוספת פקודה",
       invalidTag: "השתמשו בשם תג עם אותיות, ספרות, נקודה או קו תחתון.",
       invalidValue: "הזינו מספר תקין.",
-      tagExists: "שם התג כבר בשימוש."
+      tagExists: "שם התג כבר בשימוש.",
+      themeBw: "שחור-לבן",
+      explanations: "הסברים",
+      tutorial: "מדריך היכרות",
+      timing: "דיאגרמת תזמון",
+      xref: "הפניות צולבות",
+      scanSpeed: "מהירות סריקה",
+      fullscreen: "מסך מלא",
+      exitFullscreen: "יציאה ממסך מלא",
+      installApp: "התקן אפליקציה",
+      installed: "מותקן ✓",
+      stView: "טקסט מובנה",
+      openMachine: "פתח תצוגת מכונה",
+      highlight: "הדגש בתרשים",
+      pulse: "פעימה",
+      momentaryHold: "רגעי",
+      unforce: "בטל כפייה",
+      resetTag: "איפוס",
+      setZero: "אפס ל־0",
+      done: "סיום",
+      next: "הבא",
+      back: "הקודם",
+      skip: "דלג",
+      goal: "מטרה",
+      howItWorks: "איך הסולם עובד",
+      tagsUsed: "כניסות, יציאות ותגים",
+      instructionsUsed: "הפקודות על הבד",
+      customCircuit: "מעגל מותאם",
+      customExplain: "המעגל נבנה ידנית. כל שלב מוסבר למטה בשפה פשוטה.",
+      inputTag: "כניסה או סיבית פנימית",
+      outputTag: "יציאה",
+      moveUp: "הזז למעלה",
+      moveDown: "הזז למטה",
+      dupRung: "שכפל שלב",
+      rungActions: "פעולות שלב",
+      clearTrace: "נקה",
+      rungWord: "שלב",
+      noXref: "התג אינו בשימוש על הבד.",
+      speedNormal: "רגיל",
+      speedHalf: "0.5×",
+      speedSlow: "הילוך איטי 0.2×",
+      speedStep: "צעד אחר צעד",
+      installLead: "התקינו את PLCO כדי שייפתח במסך מלא, יעבוד בלי רשת ויישאר במסך הבית.",
+      installAndroid: "אנדרואיד Chrome",
+      installAndroidBody: "פתחו את תפריט הדפדפן ובחרו התקנת אפליקציה או הוספה למסך הבית. אשרו ופתחו את PLCO ממסך הבית.",
+      installIos: "אייפון ואייפד Safari",
+      installIosBody: "הקישו על שיתוף, ואז הוספה למסך הבית. אשרו את השם PLCO ופתחו ממסך הבית.",
+      installDesktop: "מחשב",
+      installDesktopBody: "השתמשו בסמל ההתקנה בשורת הכתובת, או בתפריט הדפדפן התקנת PLCO. אם הסמל חסר, המדריך עדיין מסביר את השלבים.",
     }
   };
 
@@ -1550,6 +1838,10 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
     MUL: { en: ["MUL multiply", "Dest = Source A × Source B while the rung is true."], he: ["MUL כפל", "יעד = מקור א × מקור ב כל עוד השלב אמיתי."] },
     DIV: { en: ["DIV divide", "Dest = Source A ÷ Source B. Blocked when Source B is 0."], he: ["DIV חילוק", "יעד = מקור א ÷ מקור ב. נחסם כאשר מקור ב הוא 0."] },
     MOV: { en: ["MOV move", "Copies Source A into Dest while the rung is true."], he: ["MOV העברה", "מעתיק את מקור א אל היעד כל עוד השלב אמיתי."] },
+    MOD: { en: ["MOD modulo", "Dest = remainder of Source A divided by Source B. Blocked when Source B is 0."], he: ["MOD שארית", "יעד = השארית של מקור א חלקי מקור ב. נחסם כאשר מקור ב הוא 0."] },
+    AND: { en: ["AND bitwise", "Dest = Source A AND Source B, bit by bit, while the rung is true."], he: ["AND סיביות", "יעד = מקור א AND מקור ב, סיבית אחר סיבית, כל עוד השלב אמיתי."] },
+    OR: { en: ["OR bitwise", "Dest = Source A OR Source B, bit by bit, while the rung is true."], he: ["OR סיביות", "יעד = מקור א OR מקור ב, סיבית אחר סיבית, כל עוד השלב אמיתי."] },
+    XOR: { en: ["XOR bitwise", "Dest = Source A XOR Source B, bit by bit. A bit is 1 only when the two source bits differ."], he: ["XOR סיביות", "יעד = מקור א XOR מקור ב, סיבית אחר סיבית. סיבית היא 1 רק כששתי סיביות המקור שונות."] },
 
     ONS: { en: ["ONS one-shot", "True for one scan when the rung-in condition rises. Needs a BOOL storage bit."], he: ["ONS פעימה", "אמת לסריקה אחת כשתנאי הכניסה עולה. דורש סיבית אחסון BOOL."] },
     OSR: { en: ["OSR rising one-shot", "Sets the output bit for one scan on a false-to-true rung transition."], he: ["OSR פעימת עלייה", "מדליק את סיבית היציאה לסריקה אחת במעבר משקר לאמת."] },
@@ -1594,6 +1886,10 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
     MUL: { en: "Scale a count into engineering units.", he: "המרת ספירה ליחידות הנדסיות." },
     DIV: { en: "Averages and unit conversion, always with a zero guard.", he: "ממוצעים והמרת יחידות, תמיד עם הגנת אפס." },
     MOV: { en: "Load a preset into a working register.", he: "טעינת ערך קבוע לרגיסטר עבודה." },
+    MOD: { en: "Split a count into groups and keep the leftover.", he: "פיצול ספירה לקבוצות ושמירת השארית." },
+    AND: { en: "Keep only the bits that are set in both words.", he: "השארת הסיביות שדולקות בשתי המילים." },
+    OR: { en: "Combine flags from two status words.", he: "איחוד דגלים משתי מילות מצב." },
+    XOR: { en: "Find bits that differ, or toggle a mask.", he: "מציאת סיביות שונות, או היפוך לפי מסכה." },
 
     ONS: { en: "Detect a start pulse without holding the output.", he: "זיהוי פעימת התנעה בלי להחזיק את היציאה." },
     OSR: { en: "Trigger a one-scan action on a rising input.", he: "הפעלת פעולה של סריקה אחת בעליית כניסה." },
@@ -1619,8 +1915,8 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
   /* Application state                                                   */
   /* ------------------------------------------------------------------ */
   const state = {
-    lang: "en",
-    theme: "crt",
+    lang: "he",
+    theme: "bw",
     running: false,
     scanMs: 20,
     runElapsedMs: 0,
@@ -2068,7 +2364,12 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
       else if (el.type === "DIV") {
         if (b === 0) return;
         setNum(el.dest, a / b);
-      }
+      } else if (el.type === "MOD") {
+        if (b === 0) return;
+        setNum(el.dest, a % b);
+      } else if (el.type === "AND") setNum(el.dest, Math.trunc(a) & Math.trunc(b));
+      else if (el.type === "OR") setNum(el.dest, Math.trunc(a) | Math.trunc(b));
+      else if (el.type === "XOR") setNum(el.dest, Math.trunc(a) ^ Math.trunc(b));
     }
   }
 
@@ -2247,7 +2548,7 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
           if (el.type === "SET") { slot.set += 1; slot.setRungs[ri] = true; }
           if (el.type === "RST") { slot.rst += 1; slot.rstRungs[ri] = true; }
         }
-        if (el.type === "DIV") {
+        if (el.type === "DIV" || el.type === "MOD") {
           const b = getNum(el.srcB);
           if (b === 0 && !seriesHasGuard(rung.elements, el.srcB)) {
             errs.push({ code: "divZero", rung: ri + 1 });
@@ -3040,6 +3341,80 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
           ]
         };
       }
+
+    },
+    {
+      id: 38, hint: "Run",
+      title: { en: "38 · RTO retentive timer", he: "38 · טיימר RTO צובר" },
+      desc: { en: "RTO keeps ACC when Run turns off. Only Reset clears the accumulated time. Done turns on after 2 seconds of total Run time.", he: "RTO שומר את ACC כש־Run כבה. רק Reset מאפס את הזמן שנצבר. Done נדלק אחרי 2 שניות מצטברות של Run." },
+      build() {
+        return {
+          tags: [
+            T("Run", "BOOL", { control: "switch" }),
+            T("Reset", "BOOL", { control: "momentary" }),
+            T("T1", "TIMER", { pre: 2000, unit: "ms", desc: "Retentive on-delay" }),
+            T("Done", "BOOL", { control: "lamp", device: "lamp" })
+          ],
+          rungs: [
+            R([NO("Run"), makeElem("RTO", { tag: "T1" })]),
+            R([NO("T1.DN"), OTE("Done")]),
+            R([NO("Reset"), RES("T1")])
+          ]
+        };
+      }
+    },
+    {
+      id: 39, hint: "Load",
+      title: { en: "39 · MOV copy a value", he: "39 · MOV העתקת ערך" },
+      desc: { en: "While Load is ON, MOV copies Src into Dest. Students can change Src and watch Dest follow.", he: "כל עוד Load פועל, MOV מעתיק את Src אל Dest. אפשר לשנות את Src ולראות את Dest עוקב." },
+      build() {
+        return {
+          tags: [
+            T("Load", "BOOL", { control: "switch" }),
+            T("Src", "INT", { value: 25, slider: true, min: 0, max: 100, step: 1, desc: "Source value" }),
+            T("Dest", "INT", { value: 0, desc: "Copied value" })
+          ],
+          rungs: [R([NO("Load"), MATHI("MOV", "Src", "0", "Dest")])]
+        };
+      }
+    },
+    {
+      id: 40, hint: "Enable",
+      title: { en: "40 · MOD remainder", he: "40 · MOD שארית" },
+      desc: { en: "MOD writes the remainder of A divided by B. 17 divided by 5 leaves remainder 2. A zero divisor is blocked.", he: "MOD כותב את השארית של A חלקי B. 17 חלקי 5 משאיר שארית 2. מחלק אפס נחסם." },
+      build() {
+        return {
+          tags: [
+            T("Enable", "BOOL", { control: "switch", value: true }),
+            T("A", "INT", { value: 17, slider: true, min: 0, max: 40, step: 1 }),
+            T("B", "INT", { value: 5, slider: true, min: 1, max: 10, step: 1 }),
+            T("Rem", "INT", { value: 0, desc: "Remainder" })
+          ],
+          rungs: [R([NO("Enable"), MATHI("MOD", "A", "B", "Rem")])]
+        };
+      }
+    },
+    {
+      id: 41, hint: "Enable",
+      title: { en: "41 · Bitwise AND, OR, XOR", he: "41 · AND, OR, XOR סיביות" },
+      desc: { en: "AND keeps bits set in both words. OR keeps bits set in either word. XOR keeps bits that differ. Try A=12 and B=10.", he: "AND משאיר סיביות שדולקות בשתי המילים. OR משאיר סיבית שדולקת באחת מהן. XOR משאיר סיביות שונות. נסו A=12 ו־B=10." },
+      build() {
+        return {
+          tags: [
+            T("Enable", "BOOL", { control: "switch", value: true }),
+            T("A", "INT", { value: 12, slider: true, min: 0, max: 31, step: 1 }),
+            T("B", "INT", { value: 10, slider: true, min: 0, max: 31, step: 1 }),
+            T("AndOut", "INT"),
+            T("OrOut", "INT"),
+            T("XorOut", "INT")
+          ],
+          rungs: [
+            R([NO("Enable"), MATHI("AND", "A", "B", "AndOut")]),
+            R([NO("Enable"), MATHI("OR", "A", "B", "OrOut")]),
+            R([NO("Enable"), MATHI("XOR", "A", "B", "XorOut")])
+          ]
+        };
+      }
     }
   ];
 
@@ -3075,7 +3450,7 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
   }
   function serializeRung(r) { return { comment: r.comment || "", commentOpen: r.commentOpen !== false, elements: r.elements.map(serializeElem) }; }
 
-  const ELEM_TYPES = new Set(["NO", "NC", "ONS", "OTE", "SET", "RST", "OSR", "OSF", "TON", "TOF", "RTO", "CTU", "CTD", "CTUD", "RES", "EQU", "NEQ", "GRT", "GEQ", "LES", "LEQ", "LIM", "MEQ", "ADD", "SUB", "MUL", "DIV", "MOV", "NEG", "CLR", "BSL", "BSR", "JMP", "LBL", "MCR", "SQO", "FFL", "FFU", "PID", "BRANCH"]);
+  const ELEM_TYPES = new Set(["NO", "NC", "ONS", "OTE", "SET", "RST", "OSR", "OSF", "TON", "TOF", "RTO", "CTU", "CTD", "CTUD", "RES", "EQU", "NEQ", "GRT", "GEQ", "LES", "LEQ", "LIM", "MEQ", "ADD", "SUB", "MUL", "DIV", "MOV", "MOD", "AND", "OR", "XOR", "NEG", "CLR", "BSL", "BSR", "JMP", "LBL", "MCR", "SQO", "FFL", "FFU", "PID", "BRANCH"]);
   const TAG_TYPES = new Set(["BOOL", "INT", "REAL", "DINT", "TIMER", "COUNTER", "CONTROL", "ARRAY", "PID"]);
 
   function reviveElem(raw) {
@@ -3447,6 +3822,7 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
           tag.value = tag.type === "INT" ? wrapInt(n) : n;
           autosave();
         };
+        inp.addEventListener("focus", () => { try { inp.select(); } catch (e) { /* number */ } });
         inp.addEventListener("change", commitVal);
         inp.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); inp.blur(); } });
         row.appendChild(lab); row.appendChild(inp); card.appendChild(row);
@@ -3462,6 +3838,7 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
         const inp = document.createElement("input");
         inp.type = "number";
         inp.value = tag.type === "TIMER" && tag.unit === "s" ? (tag.pre / 1000) : tag.pre;
+        inp.addEventListener("focus", () => { try { inp.select(); } catch (e) { /* number */ } });
         const commitPre = () => {
           const n = Number(inp.value);
           if (!isFinite(n) || n < 0) { inp.value = tag.type === "TIMER" && tag.unit === "s" ? (tag.pre / 1000) : tag.pre; return; }
@@ -3533,7 +3910,7 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
       NO: "] [", NC: "]/[", OTE: "( )", SET: "(S)", RST: "(R)",
       TON: "TON", TOF: "TOF", RTO: "RTO", CTU: "CTU", CTD: "CTD", RES: "RES",
       EQU: "EQU", NEQ: "NEQ", GRT: "GRT", GEQ: "GEQ", LES: "LES", LEQ: "LEQ",
-      ADD: "ADD", SUB: "SUB", MUL: "MUL", DIV: "DIV", MOV: "MOV", BRANCH: "OR",
+      ADD: "ADD", SUB: "SUB", MUL: "MUL", DIV: "DIV", MOV: "MOV", MOD: "MOD", AND: "AND", OR: "OR", XOR: "XOR", BRANCH: "OR",
       ONS: "ONS", OSR: "OSR", OSF: "OSF", LIM: "LIM", MEQ: "MEQ", NEG: "NEG", CLR: "CLR",
       CTUD: "CTUD", BSL: "BSL", BSR: "BSR", JMP: "JMP", LBL: "LBL", MCR: "MCR",
       SQO: "SQO", FFL: "FFL", FFU: "FFU", PID: "PID"
@@ -3851,7 +4228,7 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
       timers: ["TON", "TOF", "RTO", "RES"],
       counters: ["CTU", "CTD", "CTUD", "RES"],
       compare: ["EQU", "NEQ", "GRT", "GEQ", "LES", "LEQ", "LIM", "MEQ"],
-      math: ["ADD", "SUB", "MUL", "DIV", "MOV", "NEG", "CLR"],
+      math: ["ADD", "SUB", "MUL", "DIV", "MOD", "AND", "OR", "XOR", "MOV", "NEG", "CLR"],
       program: ["JMP", "LBL", "MCR"],
       advanced: ["BSL", "BSR", "SQO", "FFL", "FFU", "PID"]
     })[tab] || [];
@@ -4703,7 +5080,7 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
       [t("timers"), ["TON", "TOF", "RTO", "RES"]],
       [t("counters"), ["CTU", "CTD", "CTUD", "RES"]],
       [t("compare"), ["EQU", "NEQ", "GRT", "GEQ", "LES", "LEQ", "LIM", "MEQ"]],
-      [t("math"), ["ADD", "SUB", "MUL", "DIV", "MOV", "NEG", "CLR"]],
+      [t("math"), ["ADD", "SUB", "MUL", "DIV", "MOD", "AND", "OR", "XOR", "MOV", "NEG", "CLR"]],
       [t("program"), ["JMP", "LBL", "MCR"]],
       [t("advanced"), ["BSL", "BSR", "SQO", "FFL", "FFU", "PID"]]
     ];
@@ -4957,6 +5334,7 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
     }
     menu.querySelectorAll("input, select").forEach((inp) => {
       inp.addEventListener("change", liveApply);
+      inp.addEventListener("focus", () => { try { inp.select(); } catch (e) { /* number inputs */ } });
     });
     $("elemCancel").onclick = () => {
       el.tag = snap.tag; el.srcA = snap.srcA; el.srcB = snap.srcB; el.dest = snap.dest;
@@ -6372,45 +6750,299 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
     return JSON.parse(new TextDecoder().decode(out));
   }
 
-  function qrMatrix(text) {
-    const data = String(text || "");
-    const n = 29;
-    const m = Array.from({ length: n }, () => Array(n).fill(false));
-    const set = (x, y, v) => { if (x >= 0 && y >= 0 && x < n && y < n) m[y][x] = !!v; };
-    const finder = (x, y) => {
-      for (let dy = 0; dy < 7; dy++) for (let dx = 0; dx < 7; dx++) {
-        const edge = dx === 0 || dy === 0 || dx === 6 || dy === 6;
-        const core = dx >= 2 && dx <= 4 && dy >= 2 && dy <= 4;
-        set(x + dx, y + dy, edge || core);
-      }
-    };
-    finder(0, 0); finder(n - 7, 0); finder(0, n - 7);
-    let bit = 0;
+  /* Spec-compliant QR Code, byte mode, versions 1–40, EC levels L and M. */
+  function qrEncode(text, level) {
+    const bytes = utf8(text);
+    const ecName = level === "L" ? "L" : "M";
+    const ecBit = ecName === "L" ? 1 : 0;
+    let version = 0;
+    for (let v = 1; v <= 40; v++) {
+      if (bytes.length <= capacity(v, ecName)) { version = v; break; }
+    }
+    if (!version) {
+      if (ecName !== "L") return qrEncode(text, "L");
+      return null;
+    }
+    const size = version * 4 + 17;
+    const dataCw = dataCodewords(version, ecName);
     const bits = [];
-    for (let i = 0; i < data.length; i++) {
-      const c = data.charCodeAt(i) & 255;
-      for (let b = 7; b >= 0; b--) bits.push((c >> b) & 1);
+    put(bits, 0x4, 4);
+    put(bits, bytes.length, version < 10 ? 8 : 16);
+    bytes.forEach((b) => put(bits, b, 8));
+    const capBits = dataCw * 8;
+    const term = Math.min(4, capBits - bits.length);
+    if (term > 0) put(bits, 0, term);
+    while (bits.length % 8) bits.push(0);
+    const pad = [0xec, 0x11];
+    let pi = 0;
+    while (bits.length < capBits) put(bits, pad[pi++ % 2], 8);
+    const data = [];
+    for (let i = 0; i < bits.length; i += 8) {
+      let n = 0;
+      for (let b = 0; b < 8; b++) n = (n << 1) | bits[i + b];
+      data.push(n);
     }
-    for (let y = n - 1; y >= 0; y--) {
-      for (let x = n - 1; x >= 0; x--) {
-        if ((x < 8 && y < 8) || (x > n - 9 && y < 8) || (x < 8 && y > n - 9)) continue;
-        const v = bits[bit % Math.max(1, bits.length)] ^ ((x + y) & 1);
-        set(x, y, v);
-        bit++;
-      }
+    const codewords = interleave(data, version, ecName);
+    const matrix = Array.from({ length: size }, () => Array(size).fill(0));
+    const reserved = Array.from({ length: size }, () => Array(size).fill(false));
+    const set = (r, c, v, res) => { if (r < 0 || c < 0 || r >= size || c >= size) return; matrix[r][c] = v ? 1 : 0; if (res) reserved[r][c] = true; };
+    placeFinders(set, size);
+    placeTiming(set, size);
+    placeAlign(set, version, size);
+    placeFormat(set, size, ecBit, 0);
+    if (version >= 7) placeVersion(set, size, version);
+    placeData(matrix, reserved, codewords);
+    let best = 0, bestScore = Infinity, bestGrid = null;
+    for (let mask = 0; mask < 8; mask++) {
+      const grid = matrix.map((row) => row.slice());
+      applyMask(grid, reserved, mask);
+      placeFormat((r, c, v) => { grid[r][c] = v ? 1 : 0; }, size, ecBit, mask);
+      if (version >= 7) placeVersion((r, c, v) => { grid[r][c] = v ? 1 : 0; }, size, version);
+      const score = penalty(grid);
+      if (score < bestScore) { bestScore = score; best = mask; bestGrid = grid; }
     }
-    return m;
+    return { version, size, ec: ecName, mask: best, modules: bestGrid };
   }
 
-  function qrSvg(text) {
-    const m = qrMatrix(text);
-    const n = m.length;
-    const s = 6;
-    let r = "";
-    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-      if (m[y][x]) r += "<rect x='" + (x * s) + "' y='" + (y * s) + "' width='" + s + "' height='" + s + "'/>";
+  function utf8(text) {
+    const s = String(text == null ? "" : text);
+    const out = [];
+    for (let i = 0; i < s.length; i++) {
+      let c = s.charCodeAt(i);
+      if (c >= 0xd800 && c <= 0xdbff && i + 1 < s.length) {
+        const n = s.charCodeAt(i + 1);
+        if (n >= 0xdc00 && n <= 0xdfff) { c = 0x10000 + ((c - 0xd800) << 10) + (n - 0xdc00); i++; }
+      }
+      if (c < 0x80) out.push(c);
+      else if (c < 0x800) { out.push(0xc0 | (c >> 6), 0x80 | (c & 63)); }
+      else if (c < 0x10000) { out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63)); }
+      else { out.push(0xf0 | (c >> 18), 0x80 | ((c >> 12) & 63), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63)); }
     }
-    return "<svg class='qr' viewBox='0 0 " + (n * s) + " " + (n * s) + "' width='180' height='180' aria-label='QR'>" + r + "</svg>";
+    return out;
+  }
+  function put(bits, value, len) { for (let i = len - 1; i >= 0; i--) bits.push((value >>> i) & 1); }
+
+  const TOTAL = [0,26,44,70,100,134,172,196,242,292,346,404,466,532,581,655,733,815,901,991,1085,1156,1258,1364,1474,1588,1706,1828,1921,2051,2185,2323,2465,2611,2761,2876,3034,3196,3362,3532,3706];
+  const EC_BLOCKS = [1,1,1,1,1,1,1,1,1,1,2,2,1,2,2,4,1,2,4,4,2,4,4,4,2,4,6,5,2,4,6,6,2,5,8,8,4,5,8,8,4,5,8,11,4,8,10,11,4,9,12,16,4,9,16,16,6,10,12,18,6,10,17,16,6,11,16,19,6,13,18,21,7,14,21,25,8,16,20,25,8,17,23,25,9,17,23,34,9,18,25,30,10,20,27,32,12,21,29,35,12,23,34,37,12,25,34,40,13,26,35,42,14,28,38,45,15,29,40,48,16,31,43,51,17,33,45,54,18,35,48,57,19,37,51,60,19,38,53,63,20,40,56,66,21,43,59,70,22,45,62,74,24,47,65,77,25,49,68,81];
+  const EC_CW = [7,10,13,17,10,16,22,28,15,26,36,44,20,36,52,64,26,48,72,88,36,64,96,112,40,72,108,130,48,88,132,156,60,110,160,192,72,130,192,224,80,150,224,264,96,176,260,308,104,198,288,352,120,216,320,384,132,240,360,432,144,280,408,480,168,308,448,532,180,338,504,588,196,364,546,650,224,416,600,700,224,442,644,750,252,476,690,816,270,504,750,900,300,560,810,960,312,588,870,1050,336,644,952,1110,360,700,1020,1200,390,728,1050,1260,420,784,1140,1350,450,812,1200,1440,480,868,1290,1530,510,924,1350,1620,540,980,1440,1710,570,1036,1530,1800,570,1064,1590,1890,600,1120,1680,1980,630,1204,1770,2100,660,1260,1860,2220,720,1316,1950,2310,750,1372,2040,2430];
+  function ecIndex(version, ec) { return (version - 1) * 4 + (ec === "L" ? 0 : 1); }
+  function dataCodewords(version, ec) { return TOTAL[version] - EC_CW[ecIndex(version, ec)]; }
+  function capacity(version, ec) {
+    const bits = dataCodewords(version, ec) * 8 - 4 - (version < 10 ? 8 : 16);
+    return Math.floor(bits / 8);
+  }
+
+  const EXP = new Uint8Array(512), LOG = new Uint8Array(256);
+  (function () {
+    let x = 1;
+    for (let i = 0; i < 255; i++) { EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 256) x ^= 0x11d; }
+    for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+  })();
+  function gmul(a, b) { return (a && b) ? EXP[LOG[a] + LOG[b]] : 0; }
+  const GEN = {};
+  function generator(deg) {
+    if (GEN[deg]) return GEN[deg];
+    let p = [1];
+    for (let i = 0; i < deg; i++) {
+      const n = new Array(p.length + 1).fill(0);
+      for (let j = 0; j < p.length; j++) { n[j] ^= p[j]; n[j + 1] ^= gmul(p[j], EXP[i]); }
+      p = n;
+    }
+    GEN[deg] = p;
+    return p;
+  }
+  function rsEncode(data, deg) {
+    const gen = generator(deg);
+    const msg = new Array(data.length + deg).fill(0);
+    for (let i = 0; i < data.length; i++) msg[i] = data[i];
+    for (let i = 0; i < data.length; i++) {
+      const c = msg[i];
+      if (!c) continue;
+      for (let j = 0; j < gen.length; j++) msg[i + j] ^= gmul(gen[j], c);
+    }
+    return msg.slice(data.length);
+  }
+  function interleave(data, version, ec) {
+    const total = TOTAL[version];
+    const blocks = EC_BLOCKS[ecIndex(version, ec)];
+    const ecTotal = EC_CW[ecIndex(version, ec)];
+    const dataTotal = total - ecTotal;
+    const g2 = total % blocks;
+    const g1 = blocks - g2;
+    const data1 = Math.floor(dataTotal / blocks);
+    const ecCount = Math.floor(total / blocks) - data1;
+    const dc = [], ecc = [];
+    let offset = 0, max = 0;
+    for (let b = 0; b < blocks; b++) {
+      const len = b < g1 ? data1 : data1 + 1;
+      const chunk = data.slice(offset, offset + len);
+      dc.push(chunk);
+      ecc.push(rsEncode(chunk, ecCount));
+      offset += len;
+      if (len > max) max = len;
+    }
+    const out = [];
+    for (let i = 0; i < max; i++) for (let b = 0; b < blocks; b++) if (i < dc[b].length) out.push(dc[b][i]);
+    for (let i = 0; i < ecCount; i++) for (let b = 0; b < blocks; b++) out.push(ecc[b][i]);
+    return out;
+  }
+
+  function placeFinders(set, size) {
+    [[0, 0], [size - 7, 0], [0, size - 7]].forEach(([r, c]) => {
+      for (let dr = -1; dr <= 7; dr++) for (let dc = -1; dc <= 7; dc++) {
+        if (r + dr < 0 || c + dc < 0 || r + dr >= size || c + dc >= size) continue;
+        const edge = dr === 0 || dr === 6 || dc === 0 || dc === 6;
+        const core = dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4;
+        const on = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6 && (edge || core);
+        set(r + dr, c + dc, on, true);
+      }
+    });
+  }
+  function placeTiming(set, size) {
+    for (let i = 8; i < size - 8; i++) { const v = i % 2 === 0; set(i, 6, v, true); set(6, i, v, true); }
+  }
+  function alignCoords(version) {
+    if (version === 1) return [];
+    const count = Math.floor(version / 7) + 2;
+    const size = version * 4 + 17;
+    const interval = size === 145 ? 26 : Math.ceil((size - 13) / (2 * count - 2)) * 2;
+    const pos = [size - 7];
+    for (let i = 1; i < count - 1; i++) pos[i] = pos[i - 1] - interval;
+    pos.push(6);
+    return pos.reverse();
+  }
+  function placeAlign(set, version, size) {
+    const coords = alignCoords(version);
+    coords.forEach((r) => coords.forEach((c) => {
+      if ((r < 9 && c < 9) || (r < 9 && c > size - 10) || (c < 9 && r > size - 10)) return;
+      for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) {
+        const edge = Math.abs(dr) === 2 || Math.abs(dc) === 2 || (dr === 0 && dc === 0);
+        set(r + dr, c + dc, edge, true);
+      }
+    }));
+  }
+  function bch(data, poly, bits) {
+    let d = data << (polyLen(poly) - 1);
+    const limit = 1 << (bits - 1);
+    while (msb(d) >= msb(poly)) d ^= poly << (msb(d) - msb(poly));
+    return (data << (polyLen(poly) - 1)) | d;
+  }
+  function msb(n) { let b = 0; while (n > 0) { b++; n >>>= 1; } return b; }
+  function polyLen(p) { return msb(p); }
+  function formatBits(ecBit, mask) {
+    const data = (ecBit << 3) | mask;
+    const G15 = 0x537;
+    let d = data << 10;
+    while (msb(d) - 11 >= 0 && d) d ^= G15 << (msb(d) - 11);
+    return ((data << 10) | d) ^ 0x5412;
+  }
+  function versionBits(version) {
+    const G18 = 0x1f25;
+    let d = version << 12;
+    while (msb(d) - 13 >= 0 && d) d ^= G18 << (msb(d) - 13);
+    return (version << 12) | d;
+  }
+  function placeFormat(set, size, ecBit, mask) {
+    const bits = formatBits(ecBit, mask);
+    for (let i = 0; i < 15; i++) {
+      const mod = ((bits >> i) & 1) === 1;
+      if (i < 6) set(i, 8, mod, true);
+      else if (i < 8) set(i + 1, 8, mod, true);
+      else set(size - 15 + i, 8, mod, true);
+      if (i < 8) set(8, size - i - 1, mod, true);
+      else if (i < 9) set(8, 15 - i - 1 + 1, mod, true);
+      else set(8, 15 - i - 1, mod, true);
+    }
+    set(size - 8, 8, 1, true);
+  }
+  function placeVersion(set, size, version) {
+    const bits = versionBits(version);
+    for (let i = 0; i < 18; i++) {
+      const row = Math.floor(i / 3);
+      const col = i % 3 + size - 11;
+      const mod = ((bits >> i) & 1) === 1;
+      set(row, col, mod, true);
+      set(col, row, mod, true);
+    }
+  }
+  function placeData(matrix, reserved, codewords) {
+    const size = matrix.length;
+    let bitIndex = 7, byteIndex = 0, row = size - 1, inc = -1;
+    for (let col = size - 1; col > 0; col -= 2) {
+      if (col === 6) col--;
+      while (true) {
+        for (let c = 0; c < 2; c++) {
+          if (!reserved[row][col - c]) {
+            let dark = 0;
+            if (byteIndex < codewords.length) dark = (codewords[byteIndex] >>> bitIndex) & 1;
+            matrix[row][col - c] = dark;
+            bitIndex--;
+            if (bitIndex < 0) { byteIndex++; bitIndex = 7; }
+          }
+        }
+        row += inc;
+        if (row < 0 || row >= size) { row -= inc; inc = -inc; break; }
+      }
+    }
+  }
+  function maskAt(mask, r, c) {
+    switch (mask) {
+      case 0: return (r + c) % 2 === 0;
+      case 1: return r % 2 === 0;
+      case 2: return c % 3 === 0;
+      case 3: return (r + c) % 3 === 0;
+      case 4: return (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
+      case 5: return ((r * c) % 2) + ((r * c) % 3) === 0;
+      case 6: return (((r * c) % 2) + ((r * c) % 3)) % 2 === 0;
+      default: return (((r * c) % 3) + ((r + c) % 2)) % 2 === 0;
+    }
+  }
+  function applyMask(grid, reserved, mask) {
+    const n = grid.length;
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (!reserved[r][c] && maskAt(mask, r, c)) grid[r][c] ^= 1;
+  }
+  function penalty(grid) {
+    const n = grid.length;
+    let p = 0;
+    for (let r = 0; r < n; r++) {
+      let runR = 1, runC = 1;
+      for (let c = 1; c < n; c++) {
+        if (grid[r][c] === grid[r][c - 1]) { if (++runR === 5) p += 3; else if (runR > 5) p++; }
+        else runR = 1;
+        if (grid[c][r] === grid[c - 1][r]) { if (++runC === 5) p += 3; else if (runC > 5) p++; }
+        else runC = 1;
+      }
+    }
+    for (let r = 0; r < n - 1; r++) for (let c = 0; c < n - 1; c++) {
+      const s = grid[r][c] + grid[r][c + 1] + grid[r + 1][c] + grid[r + 1][c + 1];
+      if (s === 0 || s === 4) p += 3;
+    }
+    for (let r = 0; r < n; r++) {
+      let bitsR = 0, bitsC = 0;
+      for (let c = 0; c < n; c++) {
+        bitsR = ((bitsR << 1) & 0x7ff) | grid[r][c];
+        bitsC = ((bitsC << 1) & 0x7ff) | grid[c][r];
+        if (c >= 10 && (bitsR === 0x5d0 || bitsR === 0x05d)) p += 40;
+        if (c >= 10 && (bitsC === 0x5d0 || bitsC === 0x05d)) p += 40;
+      }
+    }
+    let dark = 0;
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) dark += grid[r][c];
+    p += Math.abs(Math.ceil((dark * 100 / (n * n)) / 5) - 10) * 10;
+    return p;
+  }
+  function qrSvg(text) {
+    const q = qrEncode(text, "M");
+    if (!q) return "";
+    const qz = 4, s = 4, n = q.size, span = (n + qz * 2) * s;
+    let r = "";
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.modules[y][x]) r += "<rect x='" + ((x + qz) * s) + "' y='" + ((y + qz) * s) + "' width='" + s + "' height='" + s + "'/>";
+    return "<svg class='qr' viewBox='0 0 " + span + " " + span + "' width='220' height='220' role='img' aria-label='QR'>" + r + "</svg>";
+  }
+
+  function qrMatrix(text) {
+    const q = qrEncode(text, "M");
+    return q ? q.modules.map((row) => row.map((v) => !!v)) : [];
   }
 
   async function shareDesign() {
@@ -6842,6 +7474,859 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
     });
   }
 
+
+  /* ------------------------------------------------------------------ */
+  /* v1.14 education, layout, PWA, and study tools                       */
+  /* ------------------------------------------------------------------ */
+  const TUTORIAL_KEY = "plco.tutorialDone";
+  const THEME_NEXT = { bw: "crt", crt: "neon", neon: "bw" };
+  const THEME_COLOR = { bw: "#000000", crt: "#070907", neon: "#000000" };
+  let deferredPrompt = null;
+  let varMenuTag = null;
+  let tutorialStep = 0;
+  state.scanScale = 1;
+  state.explainOpen = false;
+  state.timingOpen = false;
+  state.tracePaused = false;
+  state.traceTags = [];
+  state.trace = [];
+  state.xref = "";
+  state.activeTemplate = null;
+  state.canvasView = "ladder";
+  state.fullscreen = false;
+
+  function themeLabel(theme) {
+    if (theme === "bw") return t("themeBw");
+    if (theme === "neon") return t("themeNeon");
+    return t("themeCrt");
+  }
+  function isStandalone() {
+    return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  }
+  function markTutorialDone() {
+    try { localStorage.setItem(TUTORIAL_KEY, "1"); localStorage.setItem(HELP_HINT_KEY, "1"); } catch (e) { /* ignore */ }
+  }
+  function tutorialBlocked() {
+    try { return !!(localStorage.getItem(TUTORIAL_KEY) || localStorage.getItem(HELP_HINT_KEY)); } catch (e) { return true; }
+  }
+
+  const loadSnapshotBase = loadSnapshot;
+  loadSnapshot = function (data, keepUi) {
+    loadSnapshotBase(data, keepUi);
+    if (!keepUi && data && data.theme === "bw") state.theme = "bw";
+  };
+  const loadTemplateBase = loadTemplate;
+  loadTemplate = function (id) {
+    loadTemplateBase(id);
+    state.activeTemplate = Number(id) || null;
+  };
+
+  const applyChromeBase = applyChrome;
+  applyChrome = function () {
+    applyChromeBase();
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", THEME_COLOR[state.theme] || "#000000");
+    if ($("btnTheme")) $("btnTheme").textContent = themeLabel(THEME_NEXT[state.theme] || "crt");
+    if ($("btnExplain")) $("btnExplain").textContent = t("explanations");
+    if ($("btnDrawer")) $("btnDrawer").textContent = t("variables");
+    if ($("btnPlantToggle")) $("btnPlantToggle").textContent = t("plant");
+    if ($("btnTutorial")) $("btnTutorial").textContent = t("tutorial");
+    if ($("btnTiming")) $("btnTiming").textContent = t("timing");
+    if ($("btnXref")) $("btnXref").textContent = t("xref");
+    if ($("btnSpeed")) $("btnSpeed").textContent = t("scanSpeed");
+    if ($("btnFullscreen")) $("btnFullscreen").textContent = state.fullscreen ? t("exitFullscreen") : t("fullscreen");
+    if ($("btnFull")) {
+      $("btnFull").textContent = state.fullscreen ? "⤢" : "⛶";
+      $("btnFull").setAttribute("aria-label", state.fullscreen ? t("exitFullscreen") : t("fullscreen"));
+      $("btnFull").title = state.fullscreen ? t("exitFullscreen") : t("fullscreen");
+    }
+    if ($("btnInstall")) $("btnInstall").textContent = isStandalone() ? t("installed") : t("installApp");
+    if ($("btnViewLadder")) $("btnViewLadder").textContent = t("ladderView");
+    if ($("btnViewGates")) $("btnViewGates").textContent = t("gatesView");
+    if ($("btnViewSt")) $("btnViewSt").textContent = t("stView");
+    if ($("explainTitle")) $("explainTitle").textContent = t("explanations");
+    if ($("timingTitle")) $("timingTitle").textContent = t("timing");
+    if ($("installChip")) $("installChip").textContent = t("installApp");
+    document.documentElement.classList.toggle("standalone", isStandalone());
+  };
+
+  const setVarsOpenBase = setVarsOpen;
+  setVarsOpen = function (open) {
+    if (open) setExplainOpen(false);
+    setVarsOpenBase(open);
+  };
+  function setExplainOpen(open) {
+    state.explainOpen = !!open;
+    const dock = $("explainDock");
+    if (!dock) return;
+    dock.classList.toggle("open", state.explainOpen);
+    dock.classList.toggle("collapsed", !state.explainOpen);
+    if ($("btnExplain")) $("btnExplain").setAttribute("aria-expanded", state.explainOpen ? "true" : "false");
+    if (state.explainOpen) {
+      state.varsOpen = false;
+      $("controlsDock").classList.remove("open");
+      $("controlsDock").classList.add("collapsed");
+      state.plantOpen = false;
+      renderPlant();
+      renderExplain();
+    }
+  }
+
+  function elemReadsWrites(el, name) {
+    const base = String(name || "").split(".")[0];
+    const hit = (ref) => ref && String(ref).split(".")[0] === base;
+    let rw = "";
+    if (hit(el.tag)) {
+      const writes = el.type === "OTE" || el.type === "SET" || el.type === "RST" || TIMERS.has(el.type) || el.type === "CTU" || el.type === "CTD" || el.type === "CTUD" || el.type === "RES" || el.type === "ONS" || el.type === "OSR" || el.type === "OSF";
+      rw = writes ? "W" : "R";
+    }
+    if (hit(el.srcA) || hit(el.srcB) || hit(el.srcC)) rw = rw ? "RW" : "R";
+    if (hit(el.dest)) rw = rw && rw !== "W" ? "RW" : "W";
+    return rw;
+  }
+  function tagXref(name) {
+    const hits = [];
+    state.rungs.forEach((rung, ri) => {
+      walkElems(rung.elements, (el) => {
+        const rw = elemReadsWrites(el, name);
+        if (rw) hits.push({ rung: ri + 1, rungId: rung.id, id: el.id, type: el.type, rw: rw });
+      });
+    });
+    return hits;
+  }
+  function highlightTag(name) {
+    state.xref = name || "";
+    renderLadder();
+    if (state.xref) {
+      const first = tagXref(state.xref)[0];
+      if (first) focusElement(first.id);
+    }
+  }
+  function applyXref() {
+    if (!state.xref) return;
+    const hits = tagXref(state.xref);
+    const ids = new Set(hits.map((h) => h.id));
+    const rungs = new Set(hits.map((h) => h.rungId));
+    document.querySelectorAll("#world .elem").forEach((node) => node.classList.toggle("xref-hit", ids.has(node.dataset.el)));
+    document.querySelectorAll("#world .rung").forEach((row) => row.classList.toggle("xref-rung", rungs.has(row.dataset.rung)));
+  }
+
+  function cloneElem(el) {
+    if (el.type === "BRANCH") return { id: uid("br"), type: "BRANCH", legs: (el.legs || []).map((leg) => leg.map(cloneElem)) };
+    return makeElem(el.type, { tag: el.tag, srcA: el.srcA, srcB: el.srcB, srcC: el.srcC, dest: el.dest, length: el.length, mask: el.mask });
+  }
+  function moveRung(id, dir) {
+    const i = state.rungs.findIndex((r) => r.id === id);
+    const j = i + dir;
+    if (i < 0 || j < 0 || j >= state.rungs.length) return;
+    beginEdit();
+    const rung = state.rungs.splice(i, 1)[0];
+    state.rungs.splice(j, 0, rung);
+    state.activeTemplate = null;
+    autosave();
+    renderAll();
+  }
+  function duplicateRung(id) {
+    const i = state.rungs.findIndex((r) => r.id === id);
+    if (i < 0) return;
+    beginEdit();
+    const src = state.rungs[i];
+    const copy = makeRung(src.elements.map(cloneElem));
+    copy.comment = src.comment || "";
+    state.rungs.splice(i + 1, 0, copy);
+    state.activeTemplate = null;
+    autosave();
+    renderAll();
+  }
+  function decorateRungs() {
+    state.rungs.forEach((rung, idx) => {
+      const row = document.querySelector('.rung[data-rung="' + rung.id + '"]');
+      if (!row) return;
+      const rails = row.querySelectorAll(":scope > .rail");
+      if (rails[0]) rails[0].classList.add("hot");
+      if (rails[1]) rails[1].classList.toggle("hot", !!rung._hot);
+      const tools = row.querySelector(".rung-tools");
+      if (!tools || tools.querySelector(".rung-move")) return;
+      const mk = (cls, label, fn) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "rung-move " + cls;
+        b.textContent = label;
+        b.title = t(cls === "up" ? "moveUp" : cls === "down" ? "moveDown" : "dupRung");
+        b.setAttribute("aria-label", b.title + " " + (idx + 1));
+        b.addEventListener("click", (ev) => { ev.stopPropagation(); fn(); });
+        tools.appendChild(b);
+      };
+      mk("up", "↑", () => moveRung(rung.id, -1));
+      mk("down", "↓", () => moveRung(rung.id, 1));
+      mk("dup", "⧉", () => duplicateRung(rung.id));
+      tools.addEventListener("contextmenu", (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        openRungMenu(rung, ev.clientX, ev.clientY);
+      });
+    });
+    applyXref();
+  }
+  function openRungMenu(rung, x, y) {
+    const menu = $("elemMenu");
+    menu.innerHTML = "<h3>" + t("rungActions") + "</h3><div class='menu-actions'>" +
+      "<button type='button' id='rungUp'>" + t("moveUp") + "</button>" +
+      "<button type='button' id='rungDown'>" + t("moveDown") + "</button>" +
+      "<button type='button' id='rungDup'>" + t("dupRung") + "</button>" +
+      "<button type='button' id='elemCancel'>" + t("close") + "</button></div>";
+    menu.hidden = false;
+    menu.style.left = clamp(x, 8, window.innerWidth - 280) + "px";
+    menu.style.top = clamp(y, 8, window.innerHeight - 240) + "px";
+    $("rungUp").onclick = () => { closeElemMenu(); moveRung(rung.id, -1); };
+    $("rungDown").onclick = () => { closeElemMenu(); moveRung(rung.id, 1); };
+    $("rungDup").onclick = () => { closeElemMenu(); duplicateRung(rung.id); };
+    $("elemCancel").onclick = closeElemMenu;
+  }
+
+  const renderLadderBase = renderLadder;
+  renderLadder = function () {
+    renderLadderBase();
+    decorateRungs();
+  };
+  const updateLadderLiveBase = updateLadderLive;
+  updateLadderLive = function () {
+    updateLadderLiveBase();
+    state.rungs.forEach((rung) => {
+      const row = document.querySelector('.rung[data-rung="' + rung.id + '"]');
+      if (!row) return;
+      const rails = row.querySelectorAll(":scope > .rail");
+      if (rails[0]) rails[0].classList.add("hot");
+      if (rails[1]) rails[1].classList.toggle("hot", !!rung._hot);
+    });
+    applyXref();
+  };
+
+  function seriesCond(elements) {
+    const parts = [];
+    (elements || []).forEach((el) => {
+      if (el.type === "BRANCH") {
+        const legs = el.legs.map((leg) => seriesCond(leg)).filter(Boolean);
+        parts.push(legs.length ? "(" + legs.join(" OR ") + ")" : "FALSE");
+      } else if (el.type === "NO") parts.push(el.tag || "FALSE");
+      else if (el.type === "NC") parts.push("NOT " + (el.tag || "TRUE"));
+      else if (el.type === "ONS") parts.push("ONS(" + (el.tag || "?") + ")");
+      else if (CMP.has(el.type)) {
+        const op = { EQU: "=", NEQ: "<>", GRT: ">", GEQ: ">=", LES: "<", LEQ: "<=", LIM: "LIM", MEQ: "MEQ" }[el.type] || el.type;
+        if (el.type === "LIM") parts.push("LIM(" + (el.srcA || "0") + ", " + (el.srcB || "0") + ", " + (el.srcC || "0") + ")");
+        else if (el.type === "MEQ") parts.push("MEQ(" + (el.srcA || "0") + ", " + (el.srcB || "0") + ", " + (el.srcC || "0") + ")");
+        else parts.push((el.srcA || "0") + " " + op + " " + (el.srcB || "0"));
+      }
+    });
+    return parts.join(" AND ");
+  }
+  function stActions(elements, cond, lines) {
+    (elements || []).forEach((el) => {
+      if (el.type === "BRANCH") {
+        el.legs.forEach((leg) => stActions(leg, cond ? cond + " AND (" + seriesCond(leg) + ")" : seriesCond(leg), lines));
+        return;
+      }
+      if (el.type === "OTE") lines.push((el.tag || "?") + " := " + (cond || "TRUE") + ";");
+      else if (el.type === "SET") lines.push("IF " + (cond || "TRUE") + " THEN " + (el.tag || "?") + " := TRUE; END_IF;");
+      else if (el.type === "RST") lines.push("IF " + (cond || "TRUE") + " THEN " + (el.tag || "?") + " := FALSE; END_IF;");
+      else if (el.type === "TON" || el.type === "TOF" || el.type === "RTO") lines.push(el.type + "(" + (el.tag || "?") + ", IN := " + (cond || "TRUE") + ");");
+      else if (el.type === "CTU" || el.type === "CTD" || el.type === "CTUD") lines.push(el.type + "(" + (el.tag || "?") + ", CU := " + (cond || "TRUE") + ");");
+      else if (el.type === "RES") lines.push("IF " + (cond || "TRUE") + " THEN RES(" + (el.tag || "?") + "); END_IF;");
+      else if (MATH.has(el.type) || el.type === "NEG" || el.type === "CLR") {
+        let expr = el.srcA || "0";
+        if (el.type === "ADD") expr = (el.srcA || "0") + " + " + (el.srcB || "0");
+        else if (el.type === "SUB") expr = (el.srcA || "0") + " - " + (el.srcB || "0");
+        else if (el.type === "MUL") expr = (el.srcA || "0") + " * " + (el.srcB || "0");
+        else if (el.type === "DIV") expr = (el.srcA || "0") + " / " + (el.srcB || "0");
+        else if (el.type === "MOD") expr = (el.srcA || "0") + " MOD " + (el.srcB || "0");
+        else if (el.type === "AND") expr = (el.srcA || "0") + " AND " + (el.srcB || "0");
+        else if (el.type === "OR") expr = (el.srcA || "0") + " OR " + (el.srcB || "0");
+        else if (el.type === "XOR") expr = (el.srcA || "0") + " XOR " + (el.srcB || "0");
+        else if (el.type === "NEG") expr = "-" + (el.srcA || "0");
+        else if (el.type === "CLR") expr = "0";
+        lines.push("IF " + (cond || "TRUE") + " THEN " + (el.dest || "?") + " := " + expr + "; END_IF;");
+      } else if (!COND.has(el.type) && el.type !== "NO" && el.type !== "NC" && el.type !== "BRANCH") {
+        lines.push("IF " + (cond || "TRUE") + " THEN " + el.type + "(" + (el.tag || el.dest || "") + "); END_IF;");
+      }
+    });
+  }
+  function toStructuredText() {
+    const lines = [];
+    lines.push(state.lang === "he"
+      ? "(* טקסט מובנה IEC 61131-3 שנוצר מהסולם. / IEC 61131-3 Structured Text generated from the ladder. *)"
+      : "(* IEC 61131-3 Structured Text generated from the ladder. / טקסט מובנה שנוצר מהסולם. *)");
+    state.rungs.forEach((rung, idx) => {
+      lines.push("");
+      lines.push(state.lang === "he" ? "(* שלב " + (idx + 1) + (rung.comment ? " — " + rung.comment : "") + " *)" : "(* Rung " + (idx + 1) + (rung.comment ? " — " + rung.comment : "") + " *)");
+      const cond = seriesCond(rung.elements) || "TRUE";
+      const body = [];
+      stActions(rung.elements, cond, body);
+      if (!body.length) lines.push("(* " + (state.lang === "he" ? "אין פעולת יציאה בשלב זה" : "No output action on this rung") + " *)");
+      else {
+        lines.push("IF " + cond + " THEN");
+        body.forEach((line) => lines.push("    " + line));
+        lines.push("END_IF;");
+      }
+    });
+    return lines.join("\n");
+  }
+  function renderStStudy() {
+    $("studyTitle").textContent = t("stView");
+    $("studyClose").textContent = t("close");
+    const pre = document.createElement("pre");
+    pre.className = "st-code";
+    pre.id = "stCode";
+    pre.textContent = toStructuredText();
+    $("studyBody").innerHTML = "";
+    $("studyBody").appendChild(pre);
+  }
+  function setCanvasView(view) {
+    state.canvasView = view;
+    if (view === "ladder") closeStudy();
+    else if (view === "gates") openStudy("gates");
+    else if (view === "st") openStudy("st");
+    applyChrome();
+  }
+
+  function usedInstructions() {
+    const set = [];
+    state.rungs.forEach((rung) => walkElems(rung.elements, (el) => { if (el.type && !set.includes(el.type)) set.push(el.type); }));
+    return set;
+  }
+  function rungPlain(rung, lang) {
+    const bits = [];
+    walkElems(rung.elements, (el) => {
+      const info = ELEM_I18N[el.type] ? ELEM_I18N[el.type][lang] : [el.type, ""];
+      const name = el.tag || el.dest || "";
+      bits.push(info[0] + (name ? " " + name : "") + " — " + info[1]);
+    });
+    return bits.join(lang === "he" ? " ואז " : " then ");
+  }
+  function renderExplain() {
+    const body = $("explainBody");
+    if (!body) return;
+    const lang = state.lang;
+    const other = lang === "he" ? "en" : "he";
+    const tpl = TEMPLATES.find((x) => x.id === state.activeTemplate);
+    const esc = (s) => String(s || "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+    let html = "";
+    if (tpl) {
+      html += "<h3>" + esc(tpl.title[lang]) + "</h3>";
+      html += "<p><strong>" + t("goal") + ":</strong> " + esc(tpl.desc[lang]) + "</p>";
+      html += "<p class='explain-alt'>" + esc(tpl.title[other]) + " — " + esc(tpl.desc[other]) + "</p>";
+    } else {
+      html += "<h3>" + t("customCircuit") + "</h3>";
+      html += "<p>" + t("customExplain") + "</p>";
+    }
+    html += "<h3>" + t("howItWorks") + "</h3>";
+    state.rungs.forEach((rung, idx) => {
+      html += "<article class='explain-rung'><strong>" + (lang === "he" ? "שלב " : "Rung ") + (idx + 1) + "</strong>";
+      if (rung.comment) html += "<p>" + esc(rung.comment) + "</p>";
+      html += "<p>" + esc(rungPlain(rung, lang)) + "</p>";
+      html += "<p class='explain-alt'>" + esc(rungPlain(rung, other)) + "</p></article>";
+    });
+    html += "<h3>" + t("tagsUsed") + "</h3><ul>";
+    state.tags.forEach((tg) => {
+      const role = isOutputTag(tg) ? t("outputTag") : t("inputTag");
+      html += "<li><strong>" + esc(tg.name) + "</strong> · " + tg.type + " · " + role + (tg.desc ? " — " + esc(tg.desc) : "") + "</li>";
+    });
+    html += "</ul><h3>" + t("instructionsUsed") + "</h3>";
+    usedInstructions().forEach((type) => {
+      const info = ELEM_I18N[type] ? ELEM_I18N[type][lang] : [type, ""];
+      const alt = ELEM_I18N[type] ? ELEM_I18N[type][other] : [type, ""];
+      html += "<p><strong>" + esc(info[0]) + "</strong> — " + esc(info[1]) + "<br><span class='explain-alt'>" + esc(alt[0]) + " — " + esc(alt[1]) + "</span></p>";
+    });
+    html += "<h3>" + t("glossaryTitle") + "</h3>";
+    html += "<input id='explainSearch' type='search' placeholder='" + t("search") + "' autocomplete='off'>";
+    html += "<div id='explainGloss'></div>";
+    body.innerHTML = html;
+    const paintGloss = () => {
+      const q = (($("explainSearch") && $("explainSearch").value) || "").trim().toLowerCase();
+      const box = $("explainGloss");
+      if (!box) return;
+      box.innerHTML = Object.keys(ELEM_I18N).filter((type) => {
+        const en = ELEM_I18N[type].en.join(" ").toLowerCase();
+        const he = ELEM_I18N[type].he.join(" ").toLowerCase();
+        return !q || type.toLowerCase().includes(q) || en.includes(q) || he.includes(q);
+      }).map((type) => {
+        const info = ELEM_I18N[type][lang];
+        return "<div class='gloss-item'><strong>" + esc(info[0]) + "</strong><div>" + esc(info[1]) + "</div></div>";
+      }).join("");
+    };
+    if ($("explainSearch")) $("explainSearch").addEventListener("input", paintGloss);
+    paintGloss();
+  }
+
+  function liveTagText(tag) {
+    if (tag.type === "BOOL") return tag.value ? t("on") : t("off");
+    if (isNumericType(tag.type)) return String(tag.value);
+    if (tag.type === "TIMER") return "ACC " + tag.acc + " / PRE " + tag.pre + " · EN " + (tag.en ? "1" : "0") + " TT " + (tag.tt ? "1" : "0") + " DN " + (tag.dn ? "1" : "0");
+    if (tag.type === "COUNTER") return "ACC " + tag.acc + " / PRE " + tag.pre + " · CU " + (tag.cu ? "1" : "0") + " DN " + (tag.dn ? "1" : "0");
+    return tag.type;
+  }
+  function closeVarMenu() {
+    varMenuTag = null;
+    const back = $("varBack");
+    if (back) back.hidden = true;
+  }
+  function bumpTag(tag, field, delta) {
+    if (field === "value") {
+      const next = (Number(tag.value) || 0) + delta;
+      tag.value = tag.type === "INT" ? wrapInt(next) : tag.type === "DINT" ? wrapDint(next) : next;
+    } else if (field === "pre") tag.pre = Math.max(0, (Number(tag.pre) || 0) + delta);
+    else if (field === "acc") tag.acc = (Number(tag.acc) || 0) + delta;
+    autosave();
+    renderLive();
+    refreshVarMenu();
+  }
+  function openVarMenu(name) {
+    const tag = tagByName(name);
+    if (!tag) return;
+    varMenuTag = name;
+    const back = $("varBack");
+    const box = $("varMenu");
+    back.hidden = false;
+    const info = tag.desc || "";
+    let html = "<header class='var-head'><div><strong id='varMenuName'>" + tag.name + "</strong> <span class='type-badge'>" + tag.type + "</span></div><div id='varMenuLive'>" + liveTagText(tag) + "</div></header>";
+    if (info) html += "<p>" + info.replace(/</g, "") + "</p>";
+    if (tag.type === "BOOL") {
+      html += "<div class='var-grid'>";
+      html += "<button type='button' class='var-big primary' data-var='on'>" + t("on") + "</button>";
+      html += "<button type='button' class='var-big' data-var='off'>" + t("off") + "</button>";
+      html += "<button type='button' class='var-big' data-var='pulse'>" + t("pulse") + "</button>";
+      html += "<button type='button' class='var-big' data-var='momentary'>" + t("momentaryHold") + "</button>";
+      html += "<button type='button' data-var='fon'>" + t("forceOn") + "</button>";
+      html += "<button type='button' data-var='foff'>" + t("forceOff") + "</button>";
+      html += "<button type='button' data-var='unforce'>" + t("unforce") + "</button>";
+      html += "</div>";
+    } else if (tag.type === "TIMER" || tag.type === "COUNTER") {
+      html += "<div class='var-field'><span>PRE</span><button type='button' data-bump='pre' data-d='-1'>−</button><strong data-live='pre'>" + tag.pre + "</strong><button type='button' data-bump='pre' data-d='1'>+</button></div>";
+      html += "<div class='var-field'><span>ACC</span><button type='button' data-bump='acc' data-d='-1'>−</button><strong data-live='acc'>" + tag.acc + "</strong><button type='button' data-bump='acc' data-d='1'>+</button></div>";
+      html += "<p id='varStatus'>" + liveTagText(tag) + "</p>";
+      html += "<button type='button' class='var-big' data-var='reset'>" + t("resetTag") + "</button>";
+    } else if (isNumericType(tag.type)) {
+      const min = tag.min == null ? 0 : tag.min;
+      const max = tag.max == null ? 100 : tag.max;
+      html += "<div class='var-field'><button type='button' data-bump='value' data-d='-1'>−</button><strong data-live='value'>" + tag.value + "</strong><button type='button' data-bump='value' data-d='1'>+</button></div>";
+      html += "<input id='varSlider' type='range' min='" + min + "' max='" + max + "' step='" + (tag.step || 1) + "' value='" + tag.value + "'>";
+      html += "<input id='varValue' type='number' value='" + tag.value + "' inputmode='decimal'>";
+      html += "<button type='button' class='var-big' data-var='zero'>" + t("setZero") + "</button>";
+    }
+    html += "<button type='button' data-var='highlight'>" + t("highlight") + "</button>";
+    html += "<button type='button' class='primary var-big' id='varDone'>" + t("done") + "</button>";
+    box.innerHTML = html;
+    box.querySelectorAll("[data-var]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const live = tagByName(varMenuTag);
+        if (!live) return;
+        const act = btn.dataset.var;
+        if (act === "on") live.value = true;
+        if (act === "off") live.value = false;
+        if (act === "pulse") { live.value = true; scanOnce(SCAN_MS); live.value = false; scanOnce(SCAN_MS); }
+        if (act === "fon") setForce(live, true, true);
+        if (act === "foff") setForce(live, true, false);
+        if (act === "unforce") setForce(live, false, live.value);
+        if (act === "reset") {
+          if (live.type === "TIMER") resetTimer(live);
+          if (live.type === "COUNTER") resetCounter(live);
+        }
+        if (act === "zero") live.value = 0;
+        if (act === "highlight") { closeVarMenu(); highlightTag(live.name); return; }
+        autosave(); renderLive(); refreshVarMenu();
+      });
+    });
+    const hold = box.querySelector("[data-var='momentary']");
+    if (hold) {
+      const down = (ev) => { ev.preventDefault(); const live = tagByName(varMenuTag); if (live) { live.value = true; renderLive(); refreshVarMenu(); } };
+      const up = () => { const live = tagByName(varMenuTag); if (live) { live.value = false; renderLive(); refreshVarMenu(); } };
+      hold.addEventListener("pointerdown", down);
+      hold.addEventListener("pointerup", up);
+      hold.addEventListener("pointercancel", up);
+    }
+    box.querySelectorAll("[data-bump]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const live = tagByName(varMenuTag);
+        if (live) bumpTag(live, btn.dataset.bump, Number(btn.dataset.d));
+      });
+    });
+    const slider = $("varSlider");
+    if (slider) slider.addEventListener("input", () => {
+      const live = tagByName(varMenuTag);
+      if (!live) return;
+      live.value = live.type === "INT" ? wrapInt(slider.value) : Number(slider.value);
+      renderLive();
+      refreshVarMenu();
+    });
+    const value = $("varValue");
+    if (value) {
+      value.addEventListener("focus", () => value.select());
+      value.addEventListener("change", () => {
+        const live = tagByName(varMenuTag);
+        if (!live) return;
+        live.value = live.type === "INT" ? wrapInt(value.value) : Number(value.value) || 0;
+        autosave(); renderLive(); refreshVarMenu();
+      });
+    }
+    $("varDone").onclick = closeVarMenu;
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  }
+  function refreshVarMenu() {
+    if (!varMenuTag || !$("varBack") || $("varBack").hidden) return;
+    const tag = tagByName(varMenuTag);
+    if (!tag) { closeVarMenu(); return; }
+    if ($("varMenuLive")) $("varMenuLive").textContent = liveTagText(tag);
+    if ($("varStatus")) $("varStatus").textContent = liveTagText(tag);
+    document.querySelectorAll("#varMenu [data-live]").forEach((node) => {
+      node.textContent = String(tag[node.dataset.live]);
+    });
+  }
+
+  const renderVarsBase = renderVars;
+  renderVars = function () {
+    renderVarsBase();
+    document.querySelectorAll("#varsList .tag-card").forEach((card) => {
+      card.addEventListener("click", (ev) => {
+        if (ev.target.closest("input, button, select, textarea, label, a")) return;
+        openVarMenu(card.dataset.tag);
+      });
+    });
+  };
+
+  function sampleValue(name) {
+    const tag = tagByName(name);
+    if (!tag) return 0;
+    if (tag.type === "BOOL") return tag.value ? 1 : 0;
+    if (tag.type === "TIMER" || tag.type === "COUNTER") return Number(tag.acc) || 0;
+    return Number(tag.value) || 0;
+  }
+  function pushTrace() {
+    if (state.tracePaused) return;
+    if (!state.traceTags.length) {
+      state.traceTags = state.tags.filter((tg) => tg.type === "BOOL" || tg.type === "TIMER" || tg.type === "COUNTER" || isNumericType(tg.type)).slice(0, 4).map((tg) => tg.name);
+    }
+    const row = { scan: state.scanCount };
+    state.traceTags.forEach((name) => { row[name] = sampleValue(name); });
+    state.trace.push(row);
+    if (state.trace.length > 360) state.trace.shift();
+  }
+  function drawTiming() {
+    const canvas = $("timingCanvas");
+    if (!canvas || !state.timingOpen) return;
+    const ctx = canvas.getContext("2d");
+    const w = canvas.width = Math.max(320, canvas.clientWidth || 640);
+    const h = canvas.height = Math.max(180, canvas.clientHeight || 280);
+    const bg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim() || "#000";
+    const ink = getComputedStyle(document.documentElement).getPropertyValue("--ink").trim() || "#fff";
+    const hot = getComputedStyle(document.documentElement).getPropertyValue("--hot").trim() || "#fff";
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = ink;
+    ctx.globalAlpha = 0.25;
+    for (let x = 0; x < w; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+    ctx.globalAlpha = 1;
+    const tags = state.traceTags;
+    const rows = Math.max(1, tags.length);
+    const rh = h / rows;
+    tags.forEach((name, i) => {
+      const tag = tagByName(name);
+      const digital = tag && tag.type === "BOOL";
+      ctx.fillStyle = ink;
+      ctx.font = "14px sans-serif";
+      ctx.fillText(name, 8, i * rh + 16);
+      ctx.strokeStyle = hot;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      state.trace.forEach((sample, si) => {
+        const x = 80 + (si / Math.max(1, state.trace.length - 1)) * (w - 96);
+        const v = Number(sample[name]) || 0;
+        const y = digital ? (i * rh + (v ? rh * 0.25 : rh * 0.75)) : (i * rh + rh - 8 - (Math.max(0, Math.min(100, v)) / 100) * (rh - 24));
+        if (si === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+    });
+  }
+  function renderTimingChrome() {
+    const panel = $("timingPanel");
+    if (!panel) return;
+    panel.hidden = !state.timingOpen;
+    if (!state.timingOpen) return;
+    $("timingTitle").textContent = t("timing");
+    $("timingPause").textContent = state.tracePaused ? t("run") : t("pause");
+    $("timingClear").textContent = t("clearTrace");
+    $("timingClose").textContent = t("close");
+    const picks = $("timingPicks");
+    picks.innerHTML = "";
+    state.tags.filter((tg) => tg.type === "BOOL" || tg.type === "TIMER" || tg.type === "COUNTER" || isNumericType(tg.type)).forEach((tg) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = tg.name;
+      if (state.traceTags.includes(tg.name)) b.classList.add("primary");
+      b.onclick = () => {
+        if (state.traceTags.includes(tg.name)) state.traceTags = state.traceTags.filter((n) => n !== tg.name);
+        else state.traceTags.push(tg.name);
+        renderTimingChrome();
+        drawTiming();
+      };
+      picks.appendChild(b);
+    });
+    drawTiming();
+  }
+
+  const scanOnceBase = scanOnce;
+  scanOnce = function (dt) {
+    scanOnceBase(dt);
+    pushTrace();
+  };
+  const renderLiveBase = renderLive;
+  renderLive = function () {
+    renderLiveBase();
+    refreshVarMenu();
+    if (state.timingOpen) drawTiming();
+    if (studyMode === "st") renderStStudy();
+  };
+  const renderAllBase = renderAll;
+  renderAll = function () {
+    renderAllBase();
+    if (state.explainOpen) renderExplain();
+    if (state.timingOpen) renderTimingChrome();
+    refreshVarMenu();
+  };
+  const renderStudyBase = renderStudy;
+  renderStudy = function () {
+    if (studyMode === "st") { renderStStudy(); return; }
+    renderStudyBase();
+  };
+
+  function setScanSpeed(scale) {
+    state.scanScale = scale;
+    if (scale === 0) state.running = false;
+    applyChrome();
+    closeAppMenu();
+  }
+  function toggleFullscreen() {
+    const active = document.fullscreenElement || document.webkitFullscreenElement;
+    if (active || document.body.classList.contains("focus-mode")) {
+      const exit = document.exitFullscreen || document.webkitExitFullscreen;
+      if (active && exit) Promise.resolve(exit.call(document)).catch(() => {});
+      document.body.classList.remove("focus-mode");
+      state.fullscreen = false;
+      applyChrome();
+      return;
+    }
+    const root = document.documentElement;
+    const req = root.requestFullscreen || root.webkitRequestFullscreen;
+    if (req) {
+      Promise.resolve(req.call(root)).then(() => { state.fullscreen = true; applyChrome(); }).catch(() => {
+        document.body.classList.add("focus-mode");
+        state.fullscreen = true;
+        applyChrome();
+      });
+    } else {
+      document.body.classList.add("focus-mode");
+      state.fullscreen = true;
+      applyChrome();
+    }
+  }
+
+  const TUTORIAL = [
+    { target: ".app-header", en: ["Welcome to PLCO", "The top bar has Run or Pause, Step, Undo, Redo, the scan counter, and the ☰ Menu."], he: ["ברוכים הבאים ל־PLCO", "בסרגל העליון יש הרצה או השהיה, צעד, ביטול, ביצוע מחדש, מונה הסריקות ותפריט ☰."] },
+    { target: "#stage", en: ["Ladder canvas and power rails", "Power flows from the left rail, through contacts and blocks, to the coils, then to the right rail. Drag or tap to build."], he: ["בד הסולם ופסי המתח", "המתח זורם מהפס השמאלי, דרך מגעים ובלוקים, אל הסלילים, ואז אל הפס הימני. גררו או הקישו כדי לבנות."] },
+    { target: "#btnPalette", en: ["Add and edit elements", "The + button opens the instruction palette. Tap an element to select it. Long-press or right-click opens the editor and context menu."], he: ["הוספה ועריכה של רכיבים", "כפתור + פותח את פלטת הפקודות. הקישו על רכיב כדי לבחור אותו. לחיצה ארוכה או ימנית פותחת את העורך ותפריט ההקשר."] },
+    { target: ".sheet-tabs", en: ["Variables and Explanations", "Variables controls inputs and values. Explanations teaches how the current circuit works, rung by rung."], he: ["משתנים והסברים", "משתנים שולט בכניסות ובערכים. הסברים מלמד איך המעגל הנוכחי עובד, שלב אחר שלב."] },
+    { target: "#btnMenu", en: ["Menu extras", "The ☰ Menu holds templates, machine view, gate and ST views, the timing diagram, themes, full screen, and Install App."], he: ["תוספות בתפריט", "תפריט ☰ כולל תבניות, תצוגת מכונה, תצוגת שערים וטקסט מובנה, דיאגרמת תזמון, ערכות נושא, מסך מלא והתקנת האפליקציה."] }
+  ];
+  function placeTutorialHole() {
+    const step = TUTORIAL[tutorialStep];
+    const node = document.querySelector(step.target);
+    const hole = $("tutorialHole");
+    if (!node || !hole) return;
+    const r = node.getBoundingClientRect();
+    hole.style.left = Math.max(4, r.left - 6) + "px";
+    hole.style.top = Math.max(4, r.top - 6) + "px";
+    hole.style.width = Math.min(window.innerWidth - 8, r.width + 12) + "px";
+    hole.style.height = Math.min(window.innerHeight - 8, r.height + 12) + "px";
+  }
+  function renderTutorial() {
+    const box = $("tutorial");
+    if (!box || box.hidden) return;
+    const step = TUTORIAL[tutorialStep];
+    const text = step[state.lang] || step.en;
+    $("tutorialTitle").textContent = text[0];
+    $("tutorialBody").textContent = text[1];
+    $("tutorialStep").textContent = (tutorialStep + 1) + " / " + TUTORIAL.length;
+    $("tutorialBack").textContent = t("back");
+    $("tutorialSkip").textContent = t("skip");
+    $("tutorialNext").textContent = tutorialStep === TUTORIAL.length - 1 ? t("done") : t("next");
+    $("tutorialBack").disabled = tutorialStep === 0;
+    placeTutorialHole();
+  }
+  function openTutorial(step) {
+    tutorialStep = step || 0;
+    $("tutorial").hidden = false;
+    renderTutorial();
+  }
+  function closeTutorial(done) {
+    $("tutorial").hidden = true;
+    if (done) markTutorialDone();
+  }
+  function maybeShowTutorial() {
+    if (tutorialBlocked()) return;
+    openTutorial(0);
+  }
+
+  function openInstallGuide() {
+    openModal("<h2>" + t("installApp") + "</h2><p>" + t("installLead") + "</p>" +
+      "<h3>" + t("installAndroid") + "</h3><p>" + t("installAndroidBody") + "</p>" +
+      "<h3>" + t("installIos") + "</h3><p>" + t("installIosBody") + "</p>" +
+      "<h3>" + t("installDesktop") + "</h3><p>" + t("installDesktopBody") + "</p>" +
+      "<div class='modal-actions'><button type='button' id='modalClose'>" + t("close") + "</button></div>");
+    $("modalClose").onclick = closeModal;
+  }
+  function requestInstall() {
+    closeAppMenu();
+    if (isStandalone()) return;
+    if (deferredPrompt) {
+      const promptEvent = deferredPrompt;
+      deferredPrompt = null;
+      Promise.resolve(promptEvent.prompt()).catch(() => openInstallGuide());
+      if (promptEvent.userChoice) promptEvent.userChoice.finally(() => { renderInstallChip(); applyChrome(); });
+      return;
+    }
+    openInstallGuide();
+  }
+  function renderInstallChip() {
+    const chip = $("installChip");
+    if (!chip) return;
+    chip.hidden = !deferredPrompt || isStandalone();
+  }
+
+  function openXref() {
+    closeAppMenu();
+    const names = state.tags.map((tg) => tg.name);
+    const pick = state.xref || names[0] || "";
+    openModal("<h2>" + t("xref") + "</h2><div class='tag-pick' id='xrefPick'></div><div id='xrefList'></div><div class='modal-actions'><button type='button' id='modalClose'>" + t("close") + "</button></div>");
+    const paint = (name) => {
+      highlightTag(name);
+      const hits = tagXref(name);
+      $("xrefList").innerHTML = hits.length ? hits.map((h) => "<div>" + t("rungWord") + " " + h.rung + " · " + h.type + " · " + h.rw + "</div>").join("") : "<p>" + t("noXref") + "</p>";
+      $("xrefPick").querySelectorAll("button").forEach((b) => b.classList.toggle("primary", b.dataset.name === name));
+    };
+    names.forEach((name) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.dataset.name = name;
+      b.textContent = name;
+      b.onclick = () => paint(name);
+      $("xrefPick").appendChild(b);
+    });
+    $("modalClose").onclick = closeModal;
+    if (pick) paint(pick);
+  }
+  function openSpeedMenu() {
+    closeAppMenu();
+    const opts = [[1, t("speedNormal")], [0.5, t("speedHalf")], [0.2, t("speedSlow")], [0, t("speedStep")]];
+    openModal("<h2>" + t("scanSpeed") + "</h2><div class='var-grid'>" + opts.map((o) => "<button type='button' data-speed='" + o[0] + "'" + (state.scanScale === o[0] ? " class='primary'" : "") + ">" + o[1] + "</button>").join("") + "</div><div class='modal-actions'><button type='button' id='modalClose'>" + t("close") + "</button></div>");
+    $("modal").querySelectorAll("[data-speed]").forEach((b) => { b.onclick = () => { setScanSpeed(Number(b.dataset.speed)); closeModal(); }; });
+    $("modalClose").onclick = closeModal;
+  }
+
+  const openElemMenuBase = openElemMenu;
+  openElemMenu = function (el, x, y, pointerType) {
+    openElemMenuBase(el, x, y, pointerType);
+    const menu = $("elemMenu");
+    const actions = menu && menu.querySelector(".menu-actions");
+    if (!actions || menu.querySelector("#elemMachine")) return;
+    const machine = document.createElement("button");
+    machine.type = "button";
+    machine.id = "elemMachine";
+    machine.textContent = t("openMachine");
+    machine.onclick = () => {
+      closeElemMenu();
+      state.plantOpen = true;
+      setVarsOpen(false);
+      setExplainOpen(false);
+      renderPlant();
+    };
+    actions.appendChild(machine);
+    if (el.tag || el.dest) {
+      const hi = document.createElement("button");
+      hi.type = "button";
+      hi.id = "elemHighlight";
+      hi.textContent = t("highlight");
+      hi.onclick = () => { closeElemMenu(); highlightTag(el.tag || el.dest); };
+      actions.appendChild(hi);
+    }
+  };
+
+  function bindV114() {
+    if ($("btnExplain")) $("btnExplain").onclick = () => setExplainOpen(!state.explainOpen);
+    if ($("btnTutorial")) $("btnTutorial").onclick = () => { closeAppMenu(); openTutorial(0); };
+    if ($("btnTiming")) $("btnTiming").onclick = () => { closeAppMenu(); state.timingOpen = !state.timingOpen; renderTimingChrome(); };
+    if ($("btnXref")) $("btnXref").onclick = openXref;
+    if ($("btnSpeed")) $("btnSpeed").onclick = openSpeedMenu;
+    if ($("btnFullscreen")) $("btnFullscreen").onclick = () => { closeAppMenu(); toggleFullscreen(); };
+    if ($("btnFull")) $("btnFull").onclick = toggleFullscreen;
+    if ($("btnInstall")) $("btnInstall").onclick = requestInstall;
+    if ($("installChip")) $("installChip").onclick = requestInstall;
+    if ($("installChipClose")) $("installChipClose").onclick = (ev) => { ev.stopPropagation(); $("installChip").hidden = true; };
+    if ($("btnViewLadder")) $("btnViewLadder").onclick = () => setCanvasView("ladder");
+    if ($("btnViewGates")) $("btnViewGates").onclick = () => setCanvasView("gates");
+    if ($("btnViewSt")) $("btnViewSt").onclick = () => setCanvasView("st");
+    if ($("explainClose")) $("explainClose").onclick = () => setExplainOpen(false);
+    if ($("timingClose")) $("timingClose").onclick = () => { state.timingOpen = false; renderTimingChrome(); };
+    if ($("timingPause")) $("timingPause").onclick = () => { state.tracePaused = !state.tracePaused; renderTimingChrome(); };
+    if ($("timingClear")) $("timingClear").onclick = () => { state.trace = []; drawTiming(); };
+    if ($("tutorialBack")) $("tutorialBack").onclick = () => { tutorialStep = Math.max(0, tutorialStep - 1); renderTutorial(); };
+    if ($("tutorialNext")) $("tutorialNext").onclick = () => {
+      if (tutorialStep >= TUTORIAL.length - 1) closeTutorial(true);
+      else { tutorialStep += 1; renderTutorial(); }
+    };
+    if ($("tutorialSkip")) $("tutorialSkip").onclick = () => closeTutorial(true);
+    if ($("varBack")) $("varBack").addEventListener("click", (ev) => { if (ev.target.id === "varBack") closeVarMenu(); });
+    window.addEventListener("beforeinstallprompt", (ev) => { ev.preventDefault(); deferredPrompt = ev; renderInstallChip(); });
+    window.addEventListener("appinstalled", () => { deferredPrompt = null; renderInstallChip(); applyChrome(); });
+    document.addEventListener("fullscreenchange", () => { state.fullscreen = !!(document.fullscreenElement || document.webkitFullscreenElement) || document.body.classList.contains("focus-mode"); applyChrome(); });
+    window.addEventListener("resize", () => { if ($("tutorial") && !$("tutorial").hidden) placeTutorialHole(); if (state.timingOpen) drawTiming(); });
+    window.addEventListener("keydown", (ev) => {
+      if (ev.key !== "Escape") return;
+      closeVarMenu();
+      if ($("tutorial") && !$("tutorial").hidden) closeTutorial(true);
+      if (state.timingOpen) { state.timingOpen = false; renderTimingChrome(); }
+    });
+    const stage = $("stage");
+    if (stage) stage.addEventListener("contextmenu", (ev) => {
+      if (ev.target.closest && ev.target.closest(".rung-tools")) { ev.preventDefault(); ev.stopPropagation(); }
+    }, true);
+  }
+  bindV114();
+
+  const maybeShowHelpHintBase = maybeShowHelpHint;
+  maybeShowHelpHint = function () {
+    maybeShowTutorial();
+  };
+
+  loop = function (now) {
+    if (!state.lastScan) state.lastScan = now;
+    const dt = Math.max(0, now - state.lastScan);
+    state.lastScan = now;
+    const scale = state.scanScale == null ? 1 : state.scanScale;
+    if (state.running && scale > 0) {
+      state.accTime += dt;
+      state.runElapsedMs += dt;
+      const period = SCAN_MS / scale;
+      let steps = 0;
+      const limit = scale < 1 ? 8 : 250;
+      while (state.accTime >= period && steps < limit) {
+        scanOnce(SCAN_MS);
+        state.accTime -= period;
+        steps += 1;
+      }
+      renderLive();
+    }
+    tickHint(now);
+    requestAnimationFrame(loop);
+  };
+
   /* ------------------------------------------------------------------ */
   /* Public test API                                                     */
   /* ------------------------------------------------------------------ */
@@ -6899,7 +8384,18 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
     gradeLesson,
     LESSONS,
     applyForces,
-    limTrue
+    limTrue,
+    qrMatrix,
+    qrEncode,
+    toStructuredText,
+    tagXref,
+    moveRung,
+    duplicateRung,
+    openVarMenu,
+    highlightTag,
+    setScanSpeed,
+    openInstallGuide,
+    explainCircuit: renderExplain
   };
 
   /* ------------------------------------------------------------------ */
@@ -6935,6 +8431,7 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
     applyChrome();
     renderPlant();
     maybeShowHelpHint();
+    applyChrome();
     requestAnimationFrame(loop);
   }
   boot();

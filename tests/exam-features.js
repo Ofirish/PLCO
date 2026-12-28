@@ -73,6 +73,7 @@ async function boot(page, mobile) {
       rungs: [{ elements: [{ type: "NO", tag: "I1" }, { type: "NO", tag: "I2" }, { type: "OTE", tag: "Q1" }] }]
     });
     P.state.examId = 21;
+    P.setLang("en");
     check(P.checkExam().indexOf("Correct") >= 0, "AND exam accepts matching ladder: " + P.checkExam());
     return fails;
   });
