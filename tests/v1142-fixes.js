@@ -49,7 +49,7 @@ async function boot(page) {
   await page.setViewport({ width: 1024, height: 768, deviceScaleFactor: 1 });
   await boot(page);
 
-  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.14.2", "version badge");
+  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.14.3", "version badge");
 
   const bw = await page.evaluate(() => {
     const stage = getComputedStyle(document.querySelector(".stage"));
@@ -88,7 +88,7 @@ async function boot(page) {
   });
   assert(selected, "an element is selected");
   assert(isGray(selected.outline) && isGray(selected.bg) && isGray(selected.color), "selection highlight has zero green " + JSON.stringify(selected));
-  assert(parseFloat(selected.width) >= 3, "selection outline is visible");
+  assert(parseFloat(selected.width) >= 2, "selection outline is visible");
   await page.evaluate(() => { const tip = document.getElementById("tooltip"); if (tip) tip.classList.remove("show"); });
   await page.screenshot({ path: ART + "/plco_v1142_bw_selected_1024x768.png" });
 

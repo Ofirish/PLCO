@@ -1150,15 +1150,25 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
   --scan: transparent;
 }
 [data-theme="bw"] .stage { background: #000000 !important; background-image: none !important; }
-[data-theme="bw"] .elem.selected, [data-theme="bw"] .rung.selected, [data-theme="bw"] .elem.xref-hit, [data-theme="bw"] .rung.xref-rung {
-  outline: 4px solid #ffffff;
+[data-theme="bw"] .rung.selected, [data-theme="bw"] .rung.xref-rung {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+  background: #000000;
+  color: #ffffff;
+  box-shadow: 0 0 8px rgba(255,255,255,.45);
+}
+[data-theme="bw"] .elem.selected, [data-theme="bw"] .elem.xref-hit {
+  outline: 2px solid #ffffff;
   outline-offset: 2px;
-  background: #ffffff;
-  color: #000000;
-  box-shadow: none;
+  background: #141414;
+  color: #ffffff;
+  border-color: #ffffff;
+  box-shadow: 0 0 8px rgba(255,255,255,.4);
 }
 [data-theme="bw"] .elem.selected .sym, [data-theme="bw"] .elem.selected .meta, [data-theme="bw"] .elem.selected .tag,
-[data-theme="bw"] .rung.selected { color: #000000; }
+[data-theme="bw"] .elem.xref-hit .sym, [data-theme="bw"] .elem.xref-hit .meta, [data-theme="bw"] .elem.xref-hit .tag {
+  color: #ffffff;
+}
 [data-theme="bw"] .view-switch button.primary, [data-theme="bw"] .tag-pick button.primary, [data-theme="bw"] button.primary {
   background: #ffffff; color: #000000; border-color: #ffffff; box-shadow: none;
 }
@@ -1181,6 +1191,14 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
 [data-theme="bw"] .gate-svg, [data-theme="bw"] .wire-svg, [data-theme="bw"] .trend { background: #000000; }
 [data-theme="bw"] .gate-svg .dim, [data-theme="bw"] .gate-svg .dimfill { stroke: #888888; fill: #222222; }
 [data-theme="bw"] .gate-svg .hot, [data-theme="bw"] .gate-svg .hotfill { stroke: #ffffff; fill: #ffffff; filter: drop-shadow(0 0 4px #ffffff); }
+.gate-svg path.hot:not(.hotfill):not(.dimfill),
+.gate-svg path.dim:not(.hotfill):not(.dimfill),
+.gate-svg line.hot,
+.gate-svg line.dim { fill: none; }
+[data-theme="bw"] .gate-svg path.hot:not(.hotfill):not(.dimfill),
+[data-theme="bw"] .gate-svg path.dim:not(.hotfill):not(.dimfill),
+[data-theme="bw"] .gate-svg line.hot,
+[data-theme="bw"] .gate-svg line.dim { fill: none; }
 [data-theme="bw"] .gate-svg text, [data-theme="bw"] .wire-svg text { fill: #ffffff; }
 [data-theme="bw"] .wire-svg line, [data-theme="bw"] .wire-svg rect, [data-theme="bw"] .wire-svg circle { stroke: #ffffff; }
 [data-theme="bw"] .wire-svg line[stroke="#7aa"], [data-theme="bw"] .wire-svg line[stroke="#3a5"] { stroke: #a0a0a0; }
@@ -1247,7 +1265,7 @@ html[data-theme="bw"], html[data-theme="bw"] body { background: #000000; color: 
 .explain-body, .timing-body { overflow: auto; padding: 10px; flex: 1; min-height: 0; }
 .explain-alt { color: var(--muted); }
 .explain-rung { border: 2px solid var(--line-dim); border-radius: 12px; padding: 8px; margin: 8px 0; }
-#timingCanvas { width: 100%; height: min(52vh, 420px); min-height: 240px; background: var(--bg); border: 2px solid var(--line); border-radius: 8px; }
+#timingCanvas { width: 100%; height: min(52vh, 420px); min-height: 240px; background: var(--bg); border: 2px solid var(--line); border-radius: 8px; direction: ltr; }
 .var-back {
   position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.72);
   display: flex; align-items: flex-end; justify-content: center; padding: 12px;
@@ -1281,7 +1299,9 @@ html[data-theme="bw"], html[data-theme="bw"] body { background: #000000; color: 
 .tutorial-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .tutorial-actions button { min-height: 48px; min-width: 88px; flex: 1; }
 .install-chip {
-  position: fixed; z-index: 40; inset-inline-end: 12px; bottom: 64px;
+  position: fixed; z-index: 26;
+  left: 50%; right: auto; transform: translateX(-50%);
+  bottom: 60px;
   min-height: 48px; display: flex; gap: 6px; align-items: center;
 }
 .install-chip[hidden] { display: none; }
@@ -1313,7 +1333,7 @@ html.standalone .app, body.standalone .app {
 <div class="app">
   <header class="app-header">
     <h1 id="appTitle">PLCO</h1>
-    <button type="button" class="app-version" id="appVersion" title="בדוק עדכונים" aria-label="בדוק עדכונים">v1.14.2</button>
+    <button type="button" class="app-version" id="appVersion" title="בדוק עדכונים" aria-label="בדוק עדכונים">v1.14.3</button>
     <div class="header-actions" id="headerActions">
       <button type="button" id="btnRun" class="run-btn primary">Run</button>
       <button type="button" id="btnStep">Step</button>
@@ -1537,7 +1557,7 @@ html.standalone .app, body.standalone .app {
   /* Constants and helpers                                               */
   /* ------------------------------------------------------------------ */
   const STORAGE_KEY = "plco.design.v1";
-  const APP_VERSION = "v1.14.2";
+  const APP_VERSION = "v1.14.3";
   const HELP_HINT_KEY = "plco.helpHintSeen";
   const LIST_KEY = "plco.elemListOpen";
   const PALETTE_KEY = "plco.paletteOpen";
@@ -4306,6 +4326,7 @@ html.standalone .app, body.standalone .app {
     menu.hidden = true;
     menu.classList.remove("open");
     if ($("btnMenu")) $("btnMenu").setAttribute("aria-expanded", "false");
+    if (typeof renderInstallChip === "function") renderInstallChip();
   }
   function setVarsOpen(open) {
     state.varsOpen = !!open;
@@ -5610,6 +5631,7 @@ html.standalone .app, body.standalone .app {
     studyMode = mode;
     $("studyPanel").hidden = false;
     document.body.classList.add("study-open");
+    if (typeof renderInstallChip === "function") renderInstallChip();
     renderStudy();
   }
 
@@ -7542,6 +7564,7 @@ html.standalone .app, body.standalone .app {
       menu.hidden = !open;
       menu.classList.toggle("open", open);
       $("btnMenu").setAttribute("aria-expanded", open ? "true" : "false");
+      if (typeof renderInstallChip === "function") renderInstallChip();
     };
     $("btnElemList").onclick = () => { setElemListOpen(!state.elemListOpen); closeAppMenu(); };
     if ($("btnElemListClose")) $("btnElemListClose").onclick = () => setElemListOpen(false);
@@ -7818,7 +7841,8 @@ html.standalone .app, body.standalone .app {
     if ($("menuFileTitle")) $("menuFileTitle").textContent = t("menuFile");
     if ($("explainTitle")) $("explainTitle").textContent = t("explanations");
     if ($("timingTitle")) $("timingTitle").textContent = t("timing");
-    if ($("installChip")) $("installChip").textContent = t("installApp");
+    if ($("installChipBtn")) $("installChipBtn").textContent = t("installApp");
+    else if ($("installChip") && !$("installChip").querySelector("button")) $("installChip").textContent = t("installApp");
     document.documentElement.classList.toggle("standalone", isStandalone());
   };
 
@@ -8294,22 +8318,29 @@ html.standalone .app, body.standalone .app {
     ctx.fillRect(0, 0, w, h);
     ctx.strokeStyle = ink;
     ctx.globalAlpha = 0.25;
-    for (let x = 0; x < w; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
-    ctx.globalAlpha = 1;
     const tags = state.traceTags;
     const rows = Math.max(1, tags.length);
     const rh = h / rows;
+    const gutter = 92;
+    ctx.strokeStyle = ink;
+    ctx.globalAlpha = 0.25;
+    for (let x = gutter; x < w; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+    ctx.globalAlpha = 1;
     tags.forEach((name, i) => {
       const tag = tagByName(name);
       const digital = tag && tag.type === "BOOL";
+      ctx.save();
+      ctx.direction = "ltr";
+      ctx.textAlign = "left";
       ctx.fillStyle = ink;
       ctx.font = "14px sans-serif";
-      ctx.fillText(name, 8, i * rh + 16);
+      ctx.fillText(name, 12, i * rh + 16, gutter - 16);
+      ctx.restore();
       ctx.strokeStyle = hot;
       ctx.lineWidth = 2;
       ctx.beginPath();
       state.trace.forEach((sample, si) => {
-        const x = 80 + (si / Math.max(1, state.trace.length - 1)) * (w - 96);
+        const x = gutter + (si / Math.max(1, state.trace.length - 1)) * (w - gutter - 16);
         const v = Number(sample[name]) || 0;
         const y = digital ? (i * rh + (v ? rh * 0.25 : rh * 0.75)) : (i * rh + rh - 8 - (Math.max(0, Math.min(100, v)) / 100) * (rh - 24));
         if (si === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
@@ -8335,6 +8366,7 @@ html.standalone .app, body.standalone .app {
     if (!panel) return;
     panel.hidden = !state.timingOpen;
     if ($("timingBack")) $("timingBack").hidden = !state.timingOpen;
+    if (typeof renderInstallChip === "function") renderInstallChip();
     if (!state.timingOpen) return;
     $("timingTitle").textContent = t("timing");
     $("timingPause").textContent = state.tracePaused ? t("run") : t("pause");
@@ -8480,10 +8512,14 @@ html.standalone .app, body.standalone .app {
     }
     openInstallGuide();
   }
+  function installChipBlocked() {
+    const ids = ["appMenu", "modalBack", "studyPanel", "timingBack", "watchPanel", "tutorial", "varBack"];
+    return ids.some((id) => $(id) && !$(id).hidden);
+  }
   function renderInstallChip() {
     const chip = $("installChip");
     if (!chip) return;
-    chip.hidden = !deferredPrompt || isStandalone();
+    chip.hidden = !deferredPrompt || isStandalone() || installChipBlocked();
   }
 
   function openXref() {
