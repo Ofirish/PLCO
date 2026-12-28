@@ -121,10 +121,43 @@ header h1 {
   border: 2px solid var(--line-dim);
   border-radius: 8px;
   padding: 4px 8px;
-  min-height: 36px;
+  min-height: 44px;
+  min-width: 5.8em;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  flex-shrink: 0;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  background: var(--btn);
+  cursor: pointer;
 }
+.app-version:hover { border-color: var(--line); color: var(--ink); }
+.app-version:active { transform: translateY(1px); border-color: var(--line); }
+.update-toast {
+  position: fixed;
+  z-index: 90;
+  left: 50%;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: min(560px, calc(100vw - 24px));
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  background: var(--panel);
+  color: var(--ink);
+  border: 3px solid var(--line);
+  border-radius: 14px;
+  padding: 14px;
+  box-shadow: var(--shadow);
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+.update-toast[hidden] { display: none; }
+.update-toast p { margin: 0; flex: 1 1 220px; }
+.update-toast button { min-height: 48px; min-width: 120px; font-weight: 800; }
 .header-actions { display: flex; flex-wrap: nowrap; gap: 6px; margin-inline-start: auto; align-items: center; }
 .header-actions button, .palette button, .canvas-toolbar button, .controls-bar button {
   flex: 0 0 auto;
@@ -1225,7 +1258,7 @@ html.standalone .app, body.standalone .app {
 <div class="app">
   <header class="app-header">
     <h1 id="appTitle">PLCO</h1>
-    <span class="app-version" id="appVersion" title="Build">v1.14.0</span>
+    <button type="button" class="app-version" id="appVersion" title="בדוק עדכונים" aria-label="בדוק עדכונים">v1.14.1</button>
     <div class="header-actions" id="headerActions">
       <button type="button" id="btnRun" class="run-btn primary">Run</button>
       <button type="button" id="btnStep">Step</button>
@@ -1405,6 +1438,11 @@ html.standalone .app, body.standalone .app {
   <button type="button" id="installChipBtn">התקן אפליקציה</button>
   <button type="button" id="installChipClose" aria-label="Close">✕</button>
 </div>
+<div class="update-toast" id="updateToast" hidden role="status" aria-live="polite">
+  <p id="updateToastText"></p>
+  <button type="button" class="primary" id="btnUpdateNow" hidden>עדכן עכשיו</button>
+  <button type="button" id="btnUpdateDismiss">סגירה</button>
+</div>
 <div class="toast" id="toast" hidden>
   <span id="toastText">Deleted — Undo</span>
   <button type="button" id="toastUndo">Undo</button>
@@ -1420,7 +1458,7 @@ html.standalone .app, body.standalone .app {
   /* Constants and helpers                                               */
   /* ------------------------------------------------------------------ */
   const STORAGE_KEY = "plco.design.v1";
-  const APP_VERSION = "v1.14.0";
+  const APP_VERSION = "v1.14.1";
   const HELP_HINT_KEY = "plco.helpHintSeen";
   const LIST_KEY = "plco.elemListOpen";
   const PALETTE_KEY = "plco.paletteOpen";
@@ -1510,6 +1548,12 @@ html.standalone .app, body.standalone .app {
       printLadder: "Print", exportPng: "PNG", exportSvg: "SVG",
       comment: "Comment", watchAdd: "Watch", forceOn: "Force ON", forceOff: "Force OFF", forceClear: "Unforce",
       updateReady: "A new PLCO version is ready. Reload now?",
+      checkUpdates: "Check for updates",
+      checkingUpdates: "Checking for updates...",
+      offlineUpdates: "Offline — cannot check for updates",
+      updateAvailable: "New version available ({v})!",
+      updateNow: "Update now",
+      upToDate: "Up to date ({v})",
       dupLabel: "Duplicate label", missingLabel: "Jump target label is missing", badBit: "Bit address is out of range",
 
       close: "Close", source: "SOURCE", sink: "SINK", physNo: "Physical NO", physNc: "Physical NC",
@@ -1695,6 +1739,12 @@ html.standalone .app, body.standalone .app {
       printLadder: "הדפסה", exportPng: "PNG", exportSvg: "SVG",
       comment: "הערה", watchAdd: "מעקב", forceOn: "כפה פועל", forceOff: "כפה כבוי", forceClear: "בטל כפייה",
       updateReady: "גרסה חדשה של PLCO מוכנה. לרענן עכשיו?",
+      checkUpdates: "בדוק עדכונים",
+      checkingUpdates: "בודק עדכונים...",
+      offlineUpdates: "אין חיבור לאינטרנט — לא ניתן לבדוק עדכונים",
+      updateAvailable: "גרסה חדשה זמינה ({v})!",
+      updateNow: "עדכן עכשיו",
+      upToDate: "מעודכן לגרסה האחרונה ({v})",
       dupLabel: "תווית כפולה", missingLabel: "תווית היעד של הקפיצה חסרה", badBit: "כתובת הסיבית מחוץ לטווח",
 
       source: "SOURCE", sink: "SINK", physNo: "התקן NO", physNc: "התקן NC",
@@ -3601,7 +3651,11 @@ html.standalone .app, body.standalone .app {
     document.documentElement.dir = state.lang === "he" ? "rtl" : "ltr";
     document.documentElement.dataset.theme = state.theme;
     $("appTitle").textContent = t("title");
-    if ($("appVersion")) $("appVersion").textContent = APP_VERSION;
+    if ($("appVersion")) {
+      $("appVersion").textContent = APP_VERSION;
+      $("appVersion").title = t("checkUpdates");
+      $("appVersion").setAttribute("aria-label", t("checkUpdates"));
+    }
     $("btnLang").textContent = t("langBtn");
     $("btnTheme").textContent = state.theme === "crt" ? t("themeNeon") : t("themeCrt");
     $("btnRun").textContent = state.running ? t("pause") : t("run");
@@ -7232,9 +7286,13 @@ html.standalone .app, body.standalone .app {
     return "<svg class='trend' viewBox='0 0 " + w + " " + h + "' width='100%' height='80'><polyline fill='none' stroke='#3dff7a' points='" + pts("pv") + "'/><polyline fill='none' stroke='#ffbf3b' points='" + pts("sp") + "'/><polyline fill='none' stroke='#3b8bff' points='" + pts("cv") + "'/></svg>";
   }
 
+  let swRegistration = null;
+  let updateCheckBusy = false;
+
   function registerPwa() {
     if (!("serviceWorker" in navigator)) return;
     navigator.serviceWorker.register("sw.js").then((reg) => {
+      swRegistration = reg;
       reg.addEventListener("updatefound", () => {
         const w = reg.installing;
         if (!w) return;
@@ -7247,10 +7305,115 @@ html.standalone .app, body.standalone .app {
     }).catch(() => { /* offline optional */ });
   }
 
+  function fillVersion(template, version) {
+    return String(template || "").replace("{v}", version || APP_VERSION);
+  }
+
+  function showUpdateToast(message, canUpdate) {
+    const box = $("updateToast");
+    if (!box) return;
+    $("updateToastText").textContent = message;
+    $("btnUpdateNow").hidden = !canUpdate;
+    $("btnUpdateNow").textContent = t("updateNow");
+    $("btnUpdateDismiss").textContent = t("close");
+    box.hidden = false;
+  }
+
+  function versionParts(value) {
+    const m = String(value || "").match(/(\d+)\.(\d+)\.(\d+)/);
+    return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : null;
+  }
+
+  function isNewerVersion(remote, local) {
+    const a = versionParts(remote);
+    const b = versionParts(local);
+    if (!a || !b) return false;
+    for (let i = 0; i < 3; i++) {
+      if (a[i] > b[i]) return true;
+      if (a[i] < b[i]) return false;
+    }
+    return false;
+  }
+
+  function parseRemoteVersion(text) {
+    const src = String(text || "");
+    const named = src.match(/APP_VERSION\s*=\s*["'](v\d+\.\d+\.\d+)["']/);
+    if (named) return named[1];
+    const badge = src.match(/id=["']appVersion["'][^>]*>\s*(v\d+\.\d+\.\d+)/);
+    if (badge) return badge[1];
+    const any = src.match(/v\d+\.\d+\.\d+/);
+    return any ? any[0] : null;
+  }
+
+  function waitForWorker(worker) {
+    if (!worker) return Promise.resolve();
+    if (worker.state === "installed" || worker.state === "activated" || worker.state === "redundant") return Promise.resolve();
+    return new Promise((resolve) => {
+      const timer = setTimeout(resolve, 4000);
+      worker.addEventListener("statechange", () => {
+        if (worker.state === "installed" || worker.state === "activated" || worker.state === "redundant") {
+          clearTimeout(timer);
+          resolve();
+        }
+      });
+    });
+  }
+
+  async function checkForUpdates() {
+    if (updateCheckBusy) return;
+    updateCheckBusy = true;
+    showUpdateToast(t("checkingUpdates"), false);
+    try {
+      if (navigator.onLine === false) {
+        showUpdateToast(t("offlineUpdates"), false);
+        return;
+      }
+      let waiting = false;
+      try {
+        const reg = swRegistration || (navigator.serviceWorker && await navigator.serviceWorker.getRegistration());
+        if (reg) {
+          swRegistration = reg;
+          await reg.update();
+          await waitForWorker(reg.installing);
+          waiting = !!(reg.waiting || reg.installing);
+        }
+      } catch (e) { /* service worker optional */ }
+      const res = await fetch("./index.html?_vcheck=" + Date.now(), { cache: "no-store" });
+      if (!res || !res.ok) throw new Error("bad response");
+      const remote = parseRemoteVersion(await res.text());
+      if (!remote && !waiting) throw new Error("no version");
+      if (waiting || isNewerVersion(remote, APP_VERSION)) {
+        showUpdateToast(fillVersion(t("updateAvailable"), remote || APP_VERSION), true);
+      } else {
+        showUpdateToast(fillVersion(t("upToDate"), APP_VERSION), false);
+      }
+    } catch (e) {
+      showUpdateToast(t("offlineUpdates"), false);
+    } finally {
+      updateCheckBusy = false;
+    }
+  }
+
+  async function applyAppUpdate() {
+    try {
+      const reg = swRegistration || (navigator.serviceWorker && await navigator.serviceWorker.getRegistration());
+      const worker = reg && (reg.waiting || reg.installing);
+      if (worker) worker.postMessage({ type: "SKIP_WAITING" });
+      if (window.caches) {
+        const keys = await caches.keys();
+        await Promise.all(keys.filter((k) => String(k).indexOf("plco-") === 0).map((k) => caches.delete(k)));
+      }
+    } catch (e) { /* reload anyway */ }
+    window.location.reload();
+  }
+
   /* ------------------------------------------------------------------ */
   /* Events                                                              */
   /* ------------------------------------------------------------------ */
   function bindUi() {
+    if ($("appVersion")) $("appVersion").onclick = () => { checkForUpdates(); };
+    if ($("btnUpdateNow")) $("btnUpdateNow").onclick = () => { applyAppUpdate(); };
+    if ($("btnUpdateDismiss")) $("btnUpdateDismiss").onclick = () => { $("updateToast").hidden = true; };
     $("btnLang").onclick = () => { state.lang = state.lang === "en" ? "he" : "en"; autosave(); renderAll(); };
     $("btnTheme").onclick = () => { state.theme = state.theme === "crt" ? "neon" : "crt"; autosave(); renderAll(); };
     $("btnRun").onclick = () => { state.running = !state.running; applyChrome(); };
@@ -8395,6 +8558,7 @@ html.standalone .app, body.standalone .app {
     highlightTag,
     setScanSpeed,
     openInstallGuide,
+    checkForUpdates,
     explainCircuit: renderExplain
   };
 
