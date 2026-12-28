@@ -33,7 +33,7 @@
   --ok: #5dff8a;
   --btn: #1c2a1c;
   --btn-ink: #f2fff2;
-  --focus: #9ad0ff;
+  --focus: #3dff7a;
   --rail: #3dff7a;
   --scan: rgba(80, 255, 120, 0.06);
   --font: 18px;
@@ -56,7 +56,7 @@
   --ok: #5dffe0;
   --btn: #0b1624;
   --btn-ink: #f3fbff;
-  --focus: #ffe066;
+  --focus: #2de2ff;
   --rail: #2de2ff;
   --scan: rgba(45, 226, 255, 0.05);
 }
@@ -547,14 +547,17 @@ header h1 {
 }
 .elem.hot { border-color: var(--hot); box-shadow: var(--hot-glow); }
 .elem.selected { outline: 3px solid var(--focus); }
-.elem:hover .info-badge, .elem.selected .info-badge, .elem:focus-within .info-badge { opacity: 1; }
+.elem:hover .info-badge, .elem:focus-within .info-badge { opacity: 1; }
 .rung.selected { outline: 3px solid var(--focus); outline-offset: 3px; }
+body:not(.edit-mode) .elem.selected,
+body:not(.edit-mode) .rung.selected { outline: none; }
 body:not(.edit-mode) .fab-add,
 body:not(.edit-mode) #btnAddRung,
 body:not(.edit-mode) #btnInsertRung,
 body:not(.edit-mode) .palette,
 body:not(.edit-mode) .inspector,
-body:not(.edit-mode) .rung-comment { display: none !important; }
+body:not(.edit-mode) .rung-comment,
+body:not(.edit-mode) .leg-tools { display: none !important; }
 body:not(.edit-mode) .slot { pointer-events: none; }
 body.edit-mode .stage { outline: 3px solid var(--line); outline-offset: -3px; }
 #editBadge {
@@ -1387,7 +1390,7 @@ html.standalone .app, body.standalone .app {
 <div class="app">
   <header class="app-header">
     <h1 id="appTitle">PLCO</h1>
-    <button type="button" class="app-version" id="appVersion" title="בדוק עדכונים" aria-label="בדוק עדכונים">v1.14.9</button>
+    <button type="button" class="app-version" id="appVersion" title="בדוק עדכונים" aria-label="בדוק עדכונים">v1.14.10</button>
     <div class="header-actions" id="headerActions">
       <button type="button" id="btnRun" class="run-btn primary">Run</button>
       <button type="button" id="btnStep">Step</button>
@@ -1632,7 +1635,7 @@ html.standalone .app, body.standalone .app {
   /* Constants and helpers                                               */
   /* ------------------------------------------------------------------ */
   const STORAGE_KEY = "plco.design.v1";
-  const APP_VERSION = "v1.14.9";
+  const APP_VERSION = "v1.14.10";
   const HELP_HINT_KEY = "plco.helpHintSeen";
   const LIST_KEY = "plco.elemListOpen";
   const PALETTE_KEY = "plco.paletteOpen";
@@ -2293,12 +2296,23 @@ html.standalone .app, body.standalone .app {
 
   function isOutputTag(tag) {
     if (!tag || tag.type !== "BOOL") return false;
-    if (tag.control === "lamp") return true;
+    if (tag.control === "lamp" || tag.output) return true;
     let found = false;
     state.rungs.forEach((r) => walkElems(r.elements, (el) => {
       if ((el.type === "OTE" || el.type === "SET" || el.type === "RST") && tagByName(el.tag) === tag) found = true;
     }));
     return found;
+  }
+  function isOutputRef(ref) {
+    if (!ref) return false;
+    const parts = String(ref).split(".");
+    if (parts[1] && /^(DN|TT|EN)$/i.test(parts[1])) return true;
+    return isOutputTag(tagByName(parts[0]));
+  }
+  function isOutputElem(el) {
+    if (!el) return false;
+    if (el.type === "OTE" || el.type === "SET" || el.type === "RST") return true;
+    return isOutputRef(el.tag || el.dest);
   }
 
   const t = (k) => (I18N[state.lang][k] || I18N.en[k] || k);
@@ -4326,7 +4340,7 @@ html.standalone .app, body.standalone .app {
     node.addEventListener("contextmenu", (ev) => {
       ev.preventDefault();
       ev.stopPropagation();
-      selectElement(el.id, rungId, path);
+      if (state.editMode) selectElement(el.id, rungId, path);
       openComponentMenu(el, ev.clientX, ev.clientY, "mouse");
     });
     bindElemInteraction(node, el, rungId, path);
@@ -5168,19 +5182,14 @@ html.standalone .app, body.standalone .app {
   function toggleElemBool(el) {
     const tag = elemBoolTag(el);
     if (!tag) return false;
-    const outputTap = el.type === "OTE" || el.type === "SET" || el.type === "RST";
-    if (!state.running && outputTap) {
+    if (isOutputElem(el) || isOutputTag(tag)) {
       markInteract();
       renderLive();
       return true;
     }
     const current = (state.forcesEnabled && tag.forced) ? !!tag.forceValue : !!tag.value;
     const next = !current;
-    if (state.running && (outputTap || (state.forcesEnabled && tag.forced))) {
-      tag.forced = true;
-      tag.forceValue = next;
-      state.forcesEnabled = true;
-    }
+    if (state.forcesEnabled && tag.forced) tag.forceValue = next;
     tag.value = next;
     tag.pressed = tag.phys === "NC" ? !tag.value : !!tag.value;
     markInteract();
@@ -5189,7 +5198,7 @@ html.standalone .app, body.standalone .app {
     return true;
   }
   function handleQuickTap(el, rungId, path) {
-    selectElement(el.id, rungId, path);
+    if (state.editMode) selectElement(el.id, rungId, path);
     if (toggleElemBool(el)) return;
     const raw = el.tag || el.dest;
     if (!raw) return;
@@ -5216,7 +5225,7 @@ html.standalone .app, body.standalone .app {
         if (!start) return;
         if (drag && drag.moved) return;
         longFired = true;
-        selectElement(el.id, rungId, path);
+        if (state.editMode) selectElement(el.id, rungId, path);
         openComponentMenu(el, start.x, start.y, ev.pointerType);
       }, 450);
       try { node.setPointerCapture(ev.pointerId); } catch (e) { /* ignore */ }

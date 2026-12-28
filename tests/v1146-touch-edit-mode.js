@@ -42,7 +42,7 @@ async function elemCenter(page, needle) {
   await page.setViewport({ width: 1024, height: 768 });
   await boot(page);
 
-  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.14.9", "version");
+  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.14.10", "version");
   assert(await page.evaluate(() => window.PLC.state.editMode === false), "edit mode defaults off");
   assert(await page.$eval("#btnEditMode", (el) => el.textContent.trim()) === "עריכה", "Hebrew edit label");
   assert(await page.$eval("#btnPalette", (el) => getComputedStyle(el).display === "none"), "palette button hidden while edit is off");

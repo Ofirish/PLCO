@@ -50,7 +50,7 @@ async function boot(page) {
   await page.setViewport({ width: 1024, height: 768, deviceScaleFactor: 1 });
   await boot(page);
 
-  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.14.9", "version badge");
+  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.14.10", "version badge");
 
   const bw = await page.evaluate(() => {
     const stage = getComputedStyle(document.querySelector(".stage"));
@@ -74,6 +74,8 @@ async function boot(page) {
   assert(isGray(bw.runBg) && isGray(bw.runBorder) && isGray(bw.runColor), "bw active button is grayscale " + JSON.stringify(bw));
   assert(bw.stageImage === "none", "bw stage has no CRT scanlines");
 
+  await page.evaluate(() => window.PLC.setEditMode(true));
+  await new Promise((r) => setTimeout(r, 120));
   const coil = await page.evaluate(() => {
     const node = [...document.querySelectorAll("#world .elem")].find((n) => n.innerText.includes("Motor") || n.innerText.includes("( )"));
     const r = node.getBoundingClientRect();
