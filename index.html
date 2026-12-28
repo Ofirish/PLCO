@@ -1376,7 +1376,7 @@ html.standalone .app, body.standalone .app {
 <div class="app">
   <header class="app-header">
     <h1 id="appTitle">PLCO</h1>
-    <button type="button" class="app-version" id="appVersion" title="בדוק עדכונים" aria-label="בדוק עדכונים">v1.14.7</button>
+    <button type="button" class="app-version" id="appVersion" title="בדוק עדכונים" aria-label="בדוק עדכונים">v1.14.8</button>
     <div class="header-actions" id="headerActions">
       <button type="button" id="btnRun" class="run-btn primary">Run</button>
       <button type="button" id="btnStep">Step</button>
@@ -1621,7 +1621,7 @@ html.standalone .app, body.standalone .app {
   /* Constants and helpers                                               */
   /* ------------------------------------------------------------------ */
   const STORAGE_KEY = "plco.design.v1";
-  const APP_VERSION = "v1.14.7";
+  const APP_VERSION = "v1.14.8";
   const HELP_HINT_KEY = "plco.helpHintSeen";
   const LIST_KEY = "plco.elemListOpen";
   const PALETTE_KEY = "plco.paletteOpen";
@@ -5114,14 +5114,28 @@ html.standalone .app, body.standalone .app {
     const tag = tagByName(String(raw).split(".")[0]);
     return tag && tag.type === "BOOL" ? tag : null;
   }
+  function refreshLadderAfterToggle() {
+    applyForces();
+    scanProgram(0);
+    applyForces();
+    renderLive();
+  }
   function toggleElemBool(el) {
     const tag = elemBoolTag(el);
     if (!tag) return false;
-    tag.value = !tag.value;
+    const current = (state.forcesEnabled && tag.forced) ? !!tag.forceValue : !!tag.value;
+    const next = !current;
+    const outputTap = el.type === "OTE" || el.type === "SET" || el.type === "RST";
+    if (outputTap || (state.forcesEnabled && tag.forced)) {
+      tag.forced = true;
+      tag.forceValue = next;
+      state.forcesEnabled = true;
+    }
+    tag.value = next;
     tag.pressed = tag.phys === "NC" ? !tag.value : !!tag.value;
     markInteract();
     autosave();
-    renderLive();
+    refreshLadderAfterToggle();
     return true;
   }
   function handleQuickTap(el, rungId, path) {
@@ -5131,6 +5145,9 @@ html.standalone .app, body.standalone .app {
     if (!raw) return;
     const tag = tagByName(String(raw).split(".")[0]);
     if (tag) openVarMenu(tag.name);
+  }
+  function tapSlop(pointerType) {
+    return pointerType === "touch" ? 16 : 8;
   }
   function bindElemInteraction(node, el, rungId, path) {
     let start = null;
@@ -5142,7 +5159,7 @@ html.standalone .app, body.standalone .app {
       if (ev.target.classList.contains("info-badge")) return;
       ev.preventDefault();
       state.lastPointerType = ev.pointerType || "mouse";
-      start = { x: ev.clientX, y: ev.clientY, t: performance.now() };
+      start = { x: ev.clientX, y: ev.clientY, t: performance.now(), pointerType: ev.pointerType || "mouse" };
       longFired = false;
       clear();
       timer = setTimeout(() => {
@@ -5152,37 +5169,39 @@ html.standalone .app, body.standalone .app {
         selectElement(el.id, rungId, path);
         openComponentMenu(el, start.x, start.y, ev.pointerType);
       }, 450);
+      try { node.setPointerCapture(ev.pointerId); } catch (e) { /* ignore */ }
       if (state.editMode) {
         hideTip();
-        drag = { kind: "move", el, rungId, path, x: ev.clientX, y: ev.clientY, moved: false };
+        drag = { kind: "move", el, rungId, path, x: ev.clientX, y: ev.clientY, moved: false, slop: tapSlop(ev.pointerType) };
         $("palettePanel").classList.add("drag-open");
         renderPaletteChrome();
-        try { node.setPointerCapture(ev.pointerId); } catch (e) { /* ignore */ }
       }
     });
     node.addEventListener("pointermove", (ev) => {
       if (!start) return;
-      if (Math.hypot(ev.clientX - start.x, ev.clientY - start.y) >= 8) clear();
+      if (Math.hypot(ev.clientX - start.x, ev.clientY - start.y) >= tapSlop(start.pointerType)) clear();
     });
     const finish = (ev) => {
       clear();
       if (!start) return;
       const dt = performance.now() - start.t;
-      const dist = Math.hypot(ev.clientX - start.x, ev.clientY - start.y);
+      const dist = Math.hypot((ev.clientX || start.x) - start.x, (ev.clientY || start.y) - start.y);
+      const slop = tapSlop(start.pointerType);
       const wasLong = longFired;
       start = null;
       longFired = false;
-      if (wasLong || (drag && drag.moved)) return;
-      if (dt < 450 && dist < 8) handleQuickTap(el, rungId, path);
+      if (wasLong) return;
+      if (drag && drag.moved && dist >= slop) return;
+      if (dt < 450 && dist < slop) handleQuickTap(el, rungId, path);
     };
     node.addEventListener("pointerup", finish);
-    node.addEventListener("pointercancel", () => { clear(); start = null; longFired = false; });
+    node.addEventListener("pointercancel", finish);
     bindDragElement._bound = true;
   }
 
   function onPointerMove(ev) {
     if (drag) {
-      if (Math.hypot(ev.clientX - drag.x, ev.clientY - drag.y) > 8) {
+      if (Math.hypot(ev.clientX - drag.x, ev.clientY - drag.y) > (drag.slop || 8)) {
         drag.moved = true;
         document.body.classList.add("dragging");
         if (drag.kind === "new") {

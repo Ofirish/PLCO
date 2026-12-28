@@ -33,7 +33,7 @@ async function fresh(page) {
   await page.setViewport({ width: 1024, height: 768 });
   await fresh(page);
 
-  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.14.7", "version");
+  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.14.8", "version");
   const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
   assert(!html.includes("כפיות") && !html.includes("אטימות"), "Hebrew spoons/opacity mistranslations are gone");
   assert(html.includes("אילוצים") && html.includes("החזקה עצמית"), "Hebrew PLC force and seal-in terms are present");
