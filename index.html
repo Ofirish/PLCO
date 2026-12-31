@@ -1539,7 +1539,7 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
 <div class="app">
   <header class="app-header">
     <h1 id="appTitle">PLCO</h1>
-    <button type="button" class="app-version" id="appVersion" title="בדוק עדכונים" aria-label="בדוק עדכונים">v1.15.4</button>
+    <button type="button" class="app-version" id="appVersion" title="בדוק עדכונים" aria-label="בדוק עדכונים">v1.15.5</button>
     <div class="header-actions" id="headerActions">
       <button type="button" id="btnRun" class="run-btn primary">Run</button>
       <button type="button" id="btnStep">Step</button>
@@ -1811,7 +1811,7 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
   /* Constants and helpers                                               */
   /* ------------------------------------------------------------------ */
   const STORAGE_KEY = "plco.design.v1";
-  const APP_VERSION = "v1.15.4";
+  const APP_VERSION = "v1.15.5";
   const HELP_HINT_KEY = "plco.helpHintSeen";
   const LIST_KEY = "plco.elemListOpen";
   const PALETTE_KEY = "plco.paletteOpen";
@@ -2228,7 +2228,7 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
       tooManyInputs: "יש יותר מ־6 כניסות, ולכן טבלת האמת לא נוצרה.",
       sequentialNote: "היציאה תלויה במצב הקודם של עצמה, ולכן המעגל סדרתי.",
       skipNote: "טיימרים, מונים והשוואות לא מופיעים בתצוגה הבוליאנית.",
-      wiringHelp: "בכניסת מקור (Source) מחברים חיישן PNP: הזרם נכנס לכניסה, ו־COM הוא 0V. בכניסת שוקע (Sink) מחברים חיישן NPN: הזרם יוצא מהכניסה ל־0V, ו־COM הוא ‎+24V. לחצן סגור (NC) סגור במנוחה, ולכן כניסת הבקר פועלת עד שלוחצים עליו. לחצן עצירה סגור (NC) מתכנתים בדרך כלל עם מגע פתוח (NO) בסולם.",
+      wiringHelp: "כניסת Sink מקבלת זרם מההתקן, לכן מחברים אליה חיישן PNP. COM הוא 0V. כניסת Source מוציאה זרם להתקן, לכן מחברים אליה חיישן NPN. COM הוא ‎+24V. לחצן סגור (NC) סגור במנוחה, ולכן כניסת הבקר פועלת עד שלוחצים עליו. לחצן עצירה סגור (NC) מתכנתים בדרך כלל עם מגע פתוח (NO) בסולם.",
       ncTip: "לחצן עצירה סגור (NC): במנוחה הכניסה פועלת. השתמש במגע פתוח (NO) כדי שהשלב יתקיים עד שלוחצים על העצירה.",
       undo: "בטל", redo: "בצע מחדש",
       undoHelp: "בטל את העריכה האחרונה", redoHelp: "בצע מחדש את העריכה שבוטלה",
@@ -2369,11 +2369,11 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
       plcPat_or: "או",
       plcTriacNote: "ביציאת טריאק כבויה המתח עלול להיקרא מעל 0V כשהעומס פתוח.",
       ok: "אישור",
-      plcCard_dcInSink: "כרטיס כניסות DC – שוקע (Sink)",
-      plcCard_dcInSource: "כרטיס כניסות DC – מקור (Source)",
+      plcCard_dcInSink: "כרטיס כניסות DC – Sink",
+      plcCard_dcInSource: "כרטיס כניסות DC – Source",
       plcCard_acIn: "כרטיס כניסות AC",
-      plcCard_dcOutSink: "כרטיס יציאות DC – שוקע (Sink)",
-      plcCard_dcOutSource: "כרטיס יציאות DC – מקור (Source)",
+      plcCard_dcOutSink: "כרטיס יציאות DC – Sink",
+      plcCard_dcOutSource: "כרטיס יציאות DC – Source",
       plcCard_relayOut: "כרטיס יציאות ממסר",
       plcCard_acOut: "כרטיס יציאות AC (טריאק)",
       plcDev_noSwitch: "מפסק פתוח (NO)",
@@ -2389,8 +2389,8 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
       plcDev_lamp: "נורית סימון",
       plcDev_buzzer: "זמזם",
       plcDev_motor: "מנוע (דרך מגען)",
-      plcErr_needPnp: "כרטיס כניסות שוקע (Sink) צריך התקן מקור או חיישן PNP. הזרם צריך להיכנס לכניסה, ו־COM מתחבר למינוס.",
-      plcErr_needNpn: "כרטיס כניסות מקור (Source) צריך חיישן NPN. הזרם צריך לצאת מהכניסה, ו־COM מתחבר לפלוס.",
+      plcErr_needPnp: "כניסת Sink מקבלת זרם מההתקן, לכן חבר חיישן PNP או התקן Source. COM מתחבר למינוס.",
+      plcErr_needNpn: "כניסת Source מוציאה זרם להתקן, לכן חבר חיישן NPN. COM מתחבר לפלוס.",
       plcErr_polarity: "קוטביות ה־DC הפוכה. חבר את + ואת − לפי הסימון על הכרטיס.",
       plcErr_acOnDc: "זה כרטיס DC. אל תחבר ספק AC.",
       plcErr_dcOnAc: "זה כרטיס AC. אל תחבר ספק DC.",
@@ -2399,21 +2399,21 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
       plcErr_loadPolarity: "עומס DC זה מקוטב. שמור על + ועל − בסליל, בנורית או בשסתום.",
       plcErr_acSensorOnDc: "חיישן AC לא מתאים לכרטיס כניסות DC.",
       plcErr_dcSensorOnAc: "חיישני PNP ו־NPN הם התקני DC. בכרטיס AC השתמש בחיישן AC.",
-      plcErr_sinkLoad: "יציאת שוקע (Sink) מקבלת את הפלוס מהעומס. חבר עומס שחוזר ל־0V.",
-      plcErr_sourceLoad: "יציאת מקור (Source) ממתגת את צד הפלוס. העומס חוזר ל־COM.",
-      plcHelp_dcInSink: "כרטיס כניסות DC שוקע (Sink): COM מחובר למינוס. מפסק או חיישן PNP שולח פלוס אל המהדק. הזרם נכנס אל הכרטיס.",
-      plcHelp_dcInSource: "כרטיס כניסות DC מקור (Source): COM מחובר לפלוס. חיישן NPN מושך את המהדק ל־0V. הזרם יוצא מהכרטיס.",
+      plcErr_sinkLoad: "יציאת Sink סוגרת את צד המינוס. חבר עומס שמקבל +V וחוזר דרך היציאה.",
+      plcErr_sourceLoad: "יציאת Source ממתגת את צד הפלוס. חבר את העומס כך שיחזור ל־COM.",
+      plcHelp_dcInSink: "כרטיס כניסות DC – Sink: COM מחובר למינוס. כניסת Sink מקבלת זרם מההתקן, לכן מחברים אליה חיישן PNP או מפסק שמביא פלוס.",
+      plcHelp_dcInSource: "כרטיס כניסות DC – Source: COM מחובר לפלוס. כניסת Source מוציאה זרם להתקן, לכן מחברים אליה חיישן NPN שמושך את המהדק ל־0V.",
       plcHelp_acIn: "כרטיס כניסות AC: אין קוטביות. החיישן או המפסק סוגרים את מעגל ה־AC דרך המהדק ו־COM.",
-      plcHelp_dcOutSink: "כרטיס יציאות DC שוקע (Sink): הכרטיס נותן +V לעומס. העומס יושב בין מהדק היציאה ל־0V. שמור על קוטביות בעומסי DC.",
-      plcHelp_dcOutSource: "כרטיס יציאות DC מקור (Source): הכרטיס ממתג את הפלוס. העומס חוזר ל־COM. נפוץ עם עומס בסגנון NPN.",
+      plcHelp_dcOutSink: "כרטיס יציאות DC – Sink: העומס מקבל +V, והיציאה סוגרת את המינוס. שמור על קוטביות בעומסי DC.",
+      plcHelp_dcOutSource: "כרטיס יציאות DC – Source: הכרטיס ממתג את הפלוס. העומס חוזר ל־COM. נפוץ עם עומס בסגנון NPN.",
       plcHelp_relayOut: "כרטיס יציאות ממסר: מגע יבש בלי קוטביות. ספק השדה יכול להיות DC או AC.",
       plcHelp_acOut: "כרטיס יציאות AC (טריאק): ממתג AC לעומס. במצב כבוי המתח עלול עדיין להיקרא מעל 0V אם העומס פתוח.",
       plcHelp_noSwitch: "מפסק פתוח (NO) פתוח במנוחה. הפעל אותו כדי לסגור את מעגל הכניסה.",
       plcHelp_ncSwitch: "מפסק סגור (NC) סגור במנוחה, ולכן כניסת הבקר פועלת עד שמפעילים את המפסק.",
       plcHelp_pbNo: "לחצן פתוח (NO) נסגר רק כל עוד לוחצים עליו. שחרור פותח את המעגל.",
       plcHelp_pbNc: "לחצן עצירה סגור (NC) סגור במנוחה. לחיצה פותחת את המעגל ומכבה את הכניסה.",
-      plcHelp_pnp: "חיישן PNP מוציא זרם החוצה. חבר אותו לכרטיס כניסות שוקע (Sink): פלוס לחיישן, אות אל הבקר, ו־COM למינוס.",
-      plcHelp_npn: "חיישן NPN מושך זרם למינוס. חבר אותו לכרטיס כניסות מקור (Source): COM לפלוס, והחיישן מושך את הכניסה ל־0V.",
+      plcHelp_pnp: "חיישן PNP מוציא זרם החוצה. כניסת Sink מקבלת זרם מההתקן, לכן חבר אליה חיישן PNP: פלוס לחיישן, אות אל הבקר, ו־COM למינוס.",
+      plcHelp_npn: "חיישן NPN מושך זרם למינוס. כניסת Source מוציאה זרם להתקן, לכן חבר אליה חיישן NPN: COM לפלוס, והחיישן מושך את הכניסה ל־0V.",
       plcHelp_acSensor: "חיישן AC ממתג את מעגל ה־AC. הקוטביות לא משנה.",
       plcHelp_limit: "מפסק גבול הוא מגע מכני פתוח (NO) או סגור (NC) שהמכונה מפעילה.",
       plcHelp_coil: "סליל ממסר או מגען נמשך כשהיציאה נדלקת. לסליל DC יש קוטביות.",
@@ -3834,7 +3834,7 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     {
       id: 29, hint: "I1", exam: true, sequential: false, refExpr: "I1", requireSource: true,
       title: { en: "Exam 9 · SOURCE wiring and a single input", he: "מבחן 9 · חיווט SOURCE וכניסה אחת" },
-      desc: { en: "Set the input card to SOURCE (PNP). Wire I1 as a NO button and build Q1 = I1.", he: "הגדר את כרטיס הכניסות למקור (Source) עם חיישן PNP. חבר את I1 כלחצן פתוח (NO) ובנה Q1 = I1." },
+      desc: { en: "Set the input card to SOURCE (PNP). Wire I1 as a NO button and build Q1 = I1.", he: "הגדר את כרטיס הכניסות ל־Source ובנה Q1 = I1. חבר את I1 כלחצן פתוח (NO)." },
       explain: { en: "SOURCE inputs take current from a PNP device into the input terminal. COM is 0V. Q1 follows I1.", he: "כניסות SOURCE מקבלות זרם מהתקן PNP אל הדק הכניסה. COM הוא 0V. Q1 עוקב אחרי I1." },
       wiring: { inputMode: "sink", outputMode: "source" },
       build() {
@@ -8532,7 +8532,7 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     },
     btnPlcWire: {
       en: ["PLC Wiring", "Opens a full-screen rack where you add I/O cards, wire field devices, check sinking and sourcing, and generate ladder from the terminals."],
-      he: ["חיווט PLC", "פותח מסך מלא שבו מוסיפים כרטיסי כניסות ויציאות, מחברים התקני שדה, בודקים שוקע (Sink) ומקור (Source), ובונים סולם מהמהדקים."]
+      he: ["חיווט PLC", "פותח מסך מלא שבו מוסיפים כרטיסי כניסות ויציאות, מחברים התקני שדה, בודקים Sink ו־Source, ובונים סולם מהמהדקים."]
     },
     btnPlcWireProg: {
       en: ["Program PLC", "Opens the ladder editor with the wired I/O tags already in Variables. Use Back to wiring to return to the rack."],
@@ -9966,8 +9966,8 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
   const PLC_IN_DEVICES = ["noSwitch", "ncSwitch", "pbNo", "pbNc", "pnp", "npn", "acSensor", "limit"];
   const PLC_OUT_DEVICES = ["coil", "solenoid", "lamp", "buzzer", "motor"];
   const PLC_WIRE_TEMPLATES = [
-    { id: "motorSink", title: { en: "Motor start/stop, NC stop, 24VDC sinking", he: "התנעת מנוע, עצירה סגורה (NC), כניסות 24VDC שוקע (Sink)" } },
-    { id: "pnpLamp", title: { en: "PNP sensor to sinking input, stack light", he: "חיישן PNP לכרטיס כניסות שוקע (Sink) ועמוד איתות" } },
+    { id: "motorSink", title: { en: "Motor start/stop, NC stop, 24VDC sinking", he: "התנעת מנוע, עצירה סגורה (NC), כניסות 24VDC Sink" } },
+    { id: "pnpLamp", title: { en: "PNP sensor to sinking input, stack light", he: "חיישן PNP לכרטיס כניסות Sink ועמוד איתות" } },
     { id: "examAbc", title: { en: "Exam: A/B/C on I1/I2/I3, F on Q1, 24VDC", he: "מבחן: A/B/C על I1/I2/I3, F על Q1, 24VDC" } }
   ];
   let plcWireOpen = false;

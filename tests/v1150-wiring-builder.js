@@ -32,7 +32,7 @@ async function boot(page) {
   page.on("pageerror", (e) => errors.push(String(e)));
   await page.setViewport({ width: 1024, height: 768, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
   await boot(page);
-  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.15.4", "version");
+  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.15.5", "version");
 
   await page.evaluate(() => {
     window.PLC.setLang("he");

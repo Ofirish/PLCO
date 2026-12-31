@@ -39,7 +39,24 @@ async function boot(page) {
     assert(!re.test(html), "old literal still in source: " + bad);
   });
   assert(!/plcPoints:\s*"נקודות"/.test(html), "card subtitle still uses נקודות");
-  assert(html.includes("כרטיס כניסות DC – שוקע (Sink)"), "required sink input title");
+  assert(html.includes("כרטיס כניסות DC – Sink"), "required sink input title");
+  assert(html.includes("כרטיס כניסות DC – Source"), "required source input title");
+  assert(html.includes("כרטיס יציאות DC – Sink"), "required sink output title");
+  assert(html.includes("כרטיס יציאות DC – Source"), "required source output title");
+  const hebrewStrings = html.match(/["'`][^"'`]*[\u0590-\u05FF][^"'`]*["'`]/g) || [];
+  const bannedSinkSource = ["שוקע", "שוקעת", "שוקעים", "שוקעות", "בולע", "בולעת", "שקיעה", "מספק", "מספקת", "מספקים", "מספקות"];
+  hebrewStrings.forEach((raw) => {
+    const s = raw.slice(1, -1);
+    bannedSinkSource.forEach((bad) => {
+      const re = new RegExp("(^|[^\\u0590-\\u05FF])" + bad + "([^\\u0590-\\u05FF]|$)");
+      assert(!re.test(s), "Hebrew sink/source word remains: " + bad + " :: " + s);
+    });
+    const ioContext = /Sink|Source|SINK|SOURCE|PNP|NPN|כניס|יציא|שוקע|שקיעה|בולע/;
+    const sourceWord = /(^|[^\u0590-\u05FF])מקור([^\u0590-\u05FF]|$)/;
+    if (sourceWord.test(s) && ioContext.test(s) && !/מקור א|מקור ב/.test(s)) {
+      assert(false, "Hebrew I/O source word מקור remains: " + s);
+    }
+  });
   assert(html.includes("יחידת מעבד (CPU) וספק כוח"), "required CPU title");
   assert(html.includes("הקש לבחירת רכיב"), "required assign hint");
   assert(html.includes("החיווט תקין. כשהמעגל סגור, עובר בו זרם."), "required wiring-ok sentence");
@@ -54,7 +71,7 @@ async function boot(page) {
   page.on("pageerror", (e) => errors.push(String(e)));
   await page.setViewport({ width: 1024, height: 768, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
   await boot(page);
-  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.15.4", "version");
+  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.15.5", "version");
 
   await page.evaluate(() => {
     window.PLC.setLang("he");
@@ -129,13 +146,19 @@ async function boot(page) {
   assert(strip(ui.gen) === "צור דיאגרמת סולם", "generate label " + ui.gen);
   assert(strip(ui.fit) === "התאם למסך", "fit label " + ui.fit);
   assert(strip(ui.cpu) === "יחידת מעבד (CPU) וספק כוח", "CPU title " + ui.cpu);
-  assert(ui.cards.some((c) => strip(c.title) === "כרטיס כניסות DC – שוקע (Sink)"), "sink input card title " + JSON.stringify(ui.cards));
+  assert(ui.cards.some((c) => strip(c.title) === "כרטיס כניסות DC – Sink"), "sink input card title " + JSON.stringify(ui.cards));
+  ui.texts.map(strip).forEach((s) => {
+    ["שוקע", "שוקעת", "בולע", "שקיעה", "מספק", "מספקת"].forEach((bad) => {
+      const re = new RegExp("(^|[^\\u0590-\\u05FF])" + bad + "([^\\u0590-\\u05FF]|$)");
+      assert(!re.test(s), "visible Hebrew sink/source word: " + bad + " :: " + s);
+    });
+  });
   assert(ui.cards.every((c) => /ערוצים/.test(strip(c.cap)) && !/נקודות/.test(strip(c.cap))), "card subtitle uses ערוצים " + JSON.stringify(ui.cards.map((c) => c.cap)));
   assert(strip(ui.diag).includes("החיווט תקין. כשהמעגל סגור, עובר בו זרם."), "wiring ok sentence " + ui.diag);
   if (ui.assign) assert(strip(ui.assign) === "הקש לבחירת רכיב", "assign hint " + ui.assign);
 
   const order = await page.evaluate(() => {
-    const title = [...document.querySelectorAll(".plc-label-title")].find((n) => n.textContent.includes("Sink") || n.textContent.includes("שוקע"));
+    const title = [...document.querySelectorAll(".plc-label-title")].find((n) => n.textContent.includes("Sink"));
     if (!title) return { missing: true };
     const raw = title.textContent;
     const chars = [];
@@ -165,7 +188,7 @@ async function boot(page) {
   assert(order.firstHebX > order.lastHebX, "Hebrew title reads right-to-left " + JSON.stringify(order));
   const sinkLeft = Math.min.apply(null, order.sinkXs);
   const cardWord = await page.evaluate(() => {
-    const title = [...document.querySelectorAll(".plc-label-title")].find((n) => n.textContent.includes("Sink") || n.textContent.includes("שוקע"));
+    const title = [...document.querySelectorAll(".plc-label-title")].find((n) => n.textContent.includes("Sink"));
     const raw = title.textContent;
     const idx = raw.indexOf("כרטיס");
     const range = document.createRange();
