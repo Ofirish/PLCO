@@ -1,0 +1,197 @@
+const puppeteer = require("/tmp/plco-test/node_modules/puppeteer-core");
+const fs = require("fs");
+
+const BASE = process.env.PLCO_URL || "http://127.0.0.1:8080/index.html";
+const ART = "/opt/cursor/artifacts";
+
+function assert(cond, msg) {
+  if (!cond) throw new Error(msg);
+}
+
+async function boot(page) {
+  await page.goto(BASE, { waitUntil: "domcontentloaded" });
+  await page.evaluate(() => {
+    localStorage.clear();
+    localStorage.setItem("plco.helpHintSeen", "1");
+    localStorage.setItem("plco.tutorialDone", "1");
+    localStorage.setItem("plco.menuExplain", "0");
+  });
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => window.PLC && document.getElementById("appVersion"));
+}
+
+(async () => {
+  fs.mkdirSync(ART, { recursive: true });
+  const browser = await puppeteer.launch({
+    executablePath: "/usr/bin/google-chrome",
+    headless: "new",
+    args: ["--no-sandbox", "--disable-gpu"]
+  });
+  const page = await browser.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  await page.setViewport({ width: 1024, height: 768, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
+  await boot(page);
+  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.15.0", "version");
+
+  await page.evaluate(() => {
+    window.PLC.setLang("he");
+    window.PLC.setTheme("bw");
+    window.PLC.openPlcWire();
+  });
+  await new Promise((r) => setTimeout(r, 200));
+  const chrome = await page.evaluate(() => ({
+    open: !document.getElementById("plcWirePanel").hidden,
+    title: document.getElementById("plcWireTitle").textContent,
+    fit: document.getElementById("btnPlcWireFit").textContent,
+    menu: document.getElementById("btnPlcWire").textContent,
+    dir: document.documentElement.getAttribute("dir"),
+    theme: document.documentElement.getAttribute("data-theme"),
+    bg: getComputedStyle(document.getElementById("plcWirePanel")).backgroundColor
+  }));
+  assert(chrome.open && chrome.title === "חיווט PLC" && chrome.fit === "התאם", "Hebrew wiring view chrome " + JSON.stringify(chrome));
+  assert(chrome.menu === "חיווט PLC" && chrome.dir === "rtl" && chrome.theme === "bw", "Hebrew menu label and B&W theme");
+  assert(chrome.bg === "rgb(0, 0, 0)", "B&W wiring background " + chrome.bg);
+
+  const added = await page.evaluate(() => {
+    window.PLC.plcWireAddCard("dcInSink", 4);
+    window.PLC.plcWireAddCard("dcOutSink", 4);
+    return window.PLC.plcWireState().cards.map((c) => ({ kind: c.kind, n: c.terminals.length, addr: c.terminals[0].addr }));
+  });
+  assert(added.length === 2 && added[0].kind === "dcInSink" && added[0].n === 4, "add cards " + JSON.stringify(added));
+  const removed = await page.evaluate(() => {
+    const id = window.PLC.plcWireState().cards[1].id;
+    window.PLC.plcWireRemoveCard(id);
+    return window.PLC.plcWireState().cards.length;
+  });
+  assert(removed === 1, "remove card");
+
+  await page.evaluate(() => {
+    const card = window.PLC.plcWireState().cards[0];
+    window.PLC.plcWireAssign(card.terminals[0].addr, "pnp", "Sensor1");
+  });
+  const assigned = await page.evaluate(() => window.PLC.plcWireState().cards[0].terminals[0].device);
+  assert(assigned && assigned.kind === "pnp" && assigned.tag === "Sensor1", "assign PNP device");
+
+  const mismatch = await page.evaluate(() => {
+    window.PLC.plcWireAddCard("dcInSource", 4);
+    const card = window.PLC.plcWireState().cards.find((c) => c.kind === "dcInSource");
+    window.PLC.plcWireAssign(card.terminals[0].addr, "pnp", "BadPnp");
+    card.supply = "230VAC";
+    card.polarity = "reversed";
+    card.comConnected = false;
+    return window.PLC.plcValidate().map((x) => x.code);
+  });
+  assert(mismatch.includes("needNpn"), "PNP on sourcing input is flagged " + mismatch.join(","));
+  assert(mismatch.includes("acOnDc"), "AC supply on DC card is flagged");
+  assert(mismatch.includes("polarity"), "reversed DC polarity is flagged");
+  assert(mismatch.includes("missingCom"), "missing COM is flagged");
+
+  await page.evaluate(() => {
+    window.PLC.loadPlcWireTemplate("pnpLamp");
+    window.PLC.openPlcWire();
+  });
+  await new Promise((r) => setTimeout(r, 180));
+  const beforeTap = await page.evaluate(() => window.PLC.getTag("Sensor1"));
+  await page.click("[data-plc-act]");
+  await new Promise((r) => setTimeout(r, 80));
+  const afterTap = await page.evaluate(() => ({
+    tag: window.PLC.getTag("Sensor1"),
+    led: !!document.querySelector(".plc-led.on")
+  }));
+  assert(beforeTap === false && afterTap.tag === true, "tapping a switch sets the input tag");
+
+  await page.evaluate(() => {
+    window.PLC.loadPlcWireTemplate("pnpLamp");
+    window.PLC.state.rungs = [{
+      id: "r1",
+      comment: "",
+      elements: [{ id: "e1", type: "NO", tag: "Sensor1" }, { id: "e2", type: "OTE", tag: "Light1" }]
+    }];
+    window.PLC.setTag("Sensor1", true);
+    window.PLC.state.running = true;
+    window.PLC.scanOnce(20);
+    window.PLC.openPlcWire();
+  });
+  await new Promise((r) => setTimeout(r, 180));
+  const liveOut = await page.evaluate(() => ({
+    light: window.PLC.getTag("Light1"),
+    lampOn: !!document.querySelector("[data-plc-dev='Light1'].on, .plc-dev.on")
+  }));
+  assert(liveOut.light === true, "ladder scan turns Light1 ON");
+  assert(liveOut.lampOn, "ladder output energizes the field lamp");
+
+  await page.evaluate(() => {
+    window.PLC.state.running = false;
+    window.PLC.loadPlcWireTemplate("motorSink");
+    window.PLC.plcWireGenerate(["Start", "Stop", "Motor"], "seal", "replace");
+  });
+  const gen = await page.evaluate(() => {
+    const rung = window.PLC.state.rungs[0];
+    const types = [];
+    const walk = (els) => (els || []).forEach((el) => {
+      types.push(el.type + (el.tag ? ":" + el.tag : ""));
+      if (el.legs) el.legs.forEach(walk);
+    });
+    walk(rung && rung.elements);
+    return { count: window.PLC.state.rungs.length, types, comment: rung && rung.comment, stopPhys: window.PLC.state.tags.find((t) => t.name === "Stop").phys };
+  });
+  assert(gen.count === 1, "generate creates one seal-in rung");
+  assert(gen.types.includes("BRANCH") && gen.types.includes("NO:Start") && gen.types.includes("NO:Stop") && gen.types.includes("OTE:Motor"), "seal-in uses NO contacts including NC stop " + gen.types.join(","));
+  assert(gen.stopPhys === "NC", "Stop remains a physical NC device");
+  assert(/NC|מנוחה|rest/i.test(gen.comment || ""), "generated rung explains NC stop handling");
+
+  const round = await page.evaluate(() => {
+    const snap = window.PLC.snapshot();
+    window.PLC.restoreSnapshot({ version: 1, tags: [{ name: "Z", type: "BOOL" }], rungs: [] });
+    window.PLC.restoreSnapshot(snap);
+    return {
+      cards: window.PLC.state.plcWire.cards.length,
+      start: window.PLC.state.plcWire.cards[0].terminals[0].device.tag,
+      json: JSON.stringify(snap.plcWire).includes("motorSink") || snap.plcWire.cards.length === 2
+    };
+  });
+  assert(round.cards === 2 && round.start === "Start" && round.json, "wiring survives snapshot round-trip " + JSON.stringify(round));
+
+  await page.evaluate(() => {
+    window.PLC.setLang("he");
+    window.PLC.setTheme("bw");
+    window.PLC.loadPlcWireTemplate("motorSink");
+    window.PLC.openPlcWire();
+  });
+  await new Promise((r) => setTimeout(r, 280));
+  await page.screenshot({ path: ART + "/plco_v1150_wiring_he_bw_1024x768.png" });
+  const heBw = await page.evaluate(() => {
+    const svg = document.querySelector(".plc-card-svg");
+    const text = svg ? [...svg.querySelectorAll("text")].map((n) => n.textContent).join(" ") : "";
+    const fills = svg ? [...svg.querySelectorAll("[fill], [stroke]")].map((n) => (n.getAttribute("fill") || "") + (n.getAttribute("stroke") || "")).join(" ") : "";
+    return { text, green: /#3dff7a|#9dffb8|#1d6b38/i.test(fills), cards: document.querySelectorAll(".plc-card").length };
+  });
+  assert(heBw.cards === 2 && /Start|Stop|Motor|כניסת/.test(heBw.text), "Hebrew B&W wiring drawing " + heBw.text);
+  assert(!heBw.green, "B&W wiring drawing has no CRT green");
+
+  await page.evaluate(() => {
+    window.PLC.setLang("en");
+    window.PLC.openPlcWire();
+  });
+  await new Promise((r) => setTimeout(r, 160));
+  assert(await page.$eval("#plcWireTitle", (el) => el.textContent) === "PLC Wiring", "English wiring title");
+  assert(await page.$eval("#btnPlcWireGen", (el) => el.textContent) === "Generate ladder", "English generate label");
+  await page.screenshot({ path: ART + "/plco_v1150_wiring_en_1024x768.png" });
+
+  await page.evaluate(() => {
+    window.PLC.setLang("he");
+    window.PLC.setTheme("bw");
+    window.PLC.loadPlcWireTemplate("examAbc");
+    window.PLC.openPlcWire();
+  });
+  await new Promise((r) => setTimeout(r, 220));
+  await page.screenshot({ path: ART + "/plco_v1150_wiring_exam_he_bw_1024x768.png" });
+
+  if (errors.length) throw new Error(errors.join("\n"));
+  console.log("V1150_OK");
+  await browser.close();
+})().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

@@ -1253,7 +1253,7 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
 .trend { background:var(--bg); border:2px solid var(--line-dim); border-radius:8px; }
 .qr { background:#fff; fill:#000; }
 @media print {
-  .app-header, .app-menu, .palette, .elem-list, .sheet-tabs, .plant, .controls-dock, .canvas-fabs, .fab-add, .study-sheet, .watch-panel, .inspector { display:none !important; }
+  .app-header, .app-menu, .palette, .elem-list, .sheet-tabs, .plant, .controls-dock, .canvas-fabs, .fab-add, .study-sheet, .watch-panel, .inspector, .plc-wire, .plc-sheet { display:none !important; }
   body, .app, .stage, .world { background:#fff !important; color:#000 !important; }
   .rung, .elem { break-inside: avoid; }
 }
@@ -1313,7 +1313,7 @@ html[dir="rtl"] .elem-list { transform: translateX(105%); }
 @keyframes bwPulse { 50% { box-shadow: 0 0 2px #ffffff, 0 0 8px #ffffff; } }
 [data-theme="bw"] .rail { background: #909090; box-shadow: none; width: 6px; flex-basis: 6px; }
 [data-theme="bw"] .rail.hot { background: #ffffff; box-shadow: 0 0 8px #ffffff, 0 0 16px #ffffff; width: 10px; flex-basis: 10px; animation: bwPulse 1.1s ease-in-out infinite; }
-[data-theme="bw"] .elem, [data-theme="bw"] .gate-card, [data-theme="bw"] .modal, [data-theme="bw"] .study-sheet,
+[data-theme="bw"] .elem, [data-theme="bw"] .gate-card, [data-theme="bw"] .modal, [data-theme="bw"] .study-sheet, [data-theme="bw"] .plc-wire, [data-theme="bw"] .plc-sheet-body,
 [data-theme="bw"] .elem-menu, [data-theme="bw"] .app-menu, [data-theme="bw"] .add-menu, [data-theme="bw"] .watch-panel,
 [data-theme="bw"] .plant, [data-theme="bw"] .controls-dock, [data-theme="bw"] .explain-dock, [data-theme="bw"] .timing-panel,
 [data-theme="bw"] .var-menu, [data-theme="bw"] .tutorial-card, [data-theme="bw"] select, [data-theme="bw"] input, [data-theme="bw"] textarea {
@@ -1464,13 +1464,68 @@ html.standalone .app, body.standalone .app {
   }
 }
 
+
+.plc-wire {
+  position: fixed; inset: 0; z-index: 74;
+  display: flex; flex-direction: column;
+  background: var(--bg); color: var(--ink);
+}
+.plc-wire[hidden] { display: none !important; }
+.plc-wire-bar, .plc-wire-tools {
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  padding: 8px; border-bottom: 2px solid var(--line-dim);
+}
+.plc-wire-bar h2 { margin: 0; flex: 1; font-size: 1.25rem; }
+.plc-wire-tools button, .plc-wire-bar button, .plc-card-bar button { min-height: 48px; min-width: 48px; font-weight: 800; }
+.plc-wire-view {
+  flex: 1; min-height: 0; overflow: hidden; position: relative;
+  touch-action: none; direction: ltr; background: var(--bg);
+}
+.plc-wire-stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; transition: transform 0.28s ease; direction: ltr; }
+.plc-wire-stage.no-anim { transition: none; }
+.plc-card { margin: 12px; }
+.plc-card-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.plc-card-svg { display: block; background: var(--bg); }
+.plc-card-svg text { font-family: inherit; }
+.plc-wire.hot, .plc-wire-stage .plc-wire.hot { stroke-dasharray: 10 8; animation: plcFlow 0.8s linear infinite; }
+@keyframes plcFlow { to { stroke-dashoffset: -36; } }
+.plc-wire-diag {
+  max-height: 28vh; overflow: auto; padding: 10px 12px;
+  border-top: 2px solid var(--line-dim); font-size: 1.05rem;
+}
+.plc-issue { margin: 0 0 8px; }
+.plc-issue span { display: block; opacity: 0.9; }
+.plc-ok { margin: 0; font-weight: 800; }
+.plc-empty { padding: 24px; font-size: 1.2rem; }
+.plc-sheet {
+  position: fixed; inset: 0; z-index: 80;
+  background: rgba(0,0,0,.55);
+  display: flex; align-items: flex-end; justify-content: center;
+}
+.plc-sheet[hidden] { display: none !important; }
+.plc-sheet-body {
+  width: min(720px, 100%); max-height: 78vh; overflow: auto;
+  background: var(--panel); color: var(--ink);
+  border: 3px solid var(--line); border-radius: 16px 16px 0 0;
+  padding: 14px;
+}
+.plc-pick-grid { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.plc-pick-grid button { min-height: 48px; font-size: 1.05rem; }
+.plc-sheet-body input { width: 100%; min-height: 48px; font-size: 1.15rem; }
+body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidden; }
+[data-theme="bw"] .plc-wire, [data-theme="bw"] .plc-sheet-body, [data-theme="bw"] .plc-card-svg {
+  background: #000000; color: #ffffff; border-color: #ffffff;
+}
+[data-theme="bw"] .plc-wire-bar, [data-theme="bw"] .plc-wire-tools, [data-theme="bw"] .plc-wire-diag { border-color: #ffffff; }
+[data-theme="bw"] .plc-card-svg { background: #000000; }
+
 </style>
 </head>
 <body>
 <div class="app">
   <header class="app-header">
     <h1 id="appTitle">PLCO</h1>
-    <button type="button" class="app-version" id="appVersion" title="בדוק עדכונים" aria-label="בדוק עדכונים">v1.14.12</button>
+    <button type="button" class="app-version" id="appVersion" title="בדוק עדכונים" aria-label="בדוק עדכונים">v1.15.0</button>
     <div class="header-actions" id="headerActions">
       <button type="button" id="btnRun" class="run-btn primary">Run</button>
       <button type="button" id="btnStep">Step</button>
@@ -1492,6 +1547,7 @@ html.standalone .app, body.standalone .app {
       <div class="menu-grid">
         <button type="button" id="btnMenuLadder">סולם</button>
         <button type="button" id="btnGates">שערים</button>
+        <button type="button" id="btnPlcWire">חיווט PLC</button>
         <button type="button" id="btnMenuSt">טקסט מובנה</button>
         <button type="button" id="btnPlantToggle">תצוגת מכונה</button>
         <button type="button" id="btnTiming">דיאגרמת תזמון</button>
@@ -1633,6 +1689,28 @@ html.standalone .app, body.standalone .app {
   </div>
   <div class="study-body" id="studyBody"></div>
 </section>
+
+<section class="plc-wire" id="plcWirePanel" hidden>
+  <div class="plc-wire-bar">
+    <h2 id="plcWireTitle">חיווט PLC</h2>
+    <button type="button" id="plcWireClose">סגירה</button>
+  </div>
+  <div class="plc-wire-tools">
+    <button type="button" id="btnPlcWireAdd">הוסף כרטיס</button>
+    <button type="button" id="btnPlcWireTpl">תבניות</button>
+    <button type="button" id="btnPlcWireGen">צור סולם</button>
+    <button type="button" id="btnPlcWireFit">התאם</button>
+    <button type="button" id="btnPlcWireZoomOut" aria-label="הקטן">−</button>
+    <button type="button" id="btnPlcWireZoomIn" aria-label="הגדל">+</button>
+  </div>
+  <div class="plc-wire-view" id="plcWireView">
+    <div class="plc-wire-stage" id="plcWireStage"></div>
+  </div>
+  <div class="plc-wire-diag" id="plcWireDiag"></div>
+</section>
+<div class="plc-sheet" id="plcWireSheet" hidden>
+  <div class="plc-sheet-body" id="plcWireSheetBody"></div>
+</div>
 <div class="help-hint" id="helpHint" hidden>
   <p id="helpHintText">New here? Open Help for a quick start.</p>
   <button type="button" id="btnHelpHintOpen">Help</button>
@@ -1716,7 +1794,7 @@ html.standalone .app, body.standalone .app {
   /* Constants and helpers                                               */
   /* ------------------------------------------------------------------ */
   const STORAGE_KEY = "plco.design.v1";
-  const APP_VERSION = "v1.14.12";
+  const APP_VERSION = "v1.15.0";
   const HELP_HINT_KEY = "plco.helpHintSeen";
   const LIST_KEY = "plco.elemListOpen";
   const PALETTE_KEY = "plco.paletteOpen";
@@ -1944,6 +2022,87 @@ html.standalone .app, body.standalone .app {
       installIosBody: "Tap Share, then Add to Home Screen. Confirm the name PLCO and open it from the home screen.",
       installDesktop: "Desktop",
       installDesktopBody: "Use the install icon in the address bar, or the browser menu Install PLCO. If that icon is missing, this guide still explains the steps.",
+
+      plcWiring: "PLC Wiring",
+      plcAddCard: "Add card",
+      plcRemoveCard: "Remove card",
+      plcPoints: "points",
+      plcOpen: "open",
+      plcTapAssign: "Tap to assign",
+      plcEmpty: "Add an I/O card to start the PLC wiring rack.",
+      plcDiag: "Wiring diagnostics",
+      plcDiagOk: "Wiring looks valid. Current can flow in closed circuits.",
+      plcCard: "Card",
+      plcExplain: "Explain",
+      plcPolarity: "Polarity",
+      plcSupply: "Power supply",
+      plcAssign: "Assign field device",
+      plcClearTerm: "Clear terminal",
+      plcRename: "Rename tag",
+      plcRenameHint: "Type the new tag name, then confirm. The keyboard does not open by itself.",
+      plcGenLadder: "Generate ladder",
+      plcGenHint: "Select devices, choose a logic pattern, then append or replace the ladder.",
+      plcAppend: "Append",
+      plcReplace: "Replace",
+      plcReplaceAsk: "Replace the current ladder with the generated rungs?",
+      plcPat_direct: "Direct",
+      plcPat_seal: "Start/Stop seal-in",
+      plcPat_and: "AND",
+      plcPat_or: "OR",
+      plcTriacNote: "TRIAC OFF voltage may read above 0 V with an open load.",
+      ok: "OK",
+      plcCard_dcInSink: "DC Input Sinking",
+      plcCard_dcInSource: "DC Input Sourcing",
+      plcCard_acIn: "AC Input",
+      plcCard_dcOutSink: "DC Output Sinking",
+      plcCard_dcOutSource: "DC Output Sourcing",
+      plcCard_relayOut: "Relay Output",
+      plcCard_acOut: "AC/TRIAC Output",
+      plcDev_noSwitch: "NO switch",
+      plcDev_ncSwitch: "NC switch",
+      plcDev_pbNo: "Pushbutton NO",
+      plcDev_pbNc: "Pushbutton NC",
+      plcDev_pnp: "PNP sensor",
+      plcDev_npn: "NPN sensor",
+      plcDev_acSensor: "AC sensor",
+      plcDev_limit: "Limit switch",
+      plcDev_coil: "Relay / contactor coil",
+      plcDev_solenoid: "Solenoid valve",
+      plcDev_lamp: "Stack light / lamp",
+      plcDev_buzzer: "Buzzer",
+      plcDev_motor: "Motor via contactor",
+      plcErr_needPnp: "A sinking input needs a sourcing/PNP device. Current must flow into the input, and COM goes to −.",
+      plcErr_needNpn: "A sourcing input needs an NPN device. Current must flow out of the input, and COM goes to +.",
+      plcErr_polarity: "DC polarity is reversed. Connect + and − as marked on the card.",
+      plcErr_acOnDc: "This is a DC card. Do not connect an AC supply.",
+      plcErr_dcOnAc: "This is an AC card. Do not connect a DC supply.",
+      plcErr_voltMismatch: "Supply {x} does not match the card rating.",
+      plcErr_missingCom: "COM is not connected. The input or output circuit has no return path.",
+      plcErr_loadPolarity: "This DC load is polarized. Observe + and − on the coil, lamp, or valve.",
+      plcErr_acSensorOnDc: "An AC sensor does not belong on a DC input card.",
+      plcErr_dcSensorOnAc: "PNP/NPN sensors are DC devices. Use an AC sensor on an AC input card.",
+      plcErr_sinkLoad: "A sinking output sources from +V. Use a load wired to return to 0 V.",
+      plcErr_sourceLoad: "A sourcing output switches the + side. The load returns to COM.",
+      plcHelp_dcInSink: "Sinking DC input: COM is tied to −. A switch or PNP sensor sends + into the terminal. Current sinks into the card.",
+      plcHelp_dcInSource: "Sourcing DC input: COM is tied to +. An NPN sensor pulls the terminal toward 0 V. Current sources out of the card.",
+      plcHelp_acIn: "AC input: there is no polarity. The sensor or switch completes the AC loop through the terminal and COM.",
+      plcHelp_dcOutSink: "Sinking DC output: the card provides +V. The load sits between the output terminal and 0 V. Observe polarity on DC loads.",
+      plcHelp_dcOutSource: "Sourcing DC output: the card switches +. The load returns to COM. An NPN-style stack light is typical.",
+      plcHelp_relayOut: "Relay output: a dry contact with no polarity. The field supply may be DC or AC.",
+      plcHelp_acOut: "AC/TRIAC output: switches AC to the load. OFF voltage may still read above 0 V if the load is open.",
+      plcHelp_noSwitch: "A normally open switch is open at rest. Press or turn it on to close the input circuit.",
+      plcHelp_ncSwitch: "A normally closed switch is closed at rest, so the PLC input is ON until the switch is actuated.",
+      plcHelp_pbNo: "A momentary NO button is pressed and held. Release to open the circuit.",
+      plcHelp_pbNc: "A momentary NC stop button is closed at rest. Pressing it opens the circuit and turns the input OFF.",
+      plcHelp_pnp: "A PNP sensor sources current. Use it with a sinking input: + to the sensor, signal into the PLC, COM to −.",
+      plcHelp_npn: "An NPN sensor sinks current. Use it with a sourcing input: COM to +, sensor pulls the input toward 0 V.",
+      plcHelp_acSensor: "An AC sensor switches the AC loop. Polarity does not matter.",
+      plcHelp_limit: "A limit switch is a mechanical NO or NC contact operated by the machine.",
+      plcHelp_coil: "A relay or contactor coil energizes when the output turns on. DC coils have polarity.",
+      plcHelp_solenoid: "A solenoid valve shifts when the output energizes the coil. DC valves have polarity.",
+      plcHelp_lamp: "A stack light or lamp turns on with the output. DC lamps must follow polarity.",
+      plcHelp_buzzer: "A buzzer sounds while the output is ON.",
+      plcHelp_motor: "The PLC output drives a contactor coil. The contactor then switches the motor power.",
     },
     he: {
       title: "PLCO",
@@ -2150,6 +2309,87 @@ html.standalone .app, body.standalone .app {
       installIosBody: "הקישו על שיתוף, ואז הוספה למסך הבית. אשרו את השם PLCO ופתחו ממסך הבית.",
       installDesktop: "מחשב",
       installDesktopBody: "השתמשו בסמל ההתקנה בשורת הכתובת, או בתפריט הדפדפן התקנת PLCO. אם הסמל חסר, המדריך עדיין מסביר את השלבים.",
+
+      plcWiring: "חיווט PLC",
+      plcAddCard: "הוסף כרטיס",
+      plcRemoveCard: "הסר כרטיס",
+      plcPoints: "נקודות",
+      plcOpen: "פתוח",
+      plcTapAssign: "הקישו לשיוך",
+      plcEmpty: "הוסיפו כרטיס כניסות/יציאות כדי להתחיל את חיווט הבקר.",
+      plcDiag: "אבחון חיווט",
+      plcDiagOk: "החיווט תקין. זרם יכול לזרום במעגלים סגורים.",
+      plcCard: "כרטיס",
+      plcExplain: "הסבר",
+      plcPolarity: "קוטביות",
+      plcSupply: "ספק כוח",
+      plcAssign: "שייך התקן שדה",
+      plcClearTerm: "נקה מהדק",
+      plcRename: "שנה שם תג",
+      plcRenameHint: "הקלידו שם חדש ואשרו. המקלדת לא נפתחת מעצמה.",
+      plcGenLadder: "צור סולם",
+      plcGenHint: "בחרו התקנים, בחרו תבנית לוגיקה, ואז הוסיפו או החליפו את הסולם.",
+      plcAppend: "הוסף לסולם",
+      plcReplace: "החלף סולם",
+      plcReplaceAsk: "להחליף את הסולם הנוכחי בשלבים שנוצרו?",
+      plcPat_direct: "ישיר",
+      plcPat_seal: "התנעה/עצירה עם החזקה עצמית",
+      plcPat_and: "וגם",
+      plcPat_or: "או",
+      plcTriacNote: "ב־TRIAC כבוי המתח עלול להיקרא מעל 0V כשהעומס פתוח.",
+      ok: "אישור",
+      plcCard_dcInSink: "כניסת DC שוקעת",
+      plcCard_dcInSource: "כניסת DC מספקת",
+      plcCard_acIn: "כניסת AC",
+      plcCard_dcOutSink: "יציאת DC שוקעת",
+      plcCard_dcOutSource: "יציאת DC מספקת",
+      plcCard_relayOut: "יציאת ממסר",
+      plcCard_acOut: "יציאת AC/TRIAC",
+      plcDev_noSwitch: "מפסק NO",
+      plcDev_ncSwitch: "מפסק NC",
+      plcDev_pbNo: "לחצן NO",
+      plcDev_pbNc: "לחצן NC",
+      plcDev_pnp: "חיישן PNP",
+      plcDev_npn: "חיישן NPN",
+      plcDev_acSensor: "חיישן AC",
+      plcDev_limit: "מפסק גבול",
+      plcDev_coil: "סליל ממסר / מגען",
+      plcDev_solenoid: "שסתום סולנואיד",
+      plcDev_lamp: "נורת מגדל / מנורה",
+      plcDev_buzzer: "זמזם",
+      plcDev_motor: "מנוע דרך מגען",
+      plcErr_needPnp: "כניסה שוקעת צריכה התקן מספק/PNP. הזרם חייב להיכנס לכניסה, ו־COM מתחבר למינוס.",
+      plcErr_needNpn: "כניסה מספקת צריכה התקן NPN. הזרם חייב לצאת מהכניסה, ו־COM מתחבר לפלוס.",
+      plcErr_polarity: "קוטביות ה־DC הפוכה. חברו + ו־ − לפי הסימון על הכרטיס.",
+      plcErr_acOnDc: "זה כרטיס DC. אין לחבר ספק AC.",
+      plcErr_dcOnAc: "זה כרטיס AC. אין לחבר ספק DC.",
+      plcErr_voltMismatch: "הספק {x} אינו תואם את דירוג הכרטיס.",
+      plcErr_missingCom: "COM אינו מחובר. למעגל הכניסה או היציאה אין מסלול חזרה.",
+      plcErr_loadPolarity: "עומס DC זה מקוטב. שמרו על + ו־ − בסליל, במנורה או בשסתום.",
+      plcErr_acSensorOnDc: "חיישן AC אינו שייך לכרטיס כניסות DC.",
+      plcErr_dcSensorOnAc: "חיישני PNP/NPN הם התקני DC. בכרטיס AC השתמשו בחיישן AC.",
+      plcErr_sinkLoad: "יציאה שוקעת מקבלת +V. חברו עומס שחוזר ל־0V.",
+      plcErr_sourceLoad: "יציאה מספקת ממתגת את צד הפלוס. העומס חוזר ל־COM.",
+      plcHelp_dcInSink: "כניסת DC שוקעת: COM מחובר למינוס. מפסק או חיישן PNP שולח + אל המהדק. הזרם שוקע אל הכרטיס.",
+      plcHelp_dcInSource: "כניסת DC מספקת: COM מחובר לפלוס. חיישן NPN מושך את המהדק ל־0V. הזרם יוצא מהכרטיס.",
+      plcHelp_acIn: "כניסת AC: אין קוטביות. החיישן או המפסק סוגרים את לולאת ה־AC דרך המהדק ו־COM.",
+      plcHelp_dcOutSink: "יציאת DC שוקעת: הכרטיס מספק +V. העומס בין מהדק היציאה ל־0V. שמרו על קוטביות בעומסי DC.",
+      plcHelp_dcOutSource: "יציאת DC מספקת: הכרטיס ממתג +. העומס חוזר ל־COM. נורת מגדל בסגנון NPN נפוצה.",
+      plcHelp_relayOut: "יציאת ממסר: מגע יבש בלי קוטביות. ספק השדה יכול להיות DC או AC.",
+      plcHelp_acOut: "יציאת AC/TRIAC: ממתגת AC לעומס. במצב כבוי המתח עלול עדיין להיקרא מעל 0V אם העומס פתוח.",
+      plcHelp_noSwitch: "מפסק פתוח במנוחה פתוח במנוחה. הפעילו אותו כדי לסגור את מעגל הכניסה.",
+      plcHelp_ncSwitch: "מפסק סגור במנוחה סגור במנוחה, ולכן כניסת הבקר פועלת עד שמפעילים את המפסק.",
+      plcHelp_pbNo: "לחצן NO רגעי מוחזק בלחיצה. שחרור פותח את המעגל.",
+      plcHelp_pbNc: "לחצן עצירה NC סגור במנוחה. לחיצה פותחת את המעגל ומכבה את הכניסה.",
+      plcHelp_pnp: "חיישן PNP מספק זרם. השתמשו בו עם כניסה שוקעת: + לחיישן, אות אל הבקר, COM למינוס.",
+      plcHelp_npn: "חיישן NPN שוקע זרם. השתמשו בו עם כניסה מספקת: COM לפלוס, החיישן מושך את הכניסה ל־0V.",
+      plcHelp_acSensor: "חיישן AC ממתג את לולאת ה־AC. הקוטביות אינה חשובה.",
+      plcHelp_limit: "מפסק גבול הוא מגע מכני NO או NC שמופעל על ידי המכונה.",
+      plcHelp_coil: "סליל ממסר או מגען מופעל כשהיציאה נדלקת. לסלילי DC יש קוטביות.",
+      plcHelp_solenoid: "שסתום סולנואיד זז כשהיציאה מפעילה את הסליל. לשסתומי DC יש קוטביות.",
+      plcHelp_lamp: "נורת מגדל או מנורה נדלקת עם היציאה. מנורות DC חייבות לשמור על קוטביות.",
+      plcHelp_buzzer: "הזמזם מצפצף כל עוד היציאה פועלת.",
+      plcHelp_motor: "יציאת הבקר מפעילה סליל מגען. המגען ממתג את הזנת המנוע.",
     }
   };
 
@@ -2291,7 +2531,8 @@ html.standalone .app, body.standalone .app {
     forcesEnabled: true,
     editMode: false,
     varsCompact: true,
-    expandedVars: {}
+    expandedVars: {},
+    plcWire: { cards: [], nextIn: 1, nextOut: 1 }
   };
 
 
@@ -3795,7 +4036,8 @@ html.standalone .app, body.standalone .app {
       outputMode: state.outputMode,
       gateStyle: state.gateStyle,
       watch: state.watch || [],
-      forcesEnabled: !!state.forcesEnabled
+      forcesEnabled: !!state.forcesEnabled,
+      plcWire: serializePlcWire()
     };
   }
   function serializeElem(el) {
@@ -3840,6 +4082,7 @@ html.standalone .app, body.standalone .app {
     if (data.gateStyle === "iec" || data.gateStyle === "ansi") state.gateStyle = data.gateStyle;
     if (Array.isArray(data.watch)) state.watch = data.watch.slice();
     if (data.forcesEnabled != null) state.forcesEnabled = !!data.forcesEnabled;
+    state.plcWire = revivePlcWire(data.plcWire);
   }
 
   function autosave() {
@@ -3932,6 +4175,7 @@ html.standalone .app, body.standalone .app {
     state.scanCount = 0;
     state.running = false;
     state.heldOutputs = {};
+    state.plcWire = emptyPlcWire();
     state.tankLevel = Number(id) === 20 ? 20 : 50;
     state.examId = tpl.exam ? tpl.id : null;
     if (tpl.wiring) {
@@ -4019,6 +4263,7 @@ html.standalone .app, body.standalone .app {
     if ($("btnBool")) $("btnBool").textContent = t("boolLadder");
     if ($("btnExam")) $("btnExam").textContent = t("exam");
     if ($("btnGates")) $("btnGates").textContent = t("gates");
+    if ($("btnPlcWire")) $("btnPlcWire").textContent = t("plcWiring");
     if ($("btnWatch")) $("btnWatch").textContent = t("watch");
     if ($("btnShare")) $("btnShare").textContent = t("share");
     if ($("btnPrint")) $("btnPrint").textContent = t("printLadder");
@@ -4881,6 +5126,7 @@ html.standalone .app, body.standalone .app {
     renderStatus();
     updateScanChrome();
     if (studyMode === "wiring" || studyMode === "logic" || studyMode === "gates" || studyMode === "school") renderStudy();
+    if (plcWireOpen) renderPlcWire();
     renderWatch();
     if ($("forcesWarn")) {
       $("forcesWarn").hidden = !anyForces();
@@ -5032,6 +5278,7 @@ html.standalone .app, body.standalone .app {
     renderAddMenu();
     refreshTagChoices();
     renderStudy();
+    if (plcWireOpen) renderPlcWire();
     renderWatch();
   }
 
@@ -8217,6 +8464,10 @@ html.standalone .app, body.standalone .app {
       en: ["Gates", "Draws the selected logic as AND, OR, and NOT gates. Use it to see the same rung as a Boolean circuit and to compare IEC and ANSI symbols."],
       he: ["שערים", "מצייר את הלוגיקה כשערי AND, OR ו־NOT. כך רואים את אותו שלב כמעגל בוליאני ומשווים בין סימני IEC ו־ANSI."]
     },
+    btnPlcWire: {
+      en: ["PLC Wiring", "Opens a full-screen rack where you add I/O cards, wire field devices, check sinking and sourcing, and generate ladder from the terminals."],
+      he: ["חיווט PLC", "פותח מסגרת במסך מלא שבה מוסיפים כרטיסי כניסות ויציאות, מחברים התקני שדה, בודקים שקיעה והספקה, ויוצרים סולם מהמהדקים."]
+    },
     btnMenuSt: {
       en: ["Structured Text", "Translates the ladder into IEC 61131-3 Structured Text with IF / END_IF. It helps connect the drawing to the written PLC language."],
       he: ["טקסט מובנה", "מתרגם את הסולם לטקסט מובנה של IEC 61131-3 עם IF / END_IF. כך מחברים בין התרשים לשפת הכתיבה של הבקר."]
@@ -8510,6 +8761,7 @@ html.standalone .app, body.standalone .app {
     $("btnBool").onclick = () => openStudy("bool");
     $("btnExam").onclick = () => openStudy("exam");
     $("btnGates").onclick = () => openStudy("gates");
+    bindPlcWireUi();
     $("btnWatch").onclick = () => {
       const open = !state.watchOpen;
       if (open) {
@@ -9470,7 +9722,7 @@ html.standalone .app, body.standalone .app {
     openInstallGuide();
   }
   function installChipBlocked() {
-    const ids = ["appMenu", "modalBack", "menuExplainBack", "studyPanel", "timingBack", "watchPanel", "tutorial", "varBack"];
+    const ids = ["appMenu", "modalBack", "menuExplainBack", "studyPanel", "timingBack", "watchPanel", "tutorial", "varBack", "plcWirePanel"];
     return ids.some((id) => $(id) && !$(id).hidden);
   }
   function renderInstallChip() {
@@ -9576,12 +9828,13 @@ html.standalone .app, body.standalone .app {
     window.addEventListener("beforeinstallprompt", (ev) => { ev.preventDefault(); deferredPrompt = ev; renderInstallChip(); });
     window.addEventListener("appinstalled", () => { deferredPrompt = null; renderInstallChip(); applyChrome(); });
     document.addEventListener("fullscreenchange", () => { state.fullscreen = !!(document.fullscreenElement || document.webkitFullscreenElement) || document.body.classList.contains("focus-mode"); applyChrome(); });
-    window.addEventListener("resize", () => { if ($("tutorial") && !$("tutorial").hidden) placeTutorialHole(); if (state.timingOpen) drawTiming(); if (studyMode === "gates") fitAllGateViews(true); });
+    window.addEventListener("resize", () => { if ($("tutorial") && !$("tutorial").hidden) placeTutorialHole(); if (state.timingOpen) drawTiming(); if (studyMode === "gates") fitAllGateViews(true); if (plcWireOpen) fitPlcWireView(true); });
     window.addEventListener("keydown", (ev) => {
       if (ev.key !== "Escape") return;
       closeVarMenu();
       if ($("tutorial") && !$("tutorial").hidden) closeTutorial(true);
       if (state.timingOpen) { state.timingOpen = false; renderTimingChrome(); }
+      if (plcWireOpen) closePlcWire();
     });
     const stage = $("stage");
     if (stage) stage.addEventListener("contextmenu", (ev) => {
@@ -9616,6 +9869,906 @@ html.standalone .app, body.standalone .app {
     tickHint(now);
     requestAnimationFrame(loop);
   };
+
+
+  /* ------------------------------------------------------------------ */
+  /* v1.15 PLC Wiring Builder                                            */
+  /* ------------------------------------------------------------------ */
+  const PLC_CARD_KINDS = {
+    dcInSink: { io: "in", power: "dc", sink: true, ratings: ["12VDC", "24VDC"], com: "minus" },
+    dcInSource: { io: "in", power: "dc", sink: false, ratings: ["12VDC", "24VDC"], com: "plus" },
+    acIn: { io: "in", power: "ac", ratings: ["110VAC", "230VAC"], com: "ac" },
+    dcOutSink: { io: "out", power: "dc", sink: true, ratings: ["12VDC", "24VDC"], com: "plusV" },
+    dcOutSource: { io: "out", power: "dc", sink: false, ratings: ["12VDC", "24VDC"], com: "com" },
+    relayOut: { io: "out", power: "any", ratings: ["12VDC", "24VDC", "110VAC", "230VAC"], com: "none" },
+    acOut: { io: "out", power: "ac", ratings: ["110VAC", "230VAC"], com: "ac" }
+  };
+  const PLC_IN_DEVICES = ["noSwitch", "ncSwitch", "pbNo", "pbNc", "pnp", "npn", "acSensor", "limit"];
+  const PLC_OUT_DEVICES = ["coil", "solenoid", "lamp", "buzzer", "motor"];
+  const PLC_WIRE_TEMPLATES = [
+    { id: "motorSink", title: { en: "Motor start/stop, NC stop, 24VDC sinking", he: "התנעת מנוע, עצירה NC, 24VDC שוקע" } },
+    { id: "pnpLamp", title: { en: "PNP sensor to sinking input, stack light", he: "חיישן PNP לכניסה שוקעת ונורת מגדל" } },
+    { id: "examAbc", title: { en: "Exam: A/B/C on I1/I2/I3, F on Q1, 24VDC", he: "מבחן: A/B/C על I1/I2/I3, F על Q1, 24VDC" } }
+  ];
+  let plcWireOpen = false;
+  let plcWireFitNext = true;
+  const plcWireView = { scale: 1, tx: 0, ty: 0 };
+  let plcWireDragMoved = false;
+  let plcWirePick = null;
+
+  function emptyPlcWire() {
+    return { cards: [], nextIn: 1, nextOut: 1 };
+  }
+  function plcWireState() {
+    if (!state.plcWire || !Array.isArray(state.plcWire.cards)) state.plcWire = emptyPlcWire();
+    return state.plcWire;
+  }
+  function plcCardMeta(kind) { return PLC_CARD_KINDS[kind] || PLC_CARD_KINDS.dcInSink; }
+  function plcDefaultSupply(kind) {
+    const meta = plcCardMeta(kind);
+    return meta.power === "ac" ? "230VAC" : "24VDC";
+  }
+  function plcSupplyPower(supply) { return /AC$/.test(supply) ? "ac" : "dc"; }
+  function plcSupplyVolts(supply) { return parseInt(supply, 10) || 0; }
+  function plcIsNcDevice(kind) { return kind === "ncSwitch" || kind === "pbNc"; }
+  function plcIsMomentary(kind) { return kind === "pbNo" || kind === "pbNc"; }
+  function plcIsPolarizedLoad(kind) { return kind === "coil" || kind === "solenoid" || kind === "lamp" || kind === "buzzer" || kind === "motor"; }
+  function plcCardTitle(kind) { return t("plcCard_" + kind); }
+  function plcDeviceTitle(kind) { return t("plcDev_" + kind); }
+
+  function plcEnsureTag(name, extra) {
+    let tag = tagByName(name);
+    if (!tag) {
+      tag = makeTag(Object.assign({ name: name, type: "BOOL" }, extra || {}));
+      state.tags.push(tag);
+    } else if (extra) {
+      if (extra.phys) tag.phys = extra.phys;
+      if (extra.control) tag.control = extra.control;
+      if (extra.device) tag.device = extra.device;
+      if (extra.color) tag.color = extra.color;
+    }
+    return tag;
+  }
+
+  function plcMakeCard(kind, points) {
+    const meta = plcCardMeta(kind);
+    const n = points === 8 || points === 16 ? points : 4;
+    const wire = plcWireState();
+    const terminals = [];
+    for (let i = 0; i < n; i++) {
+      const addr = (meta.io === "in" ? "I" : "Q") + (meta.io === "in" ? wire.nextIn++ : wire.nextOut++);
+      terminals.push({ addr: addr, device: null });
+    }
+    return {
+      id: uid("card"),
+      kind: kind,
+      points: n,
+      supply: plcDefaultSupply(kind),
+      comConnected: true,
+      polarity: "normal",
+      terminals: terminals
+    };
+  }
+
+  function plcResizeCard(card, points) {
+    const n = points === 8 || points === 16 ? points : 4;
+    const meta = plcCardMeta(card.kind);
+    const wire = plcWireState();
+    while (card.terminals.length < n) {
+      const addr = (meta.io === "in" ? "I" : "Q") + (meta.io === "in" ? wire.nextIn++ : wire.nextOut++);
+      card.terminals.push({ addr: addr, device: null });
+    }
+    if (card.terminals.length > n) card.terminals = card.terminals.slice(0, n);
+    card.points = n;
+  }
+
+  function plcFindTerminal(addr) {
+    const cards = plcWireState().cards;
+    for (let c = 0; c < cards.length; c++) {
+      const term = cards[c].terminals.find((x) => x.addr === addr);
+      if (term) return { card: cards[c], term: term };
+    }
+    return null;
+  }
+
+  function plcDeviceClosed(device) {
+    if (!device) return false;
+    const on = plcIsMomentary(device.kind) ? !!device.pressed : !!device.actuated;
+    return plcIsNcDevice(device.kind) ? !on : on;
+  }
+
+  function plcInputTagValue(device) {
+    if (!device) return false;
+    return plcDeviceClosed(device);
+  }
+
+  function plcSyncInputTags() {
+    plcWireState().cards.forEach((card) => {
+      if (plcCardMeta(card.kind).io !== "in") return;
+      card.terminals.forEach((term) => {
+        if (!term.device || !term.device.tag) return;
+        const tag = plcEnsureTag(term.device.tag, {
+          phys: plcIsNcDevice(term.device.kind) ? "NC" : "NO",
+          control: plcIsMomentary(term.device.kind) ? "momentary" : "switch"
+        });
+        const next = plcInputTagValue(term.device);
+        tag.value = next;
+        tag.pressed = plcIsNcDevice(term.device.kind) ? !next : next;
+        tag.phys = plcIsNcDevice(term.device.kind) ? "NC" : "NO";
+      });
+    });
+  }
+
+  function plcValidate() {
+    const issues = [];
+    const add = (card, term, code, extra) => {
+      issues.push({
+        cardId: card.id,
+        addr: term ? term.addr : "",
+        code: code,
+        he: tHe("plcErr_" + code).replace("{x}", extra || ""),
+        en: tEn("plcErr_" + code).replace("{x}", extra || "")
+      });
+    };
+    plcWireState().cards.forEach((card) => {
+      const meta = plcCardMeta(card.kind);
+      const sp = card.supply;
+      if (meta.power === "dc" && plcSupplyPower(sp) === "ac") add(card, null, "acOnDc");
+      if (meta.power === "ac" && plcSupplyPower(sp) === "dc") add(card, null, "dcOnAc");
+      if (meta.ratings.indexOf(sp) < 0 && !(meta.power === "any" && plcSupplyPower(sp))) add(card, null, "voltMismatch", sp);
+      if (meta.power === "any" && ["12VDC", "24VDC", "110VAC", "230VAC"].indexOf(sp) < 0) add(card, null, "voltMismatch", sp);
+      if (meta.com !== "none" && !card.comConnected) add(card, null, "missingCom");
+      if (meta.power === "dc" && card.polarity === "reversed") add(card, null, "polarity");
+      card.terminals.forEach((term) => {
+        const d = term.device;
+        if (!d) return;
+        if (meta.io === "in") {
+          if (card.kind === "dcInSink" && d.kind === "npn") add(card, term, "needPnp");
+          if (card.kind === "dcInSource" && d.kind === "pnp") add(card, term, "needNpn");
+          if (meta.power === "dc" && d.kind === "acSensor") add(card, term, "acSensorOnDc");
+          if (meta.power === "ac" && (d.kind === "pnp" || d.kind === "npn")) add(card, term, "dcSensorOnAc");
+        } else {
+          if (meta.power === "dc" && card.polarity === "reversed" && plcIsPolarizedLoad(d.kind) && card.kind !== "relayOut") {
+            add(card, term, "loadPolarity");
+          }
+          if (card.kind === "dcOutSink" && d.kind === "lamp" && d.drive === "npn") add(card, term, "sinkLoad");
+          if (card.kind === "dcOutSource" && d.kind === "lamp" && d.drive === "pnp") add(card, term, "sourceLoad");
+        }
+      });
+    });
+    return issues;
+  }
+
+  function tHe(key) { return (I18N.he && I18N.he[key]) || key; }
+  function tEn(key) { return (I18N.en && I18N.en[key]) || key; }
+
+  function plcCardHasError(card, issues) {
+    return issues.some((x) => x.cardId === card.id);
+  }
+  function plcTermHasError(card, term, issues) {
+    return issues.some((x) => x.cardId === card.id && (!x.addr || x.addr === term.addr));
+  }
+
+  function plcWireStroke() {
+    return state.theme === "bw" ? "#ffffff" : "var(--line)";
+  }
+  function plcWireDim() {
+    return state.theme === "bw" ? "#888888" : "var(--line-dim)";
+  }
+  function plcHotStroke() {
+    return state.theme === "bw" ? "#ffffff" : "var(--hot)";
+  }
+
+  function drawPlcDevice(device, x, y, liveOn) {
+    if (!device) return "";
+    const ink = "var(--ink)";
+    const stroke = liveOn ? plcHotStroke() : plcWireDim();
+    let svg = "<g class='plc-dev" + (liveOn ? " on" : "") + "' data-plc-dev='" + device.tag + "'>";
+    if (device.kind === "lamp") {
+      const fill = liveOn ? (state.theme === "bw" ? "#ffffff" : (LAMP_COLORS[device.color] || "#ffffff")) : (state.theme === "bw" ? "#222222" : "var(--bg2)");
+      svg += "<circle cx='" + (x + 28) + "' cy='" + (y + 22) + "' r='18' fill='" + fill + "' stroke='" + stroke + "' stroke-width='3'/>";
+    } else if (device.kind === "motor") {
+      svg += "<circle cx='" + (x + 28) + "' cy='" + (y + 22) + "' r='18' fill='none' stroke='" + stroke + "' stroke-width='3'/>";
+      svg += "<text x='" + (x + 28) + "' y='" + (y + 28) + "' text-anchor='middle' fill='" + ink + "' font-size='14'>M</text>";
+    } else if (device.kind === "coil") {
+      svg += "<rect x='" + (x + 8) + "' y='" + (y + 8) + "' width='40' height='28' rx='6' fill='none' stroke='" + stroke + "' stroke-width='3'/>";
+      svg += "<text x='" + (x + 28) + "' y='" + (y + 28) + "' text-anchor='middle' fill='" + ink + "' font-size='13'>K</text>";
+    } else if (device.kind === "solenoid") {
+      svg += "<rect x='" + (x + 6) + "' y='" + (y + 10) + "' width='44' height='24' rx='4' fill='none' stroke='" + stroke + "' stroke-width='3'/>";
+      svg += "<text x='" + (x + 28) + "' y='" + (y + 27) + "' text-anchor='middle' fill='" + ink + "' font-size='12'>YV</text>";
+    } else if (device.kind === "buzzer") {
+      svg += "<polygon points='" + (x + 10) + "," + (y + 30) + " " + (x + 28) + "," + (y + 8) + " " + (x + 46) + "," + (y + 30) + "' fill='none' stroke='" + stroke + "' stroke-width='3'/>";
+    } else {
+      const closed = plcDeviceClosed(device);
+      svg += "<line x1='" + (x + 6) + "' y1='" + (y + 22) + "' x2='" + (x + 18) + "' y2='" + (y + 22) + "' stroke='" + stroke + "' stroke-width='3'/>";
+      svg += "<line x1='" + (x + 38) + "' y1='" + (y + 22) + "' x2='" + (x + 50) + "' y2='" + (y + 22) + "' stroke='" + stroke + "' stroke-width='3'/>";
+      svg += "<circle cx='" + (x + 18) + "' cy='" + (y + 22) + "' r='3' fill='" + stroke + "'/>";
+      svg += "<circle cx='" + (x + 38) + "' cy='" + (y + 22) + "' r='3' fill='" + stroke + "'/>";
+      if (closed) svg += "<line x1='" + (x + 18) + "' y1='" + (y + 22) + "' x2='" + (x + 38) + "' y2='" + (y + 22) + "' stroke='" + stroke + "' stroke-width='3'/>";
+      else svg += "<line x1='" + (x + 18) + "' y1='" + (y + 22) + "' x2='" + (x + 36) + "' y2='" + (y + 10) + "' stroke='" + stroke + "' stroke-width='3'/>";
+      if (plcIsNcDevice(device.kind)) svg += "<line x1='" + (x + 16) + "' y1='" + (y + 12) + "' x2='" + (x + 40) + "' y2='" + (y + 12) + "' stroke='" + stroke + "' stroke-width='2'/>";
+    }
+    svg += "<text x='" + (x + 58) + "' y='" + (y + 20) + "' fill='" + ink + "' font-size='16' font-weight='800'>" + device.tag + "</text>";
+    svg += "<text x='" + (x + 58) + "' y='" + (y + 38) + "' fill='" + ink + "' font-size='13'>" + plcDeviceTitle(device.kind) + "</text>";
+    svg += "</g>";
+    return svg;
+  }
+
+  function renderPlcCardSvg(card, issues) {
+    const meta = plcCardMeta(card.kind);
+    const rowH = 56;
+    const top = 78;
+    const height = top + card.points * rowH + 86;
+    const width = 920;
+    const termX = 250;
+    const ink = "var(--ink)";
+    const stroke = plcWireStroke();
+    const dim = plcWireDim();
+    const hot = plcHotStroke();
+    const cardErr = plcCardHasError(card, issues);
+    let svg = "<svg class='plc-card-svg' data-plc-card='" + card.id + "' width='" + width + "' height='" + height + "' viewBox='0 0 " + width + " " + height + "' role='img' aria-label='" + plcCardTitle(card.kind) + "'>";
+    svg += "<rect x='8' y='8' width='" + (width - 16) + "' height='" + (height - 16) + "' rx='14' fill='var(--bg)' stroke='" + (cardErr ? "var(--bad)" : stroke) + "' stroke-width='3'/>";
+    svg += "<text x='24' y='38' fill='" + ink + "' font-size='22' font-weight='800'>" + plcCardTitle(card.kind) + "</text>";
+    svg += "<text x='24' y='62' fill='" + ink + "' font-size='16'>" + card.supply + " · " + card.points + " " + t("plcPoints") + "</text>";
+    const supplyMark = plcSupplyPower(card.supply) === "ac" ? "~" : (card.polarity === "reversed" ? "− / +" : "+ / −");
+    svg += "<g class='plc-supply' data-plc-supply='" + card.id + "'>";
+    svg += "<rect x='700' y='18' width='196' height='48' rx='10' fill='var(--bg2)' stroke='" + stroke + "' stroke-width='2'/>";
+    svg += "<text x='798' y='48' text-anchor='middle' fill='" + ink + "' font-size='18' font-weight='800'>" + card.supply + "  " + supplyMark + "</text>";
+    svg += "</g>";
+    const comY = top + card.points * rowH + 18;
+    if (meta.com !== "none") {
+      const comLabel = meta.com === "minus" ? "COM −" : meta.com === "plus" ? "COM +" : meta.com === "plusV" ? "+V" : meta.com === "com" ? "COM" : "COM ~";
+      svg += "<g class='plc-com' data-plc-com='" + card.id + "'>";
+      svg += "<circle cx='" + (termX + 28) + "' cy='" + comY + "' r='12' fill='" + (card.comConnected ? stroke : "var(--bg)") + "' stroke='" + stroke + "' stroke-width='3'/>";
+      svg += "<text x='" + (termX + 52) + "' y='" + (comY + 6) + "' fill='" + ink + "' font-size='18' font-weight='800'>" + comLabel + (card.comConnected ? "" : " · " + t("plcOpen")) + "</text>";
+      svg += "</g>";
+    } else {
+      svg += "<text x='" + (termX - 8) + "' y='" + (comY + 6) + "' fill='" + ink + "' font-size='16' font-weight='800'>" + (state.lang === "he" ? "מגע יבש" : "Dry contact") + "</text>";
+    }
+    card.terminals.forEach((term, i) => {
+      const y = top + i * rowH;
+      const issuesHere = plcTermHasError(card, term, issues);
+      const tag = term.device && tagByName(term.device.tag);
+      let live = false;
+      if (meta.io === "in") live = !!(term.device && plcDeviceClosed(term.device) && card.comConnected && !issuesHere && !cardErr);
+      else live = !!(tag && plantOutputOn(tag) && card.comConnected && !issuesHere && !cardErr);
+      const led = live ? hot : dim;
+      svg += "<g class='plc-term' data-plc-term='" + term.addr + "' data-card='" + card.id + "'>";
+      svg += "<circle class='plc-led" + (live ? " on" : "") + "' cx='" + (termX - 22) + "' cy='" + (y + 22) + "' r='8' fill='" + (live ? hot : "var(--bg2)") + "' stroke='" + led + "' stroke-width='2'/>";
+      svg += "<circle cx='" + (termX + 28) + "' cy='" + (y + 22) + "' r='13' fill='var(--bg2)' stroke='" + (issuesHere ? "var(--bad)" : stroke) + "' stroke-width='3'/>";
+      svg += "<circle cx='" + (termX + 28) + "' cy='" + (y + 22) + "' r='4' fill='" + stroke + "'/>";
+      svg += "<text x='" + (termX + 50) + "' y='" + (y + 28) + "' fill='" + ink + "' font-size='18' font-weight='800'>" + term.addr + "</text>";
+      if (term.device) {
+        const wireCls = live ? "plc-wire hot" : "plc-wire";
+        svg += "<path class='" + wireCls + "' d='M " + (termX + 42) + " " + (y + 22) + " H 430' fill='none' stroke='" + (live ? hot : dim) + "' stroke-width='4'/>";
+        svg += drawPlcDevice(term.device, 430, y, live);
+        svg += "<rect class='plc-hit' data-plc-act='" + term.addr + "' x='424' y='" + (y + 2) + "' width='200' height='48' fill='transparent'/>";
+      } else {
+        svg += "<text x='440' y='" + (y + 28) + "' fill='" + dim + "' font-size='16'>" + t("plcTapAssign") + "</text>";
+      }
+      if (issuesHere) svg += "<text x='860' y='" + (y + 28) + "' fill='var(--bad)' font-size='22' font-weight='800'>!</text>";
+      svg += "</g>";
+    });
+    if (card.kind === "acOut") {
+      svg += "<text x='24' y='" + (height - 22) + "' fill='" + ink + "' font-size='14'>" + t("plcTriacNote") + "</text>";
+    }
+    svg += "</svg>";
+    return svg;
+  }
+
+  function renderPlcWireChrome() {
+    if ($("plcWireTitle")) $("plcWireTitle").textContent = t("plcWiring");
+    if ($("plcWireClose")) $("plcWireClose").textContent = t("close");
+    if ($("btnPlcWireFit")) $("btnPlcWireFit").textContent = t("fit");
+    if ($("btnPlcWireAdd")) $("btnPlcWireAdd").textContent = t("plcAddCard");
+    if ($("btnPlcWireGen")) $("btnPlcWireGen").textContent = t("plcGenLadder");
+    if ($("btnPlcWireTpl")) $("btnPlcWireTpl").textContent = t("templates");
+  }
+
+  function applyPlcWireTransform(animate) {
+    const stage = $("plcWireStage");
+    if (!stage) return;
+    stage.classList.toggle("no-anim", !animate);
+    stage.style.transform = "translate(" + plcWireView.tx + "px," + plcWireView.ty + "px) scale(" + plcWireView.scale + ")";
+  }
+
+  function fitPlcWireView(animate) {
+    const vp = $("plcWireView");
+    const stage = $("plcWireStage");
+    if (!vp || !stage) return;
+    const pad = 18;
+    const vw = vp.clientWidth;
+    const vh = vp.clientHeight;
+    const bw = Math.max(stage.scrollWidth, 320);
+    const bh = Math.max(stage.scrollHeight, 200);
+    if (vw < 8 || vh < 8) return;
+    const s = Math.max(0.18, Math.min((vw - pad * 2) / bw, (vh - pad * 2) / bh, 1.6));
+    plcWireView.scale = s;
+    plcWireView.tx = (vw - bw * s) / 2;
+    plcWireView.ty = (vh - bh * s) / 2;
+    applyPlcWireTransform(animate !== false);
+  }
+
+  function zoomPlcWire(factor) {
+    const vp = $("plcWireView");
+    if (!vp) return;
+    const cx = vp.clientWidth / 2;
+    const cy = vp.clientHeight / 2;
+    const next = Math.max(0.18, Math.min(3.2, plcWireView.scale * factor));
+    const k = next / (plcWireView.scale || 1);
+    plcWireView.tx = cx - (cx - plcWireView.tx) * k;
+    plcWireView.ty = cy - (cy - plcWireView.ty) * k;
+    plcWireView.scale = next;
+    applyPlcWireTransform(true);
+  }
+
+  function bindPlcWireViewport() {
+    const vp = $("plcWireView");
+    if (!vp || vp.dataset.bound === "1") return;
+    vp.dataset.bound = "1";
+    const pointers = new Map();
+    let pan = null;
+    let pinch = null;
+    vp.addEventListener("pointerdown", (ev) => {
+      if (ev.target.closest && ev.target.closest("button, .plc-hit, .plc-term, .plc-com, .plc-supply, .plc-dev")) return;
+      vp.setPointerCapture(ev.pointerId);
+      pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+      plcWireDragMoved = false;
+      if (pointers.size === 1) pan = { x: ev.clientX, y: ev.clientY, tx: plcWireView.tx, ty: plcWireView.ty };
+      if (pointers.size === 2) {
+        const pts = [...pointers.values()];
+        pinch = { dist: Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1, scale: plcWireView.scale, tx: plcWireView.tx, ty: plcWireView.ty };
+        pan = null;
+      }
+      const stage = $("plcWireStage");
+      if (stage) stage.classList.add("no-anim");
+    });
+    vp.addEventListener("pointermove", (ev) => {
+      if (!pointers.has(ev.pointerId)) return;
+      pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+      if (pointers.size >= 2 && pinch) {
+        const pts = [...pointers.values()];
+        const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1;
+        const next = Math.max(0.18, Math.min(3.2, pinch.scale * (dist / pinch.dist)));
+        const k = next / (pinch.scale || 1);
+        const cx = vp.clientWidth / 2, cy = vp.clientHeight / 2;
+        plcWireView.scale = next;
+        plcWireView.tx = cx - (cx - pinch.tx) * k;
+        plcWireView.ty = cy - (cy - pinch.ty) * k;
+        applyPlcWireTransform(false);
+        plcWireDragMoved = true;
+        return;
+      }
+      if (!pan) return;
+      const dx = ev.clientX - pan.x, dy = ev.clientY - pan.y;
+      if (Math.hypot(dx, dy) > 8) plcWireDragMoved = true;
+      plcWireView.tx = pan.tx + dx;
+      plcWireView.ty = pan.ty + dy;
+      applyPlcWireTransform(false);
+    });
+    const endPtr = (ev) => { pointers.delete(ev.pointerId); if (!pointers.size) { pan = null; pinch = null; } };
+    vp.addEventListener("pointerup", endPtr);
+    vp.addEventListener("pointercancel", endPtr);
+  }
+
+  function renderPlcWire() {
+    if (!plcWireOpen || !$("plcWirePanel")) return;
+    renderPlcWireChrome();
+    const issues = plcValidate();
+    const cards = plcWireState().cards;
+    let html = "";
+    if (!cards.length) html += "<p class='plc-empty'>" + t("plcEmpty") + "</p>";
+    cards.forEach((card) => {
+      html += "<article class='plc-card' data-card-id='" + card.id + "'>";
+      html += "<div class='plc-card-bar'>";
+      html += "<button type='button' class='info-badge' data-plc-info='" + card.id + "' aria-label='" + t("plcExplain") + "'>i</button>";
+      [4, 8, 16].forEach((n) => {
+        html += "<button type='button' data-plc-points='" + card.id + "' data-n='" + n + "'" + (card.points === n ? " class='primary'" : "") + ">" + n + "</button>";
+      });
+      html += "<button type='button' data-plc-supply-btn='" + card.id + "'>" + card.supply + "</button>";
+      if (plcCardMeta(card.kind).power === "dc") html += "<button type='button' data-plc-polarity='" + card.id + "'>" + t("plcPolarity") + "</button>";
+      html += "<button type='button' data-plc-remove='" + card.id + "'>" + t("plcRemoveCard") + "</button>";
+      html += "</div>";
+      html += renderPlcCardSvg(card, issues);
+      html += "</article>";
+    });
+    $("plcWireStage").innerHTML = html;
+    const diag = $("plcWireDiag");
+    if (!issues.length) diag.innerHTML = "<p class='plc-ok'>" + t("plcDiagOk") + "</p>";
+    else {
+      diag.innerHTML = "<h3>" + t("plcDiag") + "</h3>" + issues.map((iss) => {
+        const primary = state.lang === "he" ? iss.he : iss.en;
+        const secondary = state.lang === "he" ? iss.en : iss.he;
+        return "<p class='plc-issue'><strong>" + (iss.addr || t("plcCard")) + "</strong> " + primary + "<span>" + secondary + "</span></p>";
+      }).join("");
+    }
+    bindPlcWireCards();
+    bindPlcWireViewport();
+    const restore = !plcWireFitNext;
+    requestAnimationFrame(() => {
+      if (restore) applyPlcWireTransform(false);
+      else fitPlcWireView(true);
+      plcWireFitNext = false;
+    });
+  }
+
+  function bindPlcWireCards() {
+    $("plcWireStage").querySelectorAll("[data-plc-remove]").forEach((b) => {
+      b.onclick = () => plcWireRemoveCard(b.dataset.plcRemove);
+    });
+    $("plcWireStage").querySelectorAll("[data-plc-points]").forEach((b) => {
+      b.onclick = () => {
+        const card = plcWireState().cards.find((c) => c.id === b.dataset.plcPoints);
+        if (!card) return;
+        beginEdit();
+        plcResizeCard(card, Number(b.dataset.n));
+        autosave();
+        renderPlcWire();
+      };
+    });
+    $("plcWireStage").querySelectorAll("[data-plc-supply-btn]").forEach((b) => {
+      b.onclick = () => openPlcSupplyPicker(b.dataset.plcSupplyBtn);
+    });
+    $("plcWireStage").querySelectorAll("[data-plc-polarity]").forEach((b) => {
+      b.onclick = () => {
+        const card = plcWireState().cards.find((c) => c.id === b.dataset.plcPolarity);
+        if (!card) return;
+        beginEdit();
+        card.polarity = card.polarity === "reversed" ? "normal" : "reversed";
+        autosave();
+        renderPlcWire();
+      };
+    });
+    $("plcWireStage").querySelectorAll("[data-plc-info]").forEach((b) => {
+      b.onclick = () => {
+        const card = plcWireState().cards.find((c) => c.id === b.dataset.plcInfo);
+        if (card) openPlcExplain("card", card.kind);
+      };
+    });
+    $("plcWireStage").querySelectorAll("[data-plc-com]").forEach((g) => {
+      g.addEventListener("click", () => {
+        const card = plcWireState().cards.find((c) => c.id === g.getAttribute("data-plc-com"));
+        if (!card) return;
+        beginEdit();
+        card.comConnected = !card.comConnected;
+        autosave();
+        renderPlcWire();
+      });
+    });
+    $("plcWireStage").querySelectorAll("[data-plc-term]").forEach((g) => {
+      g.addEventListener("click", (ev) => {
+        if (ev.target.closest && ev.target.closest("[data-plc-act]")) return;
+        openPlcDevicePicker(g.getAttribute("data-plc-term"));
+      });
+    });
+    $("plcWireStage").querySelectorAll("[data-plc-act]").forEach((hit) => {
+      const addr = hit.getAttribute("data-plc-act");
+      const found = plcFindTerminal(addr);
+      if (!found || !found.term.device) return;
+      const device = found.term.device;
+      if (plcCardMeta(found.card.kind).io !== "in") {
+        hit.addEventListener("click", () => openPlcExplain("device", device.kind));
+        return;
+      }
+      if (plcIsMomentary(device.kind)) {
+        const down = (ev) => {
+          ev.preventDefault();
+          device.pressed = true;
+          plcSyncInputTags();
+          markInteract();
+          refreshLadderAfterToggle();
+          renderPlcWire();
+        };
+        const up = () => {
+          device.pressed = false;
+          plcSyncInputTags();
+          refreshLadderAfterToggle();
+          renderPlcWire();
+        };
+        hit.addEventListener("pointerdown", down);
+        hit.addEventListener("pointerup", up);
+        hit.addEventListener("pointercancel", up);
+      } else {
+        hit.addEventListener("click", () => {
+          device.actuated = !device.actuated;
+          plcSyncInputTags();
+          markInteract();
+          autosave();
+          refreshLadderAfterToggle();
+          renderPlcWire();
+        });
+      }
+    });
+  }
+
+  function openPlcWire() {
+    closeAppMenu();
+    closeStudy();
+    plcWireOpen = true;
+    plcWireFitNext = true;
+    $("plcWirePanel").hidden = false;
+    document.body.classList.add("plc-wire-open");
+    renderPlcWire();
+  }
+  function closePlcWire() {
+    plcWireOpen = false;
+    if ($("plcWirePanel")) $("plcWirePanel").hidden = true;
+    document.body.classList.remove("plc-wire-open");
+    closePlcSheet();
+  }
+
+  function closePlcSheet() {
+    plcWirePick = null;
+    if ($("plcWireSheet")) $("plcWireSheet").hidden = true;
+  }
+
+  function openPlcSheet(html) {
+    $("plcWireSheetBody").innerHTML = html;
+    $("plcWireSheet").hidden = false;
+  }
+
+  function openPlcAddCard() {
+    const kinds = Object.keys(PLC_CARD_KINDS);
+    let html = "<h3>" + t("plcAddCard") + "</h3><div class='plc-pick-grid'>";
+    kinds.forEach((kind) => {
+      html += "<button type='button' data-add-kind='" + kind + "'>" + plcCardTitle(kind) + "</button>";
+    });
+    html += "</div><div class='modal-actions'><button type='button' id='plcSheetClose'>" + t("close") + "</button></div>";
+    openPlcSheet(html);
+    $("plcSheetClose").onclick = closePlcSheet;
+    $("plcWireSheetBody").querySelectorAll("[data-add-kind]").forEach((b) => {
+      b.onclick = () => { plcWireAddCard(b.dataset.addKind, 4); closePlcSheet(); };
+    });
+  }
+
+  function plcWireAddCard(kind, points) {
+    beginEdit();
+    plcWireState().cards.push(plcMakeCard(kind, points || 4));
+    autosave();
+    renderPlcWire();
+    renderVars();
+  }
+  function plcWireRemoveCard(id) {
+    beginEdit();
+    plcWireState().cards = plcWireState().cards.filter((c) => c.id !== id);
+    autosave();
+    renderPlcWire();
+  }
+
+  function openPlcSupplyPicker(cardId) {
+    const card = plcWireState().cards.find((c) => c.id === cardId);
+    if (!card) return;
+    const opts = ["24VDC", "12VDC", "110VAC", "230VAC"];
+    let html = "<h3>" + t("plcSupply") + "</h3><div class='plc-pick-grid'>";
+    opts.forEach((s) => { html += "<button type='button' data-supply='" + s + "'" + (card.supply === s ? " class='primary'" : "") + ">" + s + "</button>"; });
+    html += "</div><div class='modal-actions'><button type='button' id='plcSheetClose'>" + t("close") + "</button></div>";
+    openPlcSheet(html);
+    $("plcSheetClose").onclick = closePlcSheet;
+    $("plcWireSheetBody").querySelectorAll("[data-supply]").forEach((b) => {
+      b.onclick = () => {
+        beginEdit();
+        card.supply = b.dataset.supply;
+        autosave();
+        closePlcSheet();
+        renderPlcWire();
+      };
+    });
+  }
+
+  function openPlcDevicePicker(addr) {
+    const found = plcFindTerminal(addr);
+    if (!found) return;
+    const meta = plcCardMeta(found.card.kind);
+    const list = meta.io === "in" ? PLC_IN_DEVICES : PLC_OUT_DEVICES;
+    let html = "<h3>" + addr + " · " + t("plcAssign") + "</h3><div class='plc-pick-grid'>";
+    list.forEach((kind) => {
+      html += "<button type='button' data-dev-kind='" + kind + "'>" + plcDeviceTitle(kind) + "</button>";
+    });
+    html += "<button type='button' data-dev-kind=''>" + t("plcClearTerm") + "</button>";
+    html += "</div>";
+    if (found.term.device) {
+      html += "<div class='modal-actions'><button type='button' id='plcRenameBtn'>" + t("plcRename") + "</button>";
+      html += "<button type='button' id='plcDevInfo'>" + t("plcExplain") + "</button></div>";
+      if (found.term.device.kind === "lamp") {
+        html += "<div class='plc-pick-grid'>";
+        Object.keys(LAMP_COLORS).forEach((c) => {
+          html += "<button type='button' data-lamp-color='" + c + "'>" + c + "</button>";
+        });
+        html += "</div>";
+      }
+    }
+    html += "<div class='modal-actions'><button type='button' id='plcSheetClose'>" + t("close") + "</button></div>";
+    openPlcSheet(html);
+    $("plcSheetClose").onclick = closePlcSheet;
+    $("plcWireSheetBody").querySelectorAll("[data-dev-kind]").forEach((b) => {
+      b.onclick = () => {
+        plcWireAssign(addr, b.dataset.devKind || null);
+        closePlcSheet();
+      };
+    });
+    if ($("plcRenameBtn")) $("plcRenameBtn").onclick = () => openPlcRename(addr);
+    if ($("plcDevInfo") && found.term.device) $("plcDevInfo").onclick = () => openPlcExplain("device", found.term.device.kind);
+    $("plcWireSheetBody").querySelectorAll("[data-lamp-color]").forEach((b) => {
+      b.onclick = () => {
+        if (!found.term.device) return;
+        beginEdit();
+        found.term.device.color = b.dataset.lampColor;
+        const tag = tagByName(found.term.device.tag);
+        if (tag) tag.color = b.dataset.lampColor;
+        autosave();
+        closePlcSheet();
+        renderPlcWire();
+      };
+    });
+  }
+
+  function plcWireAssign(addr, kind, tagName) {
+    const found = plcFindTerminal(addr);
+    if (!found) return;
+    beginEdit();
+    if (!kind) {
+      found.term.device = null;
+    } else {
+      const name = tagName || (found.term.device && found.term.device.tag) || addr;
+      const meta = plcCardMeta(found.card.kind);
+      const extra = meta.io === "in"
+        ? { phys: plcIsNcDevice(kind) ? "NC" : "NO", control: plcIsMomentary(kind) ? "momentary" : "switch" }
+        : { control: "lamp", device: kind === "motor" ? "motor" : kind === "solenoid" ? "valve" : kind === "buzzer" ? "buzzer" : kind === "coil" ? "relay" : "lamp" };
+      plcEnsureTag(name, extra);
+      found.term.device = { kind: kind, tag: name, color: "green", actuated: false, pressed: false };
+      plcSyncInputTags();
+    }
+    autosave();
+    renderPlcWire();
+    renderVars();
+    renderLadder();
+  }
+
+  function openPlcRename(addr) {
+    const found = plcFindTerminal(addr);
+    if (!found || !found.term.device) return;
+    openPlcSheet("<h3>" + t("plcRename") + "</h3><p>" + t("plcRenameHint") + "</p><input id='plcRenameInp' type='text' maxlength='24' value='" + found.term.device.tag.replace(/'/g, "") + "'><div class='modal-actions'><button type='button' class='primary' id='plcRenameOk'>" + t("ok") + "</button><button type='button' id='plcSheetClose'>" + t("close") + "</button></div>");
+    $("plcSheetClose").onclick = closePlcSheet;
+    $("plcRenameOk").onclick = () => {
+      const next = $("plcRenameInp").value;
+      const tag = tagByName(found.term.device.tag);
+      if (tag) {
+        const err = renameTag(tag, next);
+        if (err) { $("plcRenameInp").setCustomValidity(err); $("plcRenameInp").reportValidity(); return; }
+      }
+      found.term.device.tag = String(next || "").trim() || found.term.device.tag;
+      autosave();
+      closePlcSheet();
+      renderPlcWire();
+      renderAll();
+    };
+  }
+
+  function openPlcExplain(kind, id) {
+    const key = kind === "card" ? "plcHelp_" + id : "plcHelp_" + id;
+    openPlcSheet("<h3>" + (kind === "card" ? plcCardTitle(id) : plcDeviceTitle(id)) + "</h3><p>" + t(key) + "</p><p class='explain-alt'>" + (state.lang === "he" ? tEn(key) : tHe(key)) + "</p><div class='modal-actions'><button type='button' id='plcSheetClose'>" + t("close") + "</button></div>");
+    $("plcSheetClose").onclick = closePlcSheet;
+  }
+
+  function plcAssignedDevices() {
+    const out = [];
+    plcWireState().cards.forEach((card) => {
+      card.terminals.forEach((term) => {
+        if (term.device) out.push({ card: card, term: term, device: term.device, io: plcCardMeta(card.kind).io });
+      });
+    });
+    return out;
+  }
+
+  function openPlcGenerate() {
+    const devices = plcAssignedDevices();
+    let html = "<h3>" + t("plcGenLadder") + "</h3><p>" + t("plcGenHint") + "</p><div class='plc-pick-grid' id='plcGenPick'>";
+    devices.forEach((d) => {
+      html += "<button type='button' data-gen-tag='" + d.device.tag + "' data-io='" + d.io + "'>" + d.device.tag + " · " + d.term.addr + "</button>";
+    });
+    html += "</div><div class='plc-pick-grid'>";
+    ["direct", "seal", "and", "or"].forEach((p) => {
+      html += "<button type='button' data-gen-pat='" + p + "'>" + t("plcPat_" + p) + "</button>";
+    });
+    html += "</div><div class='modal-actions'><button type='button' class='primary' id='plcGenAppend'>" + t("plcAppend") + "</button><button type='button' id='plcGenReplace'>" + t("plcReplace") + "</button><button type='button' id='plcSheetClose'>" + t("close") + "</button></div>";
+    openPlcSheet(html);
+    const selected = {};
+    let pattern = "direct";
+    $("plcWireSheetBody").querySelectorAll("[data-gen-tag]").forEach((b) => {
+      b.onclick = () => {
+        const tag = b.dataset.genTag;
+        selected[tag] = !selected[tag];
+        b.classList.toggle("primary", !!selected[tag]);
+      };
+    });
+    $("plcWireSheetBody").querySelectorAll("[data-gen-pat]").forEach((b) => {
+      b.onclick = () => {
+        pattern = b.dataset.genPat;
+        $("plcWireSheetBody").querySelectorAll("[data-gen-pat]").forEach((x) => x.classList.toggle("primary", x === b));
+      };
+    });
+    $("plcSheetClose").onclick = closePlcSheet;
+    const run = (mode) => {
+      const tags = Object.keys(selected).filter((k) => selected[k]);
+      plcWireGenerate(tags.length ? tags : devices.map((d) => d.device.tag), pattern, mode);
+      closePlcSheet();
+    };
+    $("plcGenAppend").onclick = () => run("append");
+    $("plcGenReplace").onclick = () => {
+      openModal("<h2>" + t("plcReplace") + "</h2><p>" + t("plcReplaceAsk") + "</p><div class='modal-actions'><button type='button' class='primary' id='plcReplaceYes'>" + t("plcReplace") + "</button><button type='button' id='modalClose'>" + t("close") + "</button></div>");
+      $("modalClose").onclick = closeModal;
+      $("plcReplaceYes").onclick = () => { closeModal(); run("replace"); };
+    };
+  }
+
+  function plcContactForInput(tagName) {
+    const found = plcAssignedDevices().find((d) => d.device.tag === tagName && d.io === "in");
+    const nc = found && plcIsNcDevice(found.device.kind);
+    return { type: nc ? "NO" : "NO", ncPhysical: !!nc, tag: tagName };
+  }
+
+  function plcWireGenerate(tagNames, pattern, mode) {
+    const devices = plcAssignedDevices().filter((d) => tagNames.indexOf(d.device.tag) >= 0);
+    const inputs = devices.filter((d) => d.io === "in");
+    const outputs = devices.filter((d) => d.io === "out");
+    const rungs = [];
+    const commentNc = state.lang === "he"
+      ? "לחצן NC: במנוחה הכניסה פועלת. משתמשים במגע NO בסולם, כך שהשלב אמיתי עד שלוחצים עצור. / NC stop: at rest the input is ON. Use an NO contact so the rung stays true until Stop is pressed."
+      : "NC stop: at rest the input is ON. Use an NO contact so the rung stays true until Stop is pressed. / לחצן NC: במנוחה הכניסה פועלת. משתמשים במגע NO בסולם.";
+    if (pattern === "seal") {
+      const start = inputs.find((d) => !plcIsNcDevice(d.device.kind)) || inputs[0];
+      const stop = inputs.find((d) => d !== start) || inputs[1];
+      const out = outputs[0];
+      if (start && stop && out) {
+        const rung = makeRung([
+          { type: "BRANCH", legs: [[{ type: "NO", tag: start.device.tag }], [{ type: "NO", tag: out.device.tag }]] },
+          { type: "NO", tag: stop.device.tag },
+          { type: "OTE", tag: out.device.tag }
+        ].map((el) => el.type === "BRANCH" ? { id: uid("br"), type: "BRANCH", legs: el.legs.map((leg) => leg.map((x) => makeElem(x.type, { tag: x.tag }))) } : makeElem(el.type, { tag: el.tag })));
+        if (plcIsNcDevice(stop.device.kind)) rung.comment = commentNc;
+        rungs.push(rung);
+      }
+    } else if (pattern === "and" && inputs.length && outputs[0]) {
+      rungs.push(makeRung(inputs.map((d) => makeElem("NO", { tag: d.device.tag })).concat([makeElem("OTE", { tag: outputs[0].device.tag })])));
+    } else if (pattern === "or" && inputs.length && outputs[0]) {
+      const rung = makeRung([]);
+      rung.elements = [
+        { id: uid("br"), type: "BRANCH", legs: inputs.map((d) => [makeElem("NO", { tag: d.device.tag })]) },
+        makeElem("OTE", { tag: outputs[0].device.tag })
+      ];
+      rungs.push(rung);
+    } else {
+      const n = Math.min(inputs.length, Math.max(outputs.length, 1));
+      for (let i = 0; i < inputs.length; i++) {
+        const out = outputs[i] || outputs[0];
+        if (!out) break;
+        const rung = makeRung([makeElem("NO", { tag: inputs[i].device.tag }), makeElem("OTE", { tag: out.device.tag })]);
+        if (plcIsNcDevice(inputs[i].device.kind)) rung.comment = commentNc;
+        rungs.push(rung);
+      }
+    }
+    if (!rungs.length) return [];
+    beginEdit();
+    inputs.concat(outputs).forEach((d) => plcEnsureTag(d.device.tag));
+    if (mode === "replace") state.rungs = rungs;
+    else state.rungs = state.rungs.concat(rungs);
+    autosave();
+    renderAll();
+    return rungs;
+  }
+
+  function loadPlcWireTemplate(id) {
+    beginEdit();
+    state.plcWire = emptyPlcWire();
+    if (id === "motorSink") {
+      const inn = plcMakeCard("dcInSink", 4);
+      const out = plcMakeCard("relayOut", 4);
+      inn.terminals[0].device = { kind: "pbNo", tag: "Start", color: "green", actuated: false, pressed: false };
+      inn.terminals[1].device = { kind: "pbNc", tag: "Stop", color: "green", actuated: false, pressed: false };
+      out.terminals[0].device = { kind: "motor", tag: "Motor", color: "green", actuated: false, pressed: false };
+      plcEnsureTag("Start", { control: "momentary", phys: "NO" });
+      plcEnsureTag("Stop", { control: "momentary", phys: "NC" });
+      plcEnsureTag("Motor", { control: "lamp", device: "motor" });
+      state.plcWire.cards = [inn, out];
+      plcSyncInputTags();
+    } else if (id === "pnpLamp") {
+      const inn = plcMakeCard("dcInSink", 4);
+      const out = plcMakeCard("dcOutSink", 4);
+      inn.terminals[0].device = { kind: "pnp", tag: "Sensor1", color: "green", actuated: false, pressed: false };
+      out.terminals[0].device = { kind: "lamp", tag: "Light1", color: "amber", actuated: false, pressed: false };
+      plcEnsureTag("Sensor1", { control: "switch", phys: "NO" });
+      plcEnsureTag("Light1", { control: "lamp", device: "lamp", color: "amber" });
+      state.plcWire.cards = [inn, out];
+    } else if (id === "examAbc") {
+      const inn = plcMakeCard("dcInSink", 4);
+      const out = plcMakeCard("dcOutSink", 4);
+      inn.terminals[0].device = { kind: "pbNo", tag: "A", color: "green", actuated: false, pressed: false };
+      inn.terminals[1].device = { kind: "pbNo", tag: "B", color: "green", actuated: false, pressed: false };
+      inn.terminals[2].device = { kind: "pbNo", tag: "C", color: "green", actuated: false, pressed: false };
+      out.terminals[0].device = { kind: "lamp", tag: "F", color: "green", actuated: false, pressed: false };
+      ["A", "B", "C"].forEach((n) => plcEnsureTag(n, { control: "momentary", phys: "NO" }));
+      plcEnsureTag("F", { control: "lamp", device: "lamp" });
+      inn.terminals[0].addr = "I1";
+      inn.terminals[1].addr = "I2";
+      inn.terminals[2].addr = "I3";
+      out.terminals[0].addr = "Q1";
+      state.plcWire.cards = [inn, out];
+    }
+    autosave();
+    plcSyncInputTags();
+    renderAll();
+    if (plcWireOpen) renderPlcWire();
+  }
+
+  function openPlcTemplates() {
+    let html = "<h3>" + t("templates") + "</h3><div class='plc-pick-grid'>";
+    PLC_WIRE_TEMPLATES.forEach((tp) => {
+      html += "<button type='button' data-plc-tpl='" + tp.id + "'>" + tp.title[state.lang] + "</button>";
+    });
+    html += "</div><div class='modal-actions'><button type='button' id='plcSheetClose'>" + t("close") + "</button></div>";
+    openPlcSheet(html);
+    $("plcSheetClose").onclick = closePlcSheet;
+    $("plcWireSheetBody").querySelectorAll("[data-plc-tpl]").forEach((b) => {
+      b.onclick = () => { loadPlcWireTemplate(b.dataset.plcTpl); closePlcSheet(); };
+    });
+  }
+
+  function serializePlcWire() {
+    const wire = plcWireState();
+    return {
+      nextIn: wire.nextIn,
+      nextOut: wire.nextOut,
+      cards: wire.cards.map((card) => ({
+        id: card.id, kind: card.kind, points: card.points, supply: card.supply,
+        comConnected: !!card.comConnected, polarity: card.polarity === "reversed" ? "reversed" : "normal",
+        terminals: card.terminals.map((term) => ({
+          addr: term.addr,
+          device: term.device ? {
+            kind: term.device.kind, tag: term.device.tag, color: term.device.color || "green",
+            actuated: !!term.device.actuated, pressed: !!term.device.pressed, drive: term.device.drive || ""
+          } : null
+        }))
+      }))
+    };
+  }
+
+  function revivePlcWire(raw) {
+    if (!raw || !Array.isArray(raw.cards)) return emptyPlcWire();
+    const wire = emptyPlcWire();
+    wire.nextIn = Number(raw.nextIn) || 1;
+    wire.nextOut = Number(raw.nextOut) || 1;
+    raw.cards.forEach((card) => {
+      if (!card || !PLC_CARD_KINDS[card.kind]) return;
+      wire.cards.push({
+        id: card.id || uid("card"),
+        kind: card.kind,
+        points: card.points === 8 || card.points === 16 ? card.points : 4,
+        supply: card.supply || plcDefaultSupply(card.kind),
+        comConnected: card.comConnected !== false,
+        polarity: card.polarity === "reversed" ? "reversed" : "normal",
+        terminals: (card.terminals || []).map((term) => ({
+          addr: term.addr,
+          device: term.device && term.device.kind ? {
+            kind: term.device.kind, tag: term.device.tag || term.addr, color: term.device.color || "green",
+            actuated: !!term.device.actuated, pressed: !!term.device.pressed, drive: term.device.drive || ""
+          } : null
+        }))
+      });
+    });
+    return wire;
+  }
+
+  function bindPlcWireUi() {
+    if ($("btnPlcWire")) $("btnPlcWire").onclick = () => openPlcWire();
+    if ($("plcWireClose")) $("plcWireClose").onclick = closePlcWire;
+    if ($("btnPlcWireFit")) $("btnPlcWireFit").onclick = () => fitPlcWireView(true);
+    if ($("btnPlcWireZoomIn")) $("btnPlcWireZoomIn").onclick = () => zoomPlcWire(1.2);
+    if ($("btnPlcWireZoomOut")) $("btnPlcWireZoomOut").onclick = () => zoomPlcWire(1 / 1.2);
+    if ($("btnPlcWireAdd")) $("btnPlcWireAdd").onclick = openPlcAddCard;
+    if ($("btnPlcWireGen")) $("btnPlcWireGen").onclick = openPlcGenerate;
+    if ($("btnPlcWireTpl")) $("btnPlcWireTpl").onclick = openPlcTemplates;
+    if ($("plcWireSheet")) $("plcWireSheet").addEventListener("click", (ev) => { if (ev.target.id === "plcWireSheet") closePlcSheet(); });
+  }
 
   /* ------------------------------------------------------------------ */
   /* Public test API                                                     */
@@ -9688,7 +10841,16 @@ html.standalone .app, body.standalone .app {
     setScanSpeed,
     openInstallGuide,
     checkForUpdates,
-    explainCircuit: renderExplain
+    explainCircuit: renderExplain,
+    openPlcWire,
+    closePlcWire,
+    plcWireAddCard,
+    plcWireRemoveCard,
+    plcWireAssign,
+    plcValidate,
+    plcWireGenerate,
+    loadPlcWireTemplate,
+    plcWireState
   };
 
   /* ------------------------------------------------------------------ */
