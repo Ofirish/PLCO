@@ -1489,6 +1489,14 @@ html.standalone .app, body.standalone .app {
 .plc-card-svg text { font-family: inherit; font-weight: 800; }
 .plc-wire.hot, .plc-wire-stage .plc-wire.hot { stroke-dasharray: 10 8; animation: plcFlow 0.8s linear infinite; }
 @keyframes plcFlow { to { stroke-dashoffset: -36; } }
+#btnBackWiring {
+  position: fixed; z-index: 76; inset-inline-start: 12px; bottom: 64px;
+  min-height: 48px; font-size: 1.15rem; font-weight: 800;
+}
+#btnBackWiring[hidden] { display: none !important; }
+.plc-pin-hit { cursor: pointer; }
+.plc-junc { cursor: pointer; }
+.plc-wire-stage.wire-edit .plc-hit { pointer-events: none; }
 .plc-wire-diag {
   max-height: 18vh; overflow: auto; padding: 8px 12px;
   border-top: 2px solid var(--line-dim); font-size: 1.05rem;
@@ -1525,7 +1533,7 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
 <div class="app">
   <header class="app-header">
     <h1 id="appTitle">PLCO</h1>
-    <button type="button" class="app-version" id="appVersion" title="בדוק עדכונים" aria-label="בדוק עדכונים">v1.15.1</button>
+    <button type="button" class="app-version" id="appVersion" title="בדוק עדכונים" aria-label="בדוק עדכונים">v1.15.2</button>
     <div class="header-actions" id="headerActions">
       <button type="button" id="btnRun" class="run-btn primary">Run</button>
       <button type="button" id="btnStep">Step</button>
@@ -1699,6 +1707,8 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     <button type="button" id="btnPlcWireAdd">הוסף כרטיס</button>
     <button type="button" id="btnPlcWireTpl">תבניות</button>
     <button type="button" id="btnPlcWireGen">צור סולם</button>
+    <button type="button" id="btnPlcWireProg">תכנת PLC</button>
+    <button type="button" id="btnPlcWireJunc">צומת</button>
     <button type="button" id="btnPlcWireFit">התאם</button>
     <button type="button" id="btnPlcWireZoomOut" aria-label="הקטן">−</button>
     <button type="button" id="btnPlcWireZoomIn" aria-label="הגדל">+</button>
@@ -1711,6 +1721,7 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
 <div class="plc-sheet" id="plcWireSheet" hidden>
   <div class="plc-sheet-body" id="plcWireSheetBody"></div>
 </div>
+<button type="button" id="btnBackWiring" hidden>חזרה לחיווט</button>
 <div class="help-hint" id="helpHint" hidden>
   <p id="helpHintText">New here? Open Help for a quick start.</p>
   <button type="button" id="btnHelpHintOpen">Help</button>
@@ -1794,7 +1805,7 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
   /* Constants and helpers                                               */
   /* ------------------------------------------------------------------ */
   const STORAGE_KEY = "plco.design.v1";
-  const APP_VERSION = "v1.15.1";
+  const APP_VERSION = "v1.15.2";
   const HELP_HINT_KEY = "plco.helpHintSeen";
   const LIST_KEY = "plco.elemListOpen";
   const PALETTE_KEY = "plco.paletteOpen";
@@ -2103,6 +2114,18 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
       plcHelp_lamp: "A stack light or lamp turns on with the output. DC lamps must follow polarity.",
       plcHelp_buzzer: "A buzzer sounds while the output is ON.",
       plcHelp_motor: "The PLC output drives a contactor coil. The contactor then switches the motor power.",
+      plcProgram: "Program PLC",
+      plcBackWiring: "Back to wiring",
+      plcJunction: "Junction",
+      plcCpuTitle: "PLC CPU / Power",
+      plcRun: "RUN", plcStop: "STOP", plcFault: "FAULT",
+      plcHelp_cpu: "The CPU power card feeds the PLC. 24VDC uses L+ and M. AC uses L, N, and PE. If power is missing, reversed, or the wrong voltage, the PLC faults: RUN goes off, the ladder does not scan, and outputs stay off.",
+      plcHelp_junction: "A junction is a filled node where one wire fans out to several terminals. In Edit Mode, tap Junction, then tap the canvas to place a node. Tap one pin or junction, then another, to draw a wire.",
+      plcHelp_net: "A net is every pin joined by wires and closed devices. Simulation follows these nets: current flows only on a closed path from + to −, or from L to N.",
+      plcErr_cpuPower: "The PLC CPU has no valid power. Check L+/M or L/N, polarity, and voltage. RUN is off and the ladder does not scan.",
+      plcErr_short: "Short circuit: + and −, or L and N, are connected with no load.",
+      plcErr_open: "Open circuit: this device is not on a complete path back to the supply.",
+      plcProgHint: "Program PLC opens the ladder with the wired I/O tags. Generate ladder builds rungs from a chosen pattern.",
     },
     he: {
       title: "PLCO",
@@ -2390,6 +2413,18 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
       plcHelp_lamp: "נורת מגדל או מנורה נדלקת עם היציאה. מנורות DC חייבות לשמור על קוטביות.",
       plcHelp_buzzer: "הזמזם מצפצף כל עוד היציאה פועלת.",
       plcHelp_motor: "יציאת הבקר מפעילה סליל מגען. המגען ממתג את הזנת המנוע.",
+      plcProgram: "תכנת PLC",
+      plcBackWiring: "חזרה לחיווט",
+      plcJunction: "צומת",
+      plcCpuTitle: "מעבד / ספק PLC",
+      plcRun: "RUN", plcStop: "STOP", plcFault: "FAULT",
+      plcHelp_cpu: "כרטיס הספק של המעבד מזין את הבקר. ב־24VDC המהדקים הם L+ ו־M. ב־AC המהדקים הם L, N ו־PE. אם החשמל חסר, הפוך או במתח שגוי, הבקר בתקלה: RUN כבוי, הסולם לא נסרק והיציאות כבויות.",
+      plcHelp_junction: "צומת הוא נקודה מלאה שבה חוט אחד מתפצל לכמה מהדקים. במצב עריכה הקישו צומת ואז הקישו על המשטח. הקישו פין או צומת ואז פין אחר כדי לשרטט חוט.",
+      plcHelp_net: "רשת היא כל הפיןים שמחוברים בחוטים ובהתקנים סגורים. הסימולציה עוקבת אחרי הרשתות: זרם זורם רק במסלול סגור מ־+ ל־− או מ־L ל־N.",
+      plcErr_cpuPower: "למעבד הבקר אין הזנה תקינה. בדקו L+/M או L/N, קוטביות ומתח. RUN כבוי והסולם לא נסרק.",
+      plcErr_short: "קצר: + ו־−, או L ו־N, מחוברים בלי עומס.",
+      plcErr_open: "מעגל פתוח: ההתקן אינו על מסלול שלם חזרה לספק.",
+      plcProgHint: "תכנת PLC פותח את הסולם עם תגי הכניסות והיציאות המחווטים. צור סולם בונה שלבים לפי תבנית שנבחרה.",
     }
   };
 
@@ -3005,6 +3040,11 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
 
   function scanOnce(dt) {
     const t0 = performance.now();
+    if (plcWiringActive() && !plcCpuPowered()) {
+      plcForceOutputsOff();
+      state.scanMs = Math.max(1, Math.round(performance.now() - t0)) || SCAN_MS;
+      return;
+    }
     applyForces();
     updateLevelSensors();
     scanProgram(dt);
@@ -4852,6 +4892,7 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     renderPaletteChrome();
     renderLadder();
     renderInspector();
+    if (plcWireOpen) renderPlcWire();
   }
   function renderPalette() {
     hideTip();
@@ -8468,6 +8509,14 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
       en: ["PLC Wiring", "Opens a full-screen rack where you add I/O cards, wire field devices, check sinking and sourcing, and generate ladder from the terminals."],
       he: ["חיווט PLC", "פותח מסגרת במסך מלא שבה מוסיפים כרטיסי כניסות ויציאות, מחברים התקני שדה, בודקים שקיעה והספקה, ויוצרים סולם מהמהדקים."]
     },
+    btnPlcWireProg: {
+      en: ["Program PLC", "Opens the ladder editor with the wired I/O tags already in Variables. Use Back to wiring to return to the rack."],
+      he: ["תכנת PLC", "פותח את עורך הסולם עם תגי הכניסות והיציאות המחווטים בלוח המשתנים. חזרה לחיווט מחזירה למסגרת."]
+    },
+    btnPlcWireGen: {
+      en: ["Generate ladder", "Builds ladder rungs from selected wired devices and a logic pattern such as direct, seal-in, AND, or OR."],
+      he: ["צור סולם", "בונה שלבי סולם מהתקנים מחווטים שנבחרו ומתבנית לוגיקה כמו ישיר, החזקה עצמית, וגם או או."]
+    },
     btnMenuSt: {
       en: ["Structured Text", "Translates the ladder into IEC 61131-3 Structured Text with IF / END_IF. It helps connect the drawing to the written PLC language."],
       he: ["טקסט מובנה", "מתרגם את הסולם לטקסט מובנה של IEC 61131-3 עם IF / END_IF. כך מחברים בין התרשים לשפת הכתיבה של הבקר."]
@@ -9897,11 +9946,28 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
   let plcWirePick = null;
 
   function emptyPlcWire() {
-    return { cards: [], nextIn: 1, nextOut: 1 };
+    return {
+      cards: [], nextIn: 1, nextOut: 1,
+      cpu: { supply: "24VDC", connected: true, polarity: "normal" },
+      junctions: [], wires: [], customWire: false
+    };
   }
   function plcWireState() {
     if (!state.plcWire || !Array.isArray(state.plcWire.cards)) state.plcWire = emptyPlcWire();
+    if (!state.plcWire.cpu) state.plcWire.cpu = { supply: "24VDC", connected: true, polarity: "normal" };
+    if (!Array.isArray(state.plcWire.junctions)) state.plcWire.junctions = [];
+    if (!Array.isArray(state.plcWire.wires)) state.plcWire.wires = [];
     return state.plcWire;
+  }
+  function plcCpuPowered() {
+    const cpu = plcWireState().cpu;
+    if (!cpu || cpu.connected === false) return false;
+    if (cpu.polarity === "reversed") return false;
+    return cpu.supply === "24VDC" || cpu.supply === "12VDC" || cpu.supply === "110VAC" || cpu.supply === "230VAC";
+  }
+  function plcWiringActive() {
+    const wire = state.plcWire;
+    return !!(wire && ((wire.cards && wire.cards.length) || (wire.cpu && wire.cpu.connected === false) || wire.customWire));
   }
   function plcCardMeta(kind) { return PLC_CARD_KINDS[kind] || PLC_CARD_KINDS.dcInSink; }
   function plcDefaultSupply(kind) {
@@ -9991,12 +10057,96 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
           phys: plcIsNcDevice(term.device.kind) ? "NC" : "NO",
           control: plcIsMomentary(term.device.kind) ? "momentary" : "switch"
         });
-        const next = plcInputTagValue(term.device);
+        const analysis = plcAnalyze();
+        const next = !!(plcDeviceClosed(term.device) && analysis.live[card.id + ":" + term.addr]);
         tag.value = next;
         tag.pressed = plcIsNcDevice(term.device.kind) ? !next : next;
         tag.phys = plcIsNcDevice(term.device.kind) ? "NC" : "NO";
       });
     });
+  }
+
+  function plcForceOutputsOff() {
+    state.tags.forEach((tg) => {
+      if (tg.type === "BOOL" && isOutputTag(tg)) tg.value = false;
+    });
+  }
+
+  function plcPin(id) { return id; }
+  function plcAutoWires() {
+    const wire = plcWireState();
+    const wires = [];
+    const add = (a, b) => wires.push({ id: uid("w"), a: a, b: b, auto: true });
+    add("PS+", "CPU+");
+    add("PS-", "CPU-");
+    wire.cards.forEach((card) => {
+      const meta = plcCardMeta(card.kind);
+      const com = card.id + ":COM";
+      if (meta.com !== "none" && card.comConnected) {
+        if (card.kind === "dcInSource" || card.kind === "dcOutSink") add(com, "PS+");
+        else add(com, "PS-");
+      }
+      card.terminals.forEach((term) => {
+        if (!term.device) return;
+        const a = card.id + ":devA:" + term.addr;
+        const b = card.id + ":devB:" + term.addr;
+        const pin = card.id + ":" + term.addr;
+        add(pin, a);
+        if (meta.io === "in") {
+          if (card.kind === "dcInSource") add(b, "PS-");
+          else add(b, "PS+");
+        } else if (card.kind === "dcOutSource") add(b, "PS-");
+        else add(b, "PS-");
+        if (meta.io === "out" && card.kind === "dcOutSink") add(com, "PS+");
+      });
+    });
+    return wires;
+  }
+  function plcEnsureAutoWires() {
+    const wire = plcWireState();
+    if (wire.customWire) return;
+    wire.wires = plcAutoWires();
+  }
+  function plcDeviceConducts(card, term) {
+    if (!term.device) return false;
+    if (plcCardMeta(card.kind).io === "in") return plcDeviceClosed(term.device);
+    const tag = tagByName(term.device.tag);
+    return !!(tag && plantOutputOn(tag) && plcCpuPowered());
+  }
+  function plcAnalyze() {
+    plcEnsureAutoWires();
+    const wire = plcWireState();
+    const parent = {};
+    const find = (x) => { if (!parent[x]) parent[x] = x; return parent[x] === x ? x : (parent[x] = find(parent[x])); };
+    const union = (a, b) => { a = find(a); b = find(b); if (a !== b) parent[b] = a; };
+    wire.wires.forEach((w) => union(w.a, w.b));
+    const wireOnlyPlus = find("PS+");
+    const wireOnlyMinus = find("PS-");
+    const shorted = wireOnlyPlus === wireOnlyMinus;
+    wire.cards.forEach((card) => {
+      card.terminals.forEach((term) => {
+        if (plcDeviceConducts(card, term)) union(card.id + ":devA:" + term.addr, card.id + ":devB:" + term.addr);
+      });
+    });
+    const live = {};
+    wire.cards.forEach((card) => {
+      const meta = plcCardMeta(card.kind);
+      card.terminals.forEach((term) => {
+        if (!term.device) { live[card.id + ":" + term.addr] = false; return; }
+        const conducts = plcDeviceConducts(card, term);
+        const termNet = find(card.id + ":" + term.addr);
+        const devA = find(card.id + ":devA:" + term.addr);
+        const devB = find(card.id + ":devB:" + term.addr);
+        const comNet = meta.com === "none" ? find("PS-") : find(card.id + ":COM");
+        const plus = find("PS+");
+        const minus = find("PS-");
+        const linked = termNet === devA;
+        const hasPlus = termNet === plus || devB === plus || comNet === plus;
+        const hasMinus = termNet === minus || devB === minus || comNet === minus;
+        live[card.id + ":" + term.addr] = !!(plcCpuPowered() && conducts && linked && hasPlus && hasMinus && !shorted);
+      });
+    });
+    return { shorted: shorted, live: live, powered: plcCpuPowered() };
   }
 
   function plcValidate() {
@@ -10010,6 +10160,13 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
         en: tEn("plcErr_" + code).replace("{x}", extra || "")
       });
     };
+    const analysis = plcAnalyze();
+    if (!analysis.powered) {
+      issues.push({ cardId: "cpu", addr: "CPU", code: "cpuPower", he: tHe("plcErr_cpuPower"), en: tEn("plcErr_cpuPower") });
+    }
+    if (analysis.shorted) {
+      issues.push({ cardId: "cpu", addr: "", code: "short", he: tHe("plcErr_short"), en: tEn("plcErr_short") });
+    }
     plcWireState().cards.forEach((card) => {
       const meta = plcCardMeta(card.kind);
       const sp = card.supply;
@@ -10141,15 +10298,18 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     svg += plcLoopPath(false, "M " + plusBus + " " + busTop + " H " + returnX);
     svg += plcLoopPath(false, "M " + minusBus + " " + busBot + " H " + returnX);
     svg += plcLoopPath(false, "M " + returnX + " " + busTop + " V " + busBot);
-    svg += "<text x='" + plusBus + "' y='" + (busTop - 8) + "' text-anchor='middle' fill='" + ink + "' font-size='16'>" + (ac ? "L" : "+") + "</text>";
-    svg += "<text x='" + minusBus + "' y='" + (busTop - 8) + "' text-anchor='middle' fill='" + ink + "' font-size='16'>" + (ac ? "N" : "−") + "</text>";
+    svg += "<text class='plc-pole' x='" + plusBus + "' y='" + (busTop - 10) + "' text-anchor='middle' fill='" + ink + "' font-size='22'>" + (ac ? "L" : "+") + "</text>";
+    svg += "<text class='plc-pole' x='" + minusBus + "' y='" + (busTop - 10) + "' text-anchor='middle' fill='" + ink + "' font-size='22'>" + (ac ? "N" : "−") + "</text>";
+    svg += "<text class='plc-pole' x='108' y='" + (supplyY - 36) + "' fill='" + ink + "' font-size='22'>" + (ac ? "L" : "+") + "</text>";
+    svg += "<text class='plc-pole' x='108' y='" + (supplyY + 48) + "' fill='" + ink + "' font-size='22'>" + (ac ? "N" : "−") + "</text>";
     const comY = top + card.points * rowH + 18;
     const deviceRail = (sinkIn || sinkOut || card.kind === "relayOut" || card.kind === "acIn" || card.kind === "acOut") ? plusBus : minusBus;
     const comRail = (sinkIn || sourceOut || card.kind === "acIn" || card.kind === "acOut") ? minusBus : plusBus;
     if (meta.com !== "none") {
       const comLabel = meta.com === "minus" ? "COM −" : meta.com === "plus" ? "COM +" : meta.com === "plusV" ? "+V" : meta.com === "com" ? "COM" : "COM ~";
       svg += "<g class='plc-com' data-plc-com='" + card.id + "'>";
-      svg += "<circle cx='" + screwX + "' cy='" + comY + "' r='14' fill='" + (card.comConnected ? stroke : "var(--bg)") + "' stroke='" + stroke + "' stroke-width='3'/>";
+      svg += "<circle class='plc-pin-hit' data-plc-pin='" + card.id + ":COM' cx='" + screwX + "' cy='" + comY + "' r='14' fill='" + (card.comConnected ? stroke : "var(--bg)") + "' stroke='" + stroke + "' stroke-width='3'/>";
+      svg += "<circle class='plc-pin-hit' data-plc-pin='" + card.id + ":COM' cx='" + screwX + "' cy='" + comY + "' r='22' fill='transparent'/>";
       svg += "<text class='plc-label-term' x='" + (screwX + 24) + "' y='" + (comY + 7) + "' fill='" + ink + "' font-size='20'>" + comLabel + (card.comConnected ? "" : " · " + t("plcOpen")) + "</text>";
       if (card.comConnected) svg += plcLoopPath(false, "M " + (screwX - 14) + " " + comY + " H " + comRail);
       svg += "</g>";
@@ -10162,17 +10322,19 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
       const issuesHere = plcTermHasError(card, term, issues);
       const tag = term.device && tagByName(term.device.tag);
       let live = false;
-      if (meta.io === "in") live = !!(term.device && plcDeviceClosed(term.device) && card.comConnected && !issuesHere && !cardErr);
-      else live = !!(tag && plantOutputOn(tag) && (card.comConnected || meta.com === "none") && !issuesHere && !cardErr);
+      live = !!(term.device && plcAnalyze().live[card.id + ":" + term.addr] && !issuesHere);
       const led = live ? hot : dim;
       svg += "<g class='plc-term' data-plc-term='" + term.addr + "' data-card='" + card.id + "'>";
       svg += "<circle class='plc-led" + (live ? " on" : "") + "' cx='" + (screwX - 78) + "' cy='" + wireY + "' r='9' fill='" + (live ? hot : "var(--bg2)") + "' stroke='" + led + "' stroke-width='2'/>";
       svg += "<text class='plc-label-term' x='" + (screwX - 22) + "' y='" + (wireY + 7) + "' text-anchor='end' fill='" + ink + "' font-size='20'>" + term.addr + "</text>";
-      svg += "<circle cx='" + screwX + "' cy='" + wireY + "' r='14' fill='var(--bg2)' stroke='" + (issuesHere ? "var(--bad)" : stroke) + "' stroke-width='3'/>";
+      svg += "<circle class='plc-pin-hit' data-plc-pin='" + card.id + ":" + term.addr + "' cx='" + screwX + "' cy='" + wireY + "' r='14' fill='var(--bg2)' stroke='" + (issuesHere ? "var(--bad)" : stroke) + "' stroke-width='3'/>";
       svg += "<circle cx='" + screwX + "' cy='" + wireY + "' r='4' fill='" + stroke + "'/>";
+      svg += "<circle class='plc-pin-hit' data-plc-pin='" + card.id + ":" + term.addr + "' cx='" + screwX + "' cy='" + wireY + "' r='22' fill='transparent'/>";
       if (term.device) {
         svg += plcLoopPath(live, "M " + (screwX + 14) + " " + wireY + " H " + deviceX);
         svg += drawPlcDevice(term.device, deviceX, y, live);
+        svg += "<circle class='plc-pin-hit' data-plc-pin='" + card.id + ":devA:" + term.addr + "' cx='" + deviceX + "' cy='" + wireY + "' r='22' fill='transparent'/>";
+        svg += "<circle class='plc-pin-hit' data-plc-pin='" + card.id + ":devB:" + term.addr + "' cx='" + (deviceX + 64) + "' cy='" + wireY + "' r='22' fill='transparent'/>";
         svg += plcLoopPath(live, "M " + (deviceX + 64) + " " + wireY + " H " + returnX + " V " + (deviceRail === plusBus ? busTop : busBot) + " H " + deviceRail);
         svg += "<rect class='plc-hit' data-plc-act='" + term.addr + "' x='" + (deviceX - 6) + "' y='" + (y + 2) + "' width='220' height='92' fill='transparent'/>";
       } else {
@@ -10188,6 +10350,52 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     return svg;
   }
 
+  function renderPlcCpuSvg() {
+    const cpu = plcWireState().cpu;
+    const ac = plcSupplyPower(cpu.supply) === "ac";
+    const powered = plcCpuPowered();
+    const run = powered && state.running;
+    const stop = powered && !state.running;
+    const fault = !powered;
+    const ink = "var(--ink)";
+    const stroke = plcWireStroke();
+    const hot = plcHotStroke();
+    const width = 980, height = 280;
+    let svg = "<svg class='plc-cpu-svg' width='" + width + "' height='" + height + "' viewBox='0 0 " + width + " " + height + "' role='img' aria-label='" + t("plcCpuTitle") + "'>";
+    svg += "<rect x='8' y='8' width='964' height='264' rx='14' fill='var(--bg)' stroke='" + (fault ? "var(--bad)" : stroke) + "' stroke-width='3'/>";
+    svg += "<text class='plc-label-title' x='24' y='42' fill='" + ink + "' font-size='24'>" + t("plcCpuTitle") + "</text>";
+    svg += "<text class='plc-label-cap' x='24' y='70' fill='" + ink + "' font-size='18'>" + cpu.supply + "</text>";
+    [["RUN", run, 220], ["STOP", stop, 340], ["FAULT", fault, 470]].forEach((led) => {
+      svg += "<circle class='plc-cpu-led" + (led[1] ? " on" : "") + "' data-cpu-led='" + led[0] + "' cx='" + led[2] + "' cy='48' r='14' fill='" + (led[1] ? hot : "var(--bg2)") + "' stroke='" + stroke + "' stroke-width='3'/>";
+      svg += "<text x='" + (led[2] + 24) + "' y='55' fill='" + ink + "' font-size='20'>" + led[0] + "</text>";
+    });
+    svg += "<g class='plc-supply' data-plc-cpu-supply='1'>";
+    svg += "<circle class='plc-supply-sym' cx='80' cy='160' r='32' fill='var(--bg2)' stroke='" + stroke + "' stroke-width='3'/>";
+    svg += "<text x='80' y='167' text-anchor='middle' fill='" + ink + "' font-size='20'>" + (ac ? "~" : "DC") + "</text>";
+    svg += "<text class='plc-pole' x='80' y='112' text-anchor='middle' fill='" + ink + "' font-size='24'>" + (ac ? "L" : "+") + "</text>";
+    svg += "<text class='plc-pole' x='80' y='214' text-anchor='middle' fill='" + ink + "' font-size='24'>" + (ac ? "N" : "−") + "</text>";
+    svg += "</g>";
+    const plusName = ac ? "L" : "L+";
+    const minusName = ac ? "N" : "M";
+    svg += plcLoopPath(powered, "M 80 128 V 96 H 620");
+    svg += plcLoopPath(powered, "M 80 192 V 236 H 620");
+    svg += "<circle class='plc-pin-hit' data-plc-pin='CPU+' cx='640' cy='96' r='16' fill='var(--bg2)' stroke='" + stroke + "' stroke-width='3'/>";
+    svg += "<circle class='plc-pin-hit' data-plc-pin='CPU+' cx='640' cy='96' r='22' fill='transparent'/>";
+    svg += "<text class='plc-label-term' x='668' y='103' fill='" + ink + "' font-size='22'>" + plusName + "</text>";
+    svg += "<circle class='plc-pin-hit' data-plc-pin='CPU-' cx='640' cy='236' r='16' fill='var(--bg2)' stroke='" + stroke + "' stroke-width='3'/>";
+    svg += "<circle class='plc-pin-hit' data-plc-pin='CPU-' cx='640' cy='236' r='22' fill='transparent'/>";
+    svg += "<text class='plc-label-term' x='668' y='243' fill='" + ink + "' font-size='22'>" + minusName + "</text>";
+    if (ac) {
+      svg += "<circle class='plc-pin-hit' data-plc-pin='CPUPE' cx='800' cy='166' r='16' fill='var(--bg2)' stroke='" + stroke + "' stroke-width='3'/>";
+      svg += "<text class='plc-label-term' x='828' y='173' fill='" + ink + "' font-size='22'>PE</text>";
+    }
+    svg += "<circle class='plc-pin-hit' data-plc-pin='PS+' cx='80' cy='96' r='22' fill='transparent'/>";
+    svg += "<circle class='plc-pin-hit' data-plc-pin='PS-' cx='80' cy='236' r='22' fill='transparent'/>";
+    if (!cpu.connected) svg += "<text x='300' y='170' fill='var(--bad)' font-size='22'>" + t("plcOpen") + "</text>";
+    svg += "</svg>";
+    return svg;
+  }
+
   function renderPlcWireChrome() {
     if ($("plcWireTitle")) $("plcWireTitle").textContent = t("plcWiring");
     if ($("plcWireClose")) $("plcWireClose").textContent = t("close");
@@ -10195,6 +10403,9 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     if ($("btnPlcWireAdd")) $("btnPlcWireAdd").textContent = t("plcAddCard");
     if ($("btnPlcWireGen")) $("btnPlcWireGen").textContent = t("plcGenLadder");
     if ($("btnPlcWireTpl")) $("btnPlcWireTpl").textContent = t("templates");
+    if ($("btnPlcWireProg")) $("btnPlcWireProg").textContent = t("plcProgram");
+    if ($("btnPlcWireJunc")) $("btnPlcWireJunc").textContent = t("plcJunction");
+    if ($("btnBackWiring")) $("btnBackWiring").textContent = t("plcBackWiring");
   }
 
   function applyPlcWireTransform(animate) {
@@ -10286,9 +10497,19 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
   function renderPlcWire() {
     if (!plcWireOpen || !$("plcWirePanel")) return;
     renderPlcWireChrome();
+    plcSyncInputTags();
     const issues = plcValidate();
     const cards = plcWireState().cards;
-    let html = "";
+    plcEnsureAutoWires();
+    let html = "<article class='plc-card plc-cpu' data-card-id='cpu'>";
+    html += "<div class='plc-card-bar'>";
+    html += "<button type='button' class='info-badge' id='plcCpuInfo' aria-label='" + t("plcExplain") + "'>i</button>";
+    html += "<button type='button' id='plcCpuSupply'>" + plcWireState().cpu.supply + "</button>";
+    html += "<button type='button' id='plcCpuPower'>" + (plcWireState().cpu.connected ? t("on") : t("off")) + "</button>";
+    html += "<button type='button' id='plcCpuPolarity'>" + t("plcPolarity") + "</button>";
+    html += "</div>";
+    html += renderPlcCpuSvg();
+    html += "</article>";
     if (!cards.length) html += "<p class='plc-empty'>" + t("plcEmpty") + "</p>";
     cards.forEach((card) => {
       html += "<article class='plc-card' data-card-id='" + card.id + "'>";
@@ -10305,6 +10526,8 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
       html += "</article>";
     });
     $("plcWireStage").innerHTML = html;
+    $("plcWireStage").classList.toggle("wire-edit", !!state.editMode);
+    plcDrawUserGraph();
     const diag = $("plcWireDiag");
     if (!issues.length) diag.innerHTML = "<p class='plc-ok'>" + t("plcDiagOk") + "</p>";
     else {
@@ -10367,8 +10590,48 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
         renderPlcWire();
       });
     });
+    if ($("plcCpuInfo")) $("plcCpuInfo").onclick = () => openPlcExplain("card", "cpu");
+    if ($("plcCpuSupply")) $("plcCpuSupply").onclick = () => {
+      const order = ["24VDC", "12VDC", "110VAC", "230VAC"];
+      const cpu = plcWireState().cpu;
+      beginEdit();
+      cpu.supply = order[(order.indexOf(cpu.supply) + 1) % order.length];
+      autosave();
+      renderPlcWire();
+    };
+    if ($("plcCpuPower")) $("plcCpuPower").onclick = () => {
+      beginEdit();
+      plcWireState().cpu.connected = !plcWireState().cpu.connected;
+      if (!plcCpuPowered()) plcForceOutputsOff();
+      autosave();
+      renderPlcWire();
+    };
+    if ($("plcCpuPolarity")) $("plcCpuPolarity").onclick = () => {
+      beginEdit();
+      const cpu = plcWireState().cpu;
+      cpu.polarity = cpu.polarity === "reversed" ? "normal" : "reversed";
+      if (!plcCpuPowered()) plcForceOutputsOff();
+      autosave();
+      renderPlcWire();
+    };
+    $("plcWireStage").querySelectorAll("[data-plc-pin]").forEach((g) => {
+      g.addEventListener("click", (ev) => {
+        if (!state.editMode) return;
+        ev.stopPropagation();
+        plcTapPin(g.getAttribute("data-plc-pin"));
+      });
+    });
+    $("plcWireView").onclick = (ev) => {
+      if (!state.editMode || plcWireTool !== "junction") return;
+      if (ev.target.closest && ev.target.closest("button, [data-plc-pin], .plc-junc")) return;
+      const stage = $("plcWireStage");
+      const sr = stage.getBoundingClientRect();
+      const scale = plcWireView.scale || 1;
+      plcPlaceJunction((ev.clientX - sr.left) / scale, (ev.clientY - sr.top) / scale);
+    };
     $("plcWireStage").querySelectorAll("[data-plc-term]").forEach((g) => {
       g.addEventListener("click", (ev) => {
+        if (state.editMode) return;
         if (ev.target.closest && ev.target.closest("[data-plc-act]")) return;
         openPlcDevicePicker(g.getAttribute("data-plc-term"));
       });
@@ -10548,6 +10811,7 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
         : { control: "lamp", device: kind === "motor" ? "motor" : kind === "solenoid" ? "valve" : kind === "buzzer" ? "buzzer" : kind === "coil" ? "relay" : "lamp" };
       plcEnsureTag(name, extra);
       found.term.device = { kind: kind, tag: name, color: "green", actuated: false, pressed: false };
+      if (!plcWireState().customWire) plcWireState().wires = plcAutoWires();
       plcSyncInputTags();
     }
     autosave();
@@ -10578,7 +10842,8 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
 
   function openPlcExplain(kind, id) {
     const key = kind === "card" ? "plcHelp_" + id : "plcHelp_" + id;
-    openPlcSheet("<h3>" + (kind === "card" ? plcCardTitle(id) : plcDeviceTitle(id)) + "</h3><p>" + t(key) + "</p><p class='explain-alt'>" + (state.lang === "he" ? tEn(key) : tHe(key)) + "</p><div class='modal-actions'><button type='button' id='plcSheetClose'>" + t("close") + "</button></div>");
+    const title = id === "cpu" ? t("plcCpuTitle") : (kind === "card" ? plcCardTitle(id) : plcDeviceTitle(id));
+    openPlcSheet("<h3>" + title + "</h3><p>" + t(key) + "</p><p class='explain-alt'>" + (state.lang === "he" ? tEn(key) : tHe(key)) + "</p><p>" + t("plcHelp_net") + "</p><div class='modal-actions'><button type='button' id='plcSheetClose'>" + t("close") + "</button></div>");
     $("plcSheetClose").onclick = closePlcSheet;
   }
 
@@ -10692,6 +10957,7 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
   function loadPlcWireTemplate(id) {
     beginEdit();
     state.plcWire = emptyPlcWire();
+    state.plcWire.cpu = { supply: "24VDC", connected: true, polarity: "normal" };
     if (id === "motorSink") {
       const inn = plcMakeCard("dcInSink", 4);
       const out = plcMakeCard("relayOut", 4);
@@ -10750,6 +11016,10 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     return {
       nextIn: wire.nextIn,
       nextOut: wire.nextOut,
+      cpu: { supply: wire.cpu.supply, connected: !!wire.cpu.connected, polarity: wire.cpu.polarity === "reversed" ? "reversed" : "normal" },
+      junctions: wire.junctions.map((j) => ({ id: j.id, x: j.x, y: j.y })),
+      wires: wire.wires.map((w) => ({ id: w.id, a: w.a, b: w.b })),
+      customWire: !!wire.customWire,
       cards: wire.cards.map((card) => ({
         id: card.id, kind: card.kind, points: card.points, supply: card.supply,
         comConnected: !!card.comConnected, polarity: card.polarity === "reversed" ? "reversed" : "normal",
@@ -10769,6 +11039,14 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     const wire = emptyPlcWire();
     wire.nextIn = Number(raw.nextIn) || 1;
     wire.nextOut = Number(raw.nextOut) || 1;
+    if (raw.cpu) {
+      wire.cpu.supply = raw.cpu.supply || "24VDC";
+      wire.cpu.connected = raw.cpu.connected !== false;
+      wire.cpu.polarity = raw.cpu.polarity === "reversed" ? "reversed" : "normal";
+    }
+    wire.customWire = !!raw.customWire;
+    wire.junctions = Array.isArray(raw.junctions) ? raw.junctions.map((j) => ({ id: j.id || uid("j"), x: Number(j.x) || 0, y: Number(j.y) || 0 })) : [];
+    wire.wires = Array.isArray(raw.wires) ? raw.wires.map((w) => ({ id: w.id || uid("w"), a: w.a, b: w.b })) : [];
     raw.cards.forEach((card) => {
       if (!card || !PLC_CARD_KINDS[card.kind]) return;
       wire.cards.push({
@@ -10790,6 +11068,118 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     return wire;
   }
 
+  let plcWireTool = "wire";
+  let plcWireFrom = null;
+  let plcWirePressTimer = 0;
+
+  function plcStagePoint(el) {
+    const stage = $("plcWireStage");
+    const sr = stage.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    const scale = plcWireView.scale || 1;
+    return { x: (r.left + r.width / 2 - sr.left) / scale, y: (r.top + r.height / 2 - sr.top) / scale };
+  }
+  function plcPinPoint(id) {
+    const node = document.querySelector("[data-plc-pin='" + id + "']");
+    if (node) return plcStagePoint(node);
+    const j = plcWireState().junctions.find((x) => "J:" + x.id === id);
+    return j ? { x: j.x, y: j.y } : null;
+  }
+  function plcOrtho(a, b) {
+    const mid = Math.round((a.x + b.x) / 2);
+    return "M " + a.x + " " + a.y + " H " + mid + " V " + b.y + " H " + b.x;
+  }
+  function plcDrawUserGraph() {
+    const stage = $("plcWireStage");
+    if (!stage) return;
+    const old = stage.querySelector(".plc-graph");
+    if (old) old.remove();
+    const wire = plcWireState();
+    if (!wire.customWire && !wire.junctions.length) return;
+    const w = Math.max(stage.scrollWidth, 980);
+    const h = Math.max(stage.scrollHeight, 280);
+    let svg = "<svg class='plc-graph' width='" + w + "' height='" + h + "' viewBox='0 0 " + w + " " + h + "' style='position:absolute;left:0;top:0;pointer-events:none'>";
+    wire.wires.forEach((item) => {
+      const a = plcPinPoint(item.a);
+      const b = plcPinPoint(item.b);
+      if (!a || !b) return;
+      svg += "<path class='plc-wire plc-user-wire' data-wire-id='" + item.id + "' d='" + plcOrtho(a, b) + "' fill='none' stroke='" + plcWireStroke() + "' stroke-width='4' style='pointer-events:stroke'/>";
+    });
+    wire.junctions.forEach((j) => {
+      svg += "<circle class='plc-junc' data-plc-pin='J:" + j.id + "' data-junc-id='" + j.id + "' cx='" + j.x + "' cy='" + j.y + "' r='10' fill='" + plcWireStroke() + "' style='pointer-events:all'/>";
+      svg += "<circle class='plc-junc' data-plc-pin='J:" + j.id + "' cx='" + j.x + "' cy='" + j.y + "' r='22' fill='transparent' style='pointer-events:all'/>";
+    });
+    svg += "</svg>";
+    stage.style.position = "absolute";
+    stage.insertAdjacentHTML("beforeend", svg);
+    stage.querySelectorAll("[data-wire-id]").forEach((p) => bindPlcDeleteTarget(p, "wire", p.getAttribute("data-wire-id")));
+    stage.querySelectorAll("[data-junc-id]").forEach((p) => bindPlcDeleteTarget(p, "junc", p.getAttribute("data-junc-id")));
+  }
+  function bindPlcDeleteTarget(node, kind, id) {
+    const start = () => {
+      clearTimeout(plcWirePressTimer);
+      plcWirePressTimer = setTimeout(() => {
+        if (!state.editMode) return;
+        beginEdit();
+        const wire = plcWireState();
+        wire.customWire = true;
+        if (kind === "wire") wire.wires = wire.wires.filter((w) => w.id !== id);
+        else {
+          wire.junctions = wire.junctions.filter((j) => j.id !== id);
+          wire.wires = wire.wires.filter((w) => w.a !== "J:" + id && w.b !== "J:" + id);
+        }
+        autosave();
+        renderPlcWire();
+      }, 650);
+    };
+    const cancel = () => clearTimeout(plcWirePressTimer);
+    node.addEventListener("pointerdown", start);
+    node.addEventListener("pointerup", cancel);
+    node.addEventListener("pointercancel", cancel);
+  }
+  function plcTapPin(id) {
+    if (!state.editMode) return false;
+    if (!plcWireFrom) { plcWireFrom = id; return true; }
+    if (plcWireFrom !== id) {
+      beginEdit();
+      const wire = plcWireState();
+      if (!wire.customWire) { wire.wires = plcAutoWires(); wire.customWire = true; }
+      wire.wires.push({ id: uid("w"), a: plcWireFrom, b: id });
+      autosave();
+    }
+    plcWireFrom = null;
+    renderPlcWire();
+    return true;
+  }
+  function plcPlaceJunction(x, y) {
+    beginEdit();
+    const wire = plcWireState();
+    if (!wire.customWire) { wire.wires = plcAutoWires(); wire.customWire = true; }
+    wire.junctions.push({ id: uid("j"), x: x, y: y });
+    autosave();
+    plcWireTool = "wire";
+    renderPlcWire();
+  }
+  function programPlcFromWiring() {
+    plcAssignedDevices().forEach((d) => {
+      const tag = plcEnsureTag(d.device.tag);
+      tag.desc = plcDeviceTitle(d.device.kind) + " · " + d.term.addr;
+      tag.wireLabel = d.term.addr;
+    });
+    closePlcWire();
+    setCanvasView("ladder");
+    setVarsOpen(true);
+    state.wireReturn = true;
+    if ($("btnBackWiring")) $("btnBackWiring").hidden = false;
+    renderVars();
+    renderLadder();
+  }
+  function backToWiring() {
+    state.wireReturn = false;
+    if ($("btnBackWiring")) $("btnBackWiring").hidden = true;
+    openPlcWire();
+  }
+
   function bindPlcWireUi() {
     if ($("btnPlcWire")) $("btnPlcWire").onclick = () => openPlcWire();
     if ($("plcWireClose")) $("plcWireClose").onclick = closePlcWire;
@@ -10798,6 +11188,9 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     if ($("btnPlcWireZoomOut")) $("btnPlcWireZoomOut").onclick = () => zoomPlcWire(1 / 1.2);
     if ($("btnPlcWireAdd")) $("btnPlcWireAdd").onclick = openPlcAddCard;
     if ($("btnPlcWireGen")) $("btnPlcWireGen").onclick = openPlcGenerate;
+    if ($("btnPlcWireProg")) $("btnPlcWireProg").onclick = programPlcFromWiring;
+    if ($("btnPlcWireJunc")) $("btnPlcWireJunc").onclick = () => { plcWireTool = "junction"; };
+    if ($("btnBackWiring")) $("btnBackWiring").onclick = backToWiring;
     if ($("btnPlcWireTpl")) $("btnPlcWireTpl").onclick = openPlcTemplates;
     if ($("plcWireSheet")) $("plcWireSheet").addEventListener("click", (ev) => { if (ev.target.id === "plcWireSheet") closePlcSheet(); });
   }
@@ -10882,7 +11275,13 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     plcValidate,
     plcWireGenerate,
     loadPlcWireTemplate,
-    plcWireState
+    plcWireState,
+    plcCpuPowered,
+    plcAnalyze,
+    programPlcFromWiring,
+    backToWiring,
+    plcTapPin,
+    plcPlaceJunction
   };
 
   /* ------------------------------------------------------------------ */

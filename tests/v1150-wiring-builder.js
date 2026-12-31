@@ -32,7 +32,7 @@ async function boot(page) {
   page.on("pageerror", (e) => errors.push(String(e)));
   await page.setViewport({ width: 1024, height: 768, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
   await boot(page);
-  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.15.1", "version");
+  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.15.2", "version");
 
   await page.evaluate(() => {
     window.PLC.setLang("he");
@@ -108,7 +108,8 @@ async function boot(page) {
       comment: "",
       elements: [{ id: "e1", type: "NO", tag: "Sensor1" }, { id: "e2", type: "OTE", tag: "Light1" }]
     }];
-    window.PLC.setTag("Sensor1", true);
+    const card = window.PLC.plcWireState().cards[0];
+    card.terminals[0].device.actuated = true;
     window.PLC.state.running = true;
     window.PLC.scanOnce(20);
     window.PLC.openPlcWire();
@@ -208,7 +209,7 @@ async function boot(page) {
       assignSize: assign ? Number(assign.getAttribute("font-size") || 0) : 0
     };
   });
-  assert(heBw.cards === 2 && /Start|Stop|Motor|כניסת/.test(heBw.text), "Hebrew B&W wiring drawing " + heBw.text);
+  assert(heBw.cards >= 2 && /Start|Stop|Motor|כניסת/.test(heBw.text), "Hebrew B&W wiring drawing " + heBw.text);
   assert(!heBw.green, "B&W wiring drawing has no CRT green");
   const small = heBw.labels.filter((n) => n.size < 16 || n.screen < 15);
   assert(small.length === 0, "wiring labels stay large " + JSON.stringify(small.slice(0, 6)));
