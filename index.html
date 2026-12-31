@@ -1478,9 +1478,11 @@ html.standalone .app, body.standalone .app {
 .plc-wire-bar h2 { margin: 0; flex: 1; font-size: 1.25rem; }
 .plc-wire-tools button, .plc-wire-bar button, .plc-card-bar button { min-height: 48px; min-width: 48px; font-size: 1.15rem; font-weight: 800; }
 .plc-wire-view {
-  flex: 1; min-height: 0; overflow: hidden; position: relative;
-  touch-action: none; direction: ltr; background: var(--bg);
+  flex: 1; min-height: 0; overflow: auto; position: relative;
+  touch-action: pan-x pan-y; -webkit-overflow-scrolling: touch;
+  direction: ltr; background: var(--bg);
 }
+.plc-wire-sizer { position: relative; min-width: 100%; min-height: 100%; }
 .plc-wire-stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; transition: transform 0.28s ease; direction: ltr; width: max-content; }
 .plc-wire-stage.no-anim { transition: none; }
 .plc-card { margin: 8px; width: 980px; position: relative; z-index: 2; }
@@ -1539,7 +1541,7 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
 <div class="app">
   <header class="app-header">
     <h1 id="appTitle">PLCO</h1>
-    <button type="button" class="app-version" id="appVersion" title="בדוק עדכונים" aria-label="בדוק עדכונים">v1.15.5</button>
+    <button type="button" class="app-version" id="appVersion" title="בדוק עדכונים" aria-label="בדוק עדכונים">v1.15.6</button>
     <div class="header-actions" id="headerActions">
       <button type="button" id="btnRun" class="run-btn primary">Run</button>
       <button type="button" id="btnStep">Step</button>
@@ -1720,7 +1722,9 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     <button type="button" id="btnPlcWireZoomIn" aria-label="הגדל">+</button>
   </div>
   <div class="plc-wire-view" id="plcWireView">
-    <div class="plc-wire-stage" id="plcWireStage"></div>
+    <div class="plc-wire-sizer" id="plcWireSizer">
+      <div class="plc-wire-stage" id="plcWireStage"></div>
+    </div>
   </div>
   <div class="plc-wire-diag" id="plcWireDiag"></div>
 </section>
@@ -1811,7 +1815,7 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
   /* Constants and helpers                                               */
   /* ------------------------------------------------------------------ */
   const STORAGE_KEY = "plco.design.v1";
-  const APP_VERSION = "v1.15.5";
+  const APP_VERSION = "v1.15.6";
   const HELP_HINT_KEY = "plco.helpHintSeen";
   const LIST_KEY = "plco.elemListOpen";
   const PALETTE_KEY = "plco.paletteOpen";
@@ -9909,6 +9913,7 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     window.addEventListener("appinstalled", () => { deferredPrompt = null; renderInstallChip(); applyChrome(); });
     document.addEventListener("fullscreenchange", () => { state.fullscreen = !!(document.fullscreenElement || document.webkitFullscreenElement) || document.body.classList.contains("focus-mode"); applyChrome(); });
     window.addEventListener("resize", () => { if ($("tutorial") && !$("tutorial").hidden) placeTutorialHole(); if (state.timingOpen) drawTiming(); if (studyMode === "gates") fitAllGateViews(true); if (plcWireOpen) fitPlcWireView(true); });
+    window.addEventListener("orientationchange", () => setTimeout(() => { if (plcWireOpen) fitPlcWireView(true); }, 80));
     window.addEventListener("keydown", (ev) => {
       if (ev.key !== "Escape") return;
       closeVarMenu();
@@ -10450,6 +10455,31 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     if (!stage) return;
     stage.classList.toggle("no-anim", !animate);
     stage.style.transform = "translate(" + plcWireView.tx + "px," + plcWireView.ty + "px) scale(" + plcWireView.scale + ")";
+    syncPlcWireScrollSize();
+  }
+
+  function plcWireReadableScale() {
+    let minFont = 16;
+    document.querySelectorAll("#plcWireStage text").forEach((node) => {
+      const size = Number(node.getAttribute("font-size") || 0);
+      if (size > 0) minFont = Math.min(minFont, size);
+    });
+    const chip = document.querySelector("#plcWireStage .plc-card-bar button");
+    const chipH = chip ? (parseFloat(getComputedStyle(chip).minHeight) || 48) : 48;
+    const textScale = 16 / Math.max(1, minFont);
+    const chipScale = 44 / Math.max(1, chipH);
+    return Math.max(textScale, chipScale);
+  }
+
+  function syncPlcWireScrollSize() {
+    const stage = $("plcWireStage");
+    const sizer = $("plcWireSizer");
+    if (!stage || !sizer) return;
+    const s = plcWireView.scale || 1;
+    const w = Math.ceil(Math.max(stage.scrollWidth, stage.offsetWidth) * s + Math.max(0, plcWireView.tx) + 8);
+    const h = Math.ceil(Math.max(stage.scrollHeight, stage.offsetHeight) * s + Math.max(0, plcWireView.ty) + 8);
+    sizer.style.width = w + "px";
+    sizer.style.height = h + "px";
   }
 
   function fitPlcWireView(animate) {
@@ -10459,14 +10489,17 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     const pad = 8;
     const vw = vp.clientWidth;
     const vh = vp.clientHeight;
-    const bw = Math.max(stage.scrollWidth, 320);
-    const bh = Math.max(stage.scrollHeight, 200);
+    const bw = Math.max(stage.scrollWidth, stage.offsetWidth, 320);
     if (vw < 8 || vh < 8) return;
-    const s = Math.max(0.72, Math.min((vw - pad * 2) / bw, 1.08));
+    const widthScale = (vw - pad * 2) / bw;
+    const minScale = plcWireReadableScale();
+    const s = Math.max(minScale, widthScale);
     plcWireView.scale = s;
-    plcWireView.tx = (vw - bw * s) / 2;
-    plcWireView.ty = bh * s <= vh - pad * 2 ? (vh - bh * s) / 2 : pad;
+    plcWireView.tx = bw * s <= vw - pad * 2 ? (vw - bw * s) / 2 : pad;
+    plcWireView.ty = pad;
     applyPlcWireTransform(animate !== false);
+    vp.scrollTop = 0;
+    vp.scrollLeft = 0;
   }
 
   function zoomPlcWire(factor) {
@@ -10757,6 +10790,7 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     beginEdit();
     plcWireState().cards.push(plcMakeCard(kind, points || 4));
     autosave();
+    plcWireFitNext = true;
     renderPlcWire();
     renderVars();
   }
@@ -10764,6 +10798,7 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     beginEdit();
     plcWireState().cards = plcWireState().cards.filter((c) => c.id !== id);
     autosave();
+    plcWireFitNext = true;
     renderPlcWire();
   }
 
@@ -11032,7 +11067,10 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     autosave();
     plcSyncInputTags();
     renderAll();
-    if (plcWireOpen) renderPlcWire();
+    if (plcWireOpen) {
+      plcWireFitNext = true;
+      renderPlcWire();
+    }
   }
 
   function openPlcTemplates() {
