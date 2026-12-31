@@ -32,7 +32,7 @@ async function boot(page) {
   page.on("pageerror", (e) => errors.push(String(e)));
   await page.setViewport({ width: 1024, height: 768, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
   await boot(page);
-  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.15.3", "version");
+  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.15.4", "version");
 
   await page.evaluate(() => {
     window.PLC.setLang("he");
@@ -49,8 +49,9 @@ async function boot(page) {
     theme: document.documentElement.getAttribute("data-theme"),
     bg: getComputedStyle(document.getElementById("plcWirePanel")).backgroundColor
   }));
-  assert(chrome.open && chrome.title === "חיווט PLC" && chrome.fit === "התאם", "Hebrew wiring view chrome " + JSON.stringify(chrome));
-  assert(chrome.menu === "חיווט PLC" && chrome.dir === "rtl" && chrome.theme === "bw", "Hebrew menu label and B&W theme");
+  const strip = (s) => String(s || "").replace(/[\u2066\u2067\u2068\u2069]/g, "");
+  assert(chrome.open && strip(chrome.title) === "חיווט PLC" && strip(chrome.fit) === "התאם למסך", "Hebrew wiring view chrome " + JSON.stringify(chrome));
+  assert(strip(chrome.menu) === "חיווט PLC" && chrome.dir === "rtl" && chrome.theme === "bw", "Hebrew menu label and B&W theme");
   assert(chrome.bg === "rgb(0, 0, 0)", "B&W wiring background " + chrome.bg);
 
   const added = await page.evaluate(() => {
@@ -191,7 +192,7 @@ async function boot(page) {
       }
     });
     const hits = [];
-    document.querySelectorAll(".plc-label-term, .plc-label-title, .plc-label-cap, .plc-pole").forEach((lab) => {
+    document.querySelectorAll(".plc-label-term, .plc-label-title, .plc-label-cap, .plc-pole, .plc-supply-text").forEach((lab) => {
       const b = lab.getBBox();
       const box = { x: b.x - 1, y: b.y - 1, r: b.x + b.width + 1, btm: b.y + b.height + 1 };
       segs.forEach((s) => {
@@ -209,7 +210,7 @@ async function boot(page) {
       assignSize: assign ? Number(assign.getAttribute("font-size") || 0) : 0
     };
   });
-  assert(heBw.cards >= 2 && /Start|Stop|Motor|כניסת/.test(heBw.text), "Hebrew B&W wiring drawing " + heBw.text);
+  assert(heBw.cards >= 2 && /Start|Stop|Motor|כרטיס|כניסות/.test(heBw.text), "Hebrew B&W wiring drawing " + heBw.text);
   assert(!heBw.green, "B&W wiring drawing has no CRT green");
   const small = heBw.labels.filter((n) => n.size < 16 || n.screen < 15);
   assert(small.length === 0, "wiring labels stay large " + JSON.stringify(small.slice(0, 6)));
@@ -217,7 +218,35 @@ async function boot(page) {
   assert(names.every((n) => n.size >= 18), "device and terminal labels are at least 18px");
   assert(heBw.chips.every((h) => h >= 44), "card chips stay touch-sized " + heBw.chips.join(","));
   assert(heBw.cardW > heBw.viewW * 0.82, "cards use the available width " + heBw.cardW + "/" + heBw.viewW);
-  assert(heBw.hits.length === 0, "wires do not cross terminal labels, titles, or polarity marks " + heBw.hits.join(" | "));
+  assert(heBw.hits.length === 0, "wires do not cross terminal labels, titles, supply text, or polarity marks " + heBw.hits.join(" | "));
+  const supplyGeom = await page.evaluate(() => {
+    const fails = [];
+    document.querySelectorAll(".plc-card-svg").forEach((svg) => {
+      const circle = svg.querySelector(".plc-supply-sym");
+      if (!circle) return;
+      const cx = Number(circle.getAttribute("cx"));
+      const cy = Number(circle.getAttribute("cy"));
+      const r = Number(circle.getAttribute("r"));
+      const card = svg.querySelector("rect");
+      const cardBox = {
+        x: Number(card.getAttribute("x")),
+        y: Number(card.getAttribute("y")),
+        r: Number(card.getAttribute("x")) + Number(card.getAttribute("width")),
+        b: Number(card.getAttribute("y")) + Number(card.getAttribute("height"))
+      };
+      svg.querySelectorAll(".plc-pole").forEach((pole) => {
+        const b = pole.getBBox();
+        if (b.x < cardBox.x || b.y < cardBox.y || b.x + b.width > cardBox.r || b.y + b.height > cardBox.b) {
+          fails.push(pole.textContent + " clipped by card");
+        }
+        const nearestX = Math.max(b.x, Math.min(cx, b.x + b.width));
+        const nearestY = Math.max(b.y, Math.min(cy, b.y + b.height));
+        if (Math.hypot(nearestX - cx, nearestY - cy) < r + 2) fails.push(pole.textContent + " intersects supply circle");
+      });
+    });
+    return fails;
+  });
+  assert(supplyGeom.length === 0, "polarity marks stay inside the card and off the supply circle " + supplyGeom.join(" | "));
   const poles = await page.evaluate(() => [...document.querySelectorAll(".plc-pole")].map((n) => ({
     t: n.textContent,
     size: Number(n.getAttribute("font-size") || 0),

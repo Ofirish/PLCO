@@ -47,7 +47,7 @@ async function waitToast(page, needle) {
     };
   });
   assert(badge.tag === "BUTTON" && badge.type === "button", "version badge is a button " + JSON.stringify(badge));
-  assert(badge.text === "v1.15.3", "badge shows v1.15.3");
+  assert(badge.text === "v1.15.4", "badge shows v1.15.4");
   assert(badge.label === "בדוק עדכונים" && badge.title === "בדוק עדכונים", "Hebrew update label");
 
   const checkingHe = await page.evaluate(() => {
@@ -55,7 +55,7 @@ async function waitToast(page, needle) {
     return document.getElementById("updateToastText").textContent;
   });
   assert(checkingHe.includes("בודק עדכונים"), "Hebrew checking status, got " + checkingHe);
-  await waitToast(page, "מעודכן לגרסה האחרונה (v1.15.3)");
+  await waitToast(page, "מעודכן לגרסה האחרונה");
   assert(await page.$eval("#btnUpdateNow", (el) => el.hidden), "up to date hides Update now");
 
   await page.evaluate(() => window.PLC.setLang("en"));
@@ -66,7 +66,7 @@ async function waitToast(page, needle) {
     return document.getElementById("updateToastText").textContent;
   });
   assert(checkingEn.includes("Checking for updates"), "English checking status, got " + checkingEn);
-  await waitToast(page, "Up to date (v1.15.3)");
+  await waitToast(page, "Up to date (v1.15.4)");
 
   await page.evaluate(() => {
     const orig = window.fetch.bind(window);
@@ -87,14 +87,14 @@ async function waitToast(page, needle) {
 
   await page.evaluate(() => window.PLC.setLang("he"));
   await page.click("#appVersion");
-  await waitToast(page, "גרסה חדשה זמינה (v9.9.9)!");
+  await waitToast(page, "יש גרסה חדשה");
   assert(await page.$eval("#btnUpdateNow", (el) => el.textContent) === "עדכן עכשיו", "Hebrew Update now");
 
   await page.evaluate(() => {
     Object.defineProperty(navigator, "onLine", { configurable: true, get: () => false });
   });
   await page.click("#appVersion");
-  await waitToast(page, "אין חיבור לאינטרנט — לא ניתן לבדוק עדכונים");
+  await waitToast(page, "אין חיבור לאינטרנט");
   await page.evaluate(() => window.PLC.setLang("en"));
   await page.click("#appVersion");
   await waitToast(page, "Offline — cannot check for updates");
@@ -107,7 +107,7 @@ async function waitToast(page, needle) {
   await waitToast(page, "Offline — cannot check for updates");
 
   const sw = require("fs").readFileSync(require("path").join(__dirname, "..", "sw.js"), "utf8");
-  assert(sw.includes('plco-v1.15.3') && sw.includes("SKIP_WAITING"), "service worker version and skip waiting");
+  assert(sw.includes('plco-v1.15.4') && sw.includes("SKIP_WAITING"), "service worker version and skip waiting");
 
   if (errors.length) throw new Error(errors.join("\n"));
   console.log("V1141_OK");

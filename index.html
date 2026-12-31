@@ -1488,9 +1488,11 @@ html.standalone .app, body.standalone .app {
   display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px;
   position: relative; z-index: 4; background: var(--bg); padding: 2px 0;
 }
-.plc-card-svg, .plc-cpu-svg { display: block; width: 980px; height: auto; background: var(--bg); position: relative; z-index: 2; }
+.plc-card-svg, .plc-cpu-svg { display: block; width: 980px; height: auto; background: var(--bg); position: relative; z-index: 2; direction: ltr; unicode-bidi: isolate; }
 .plc-graph { z-index: 3; }
-.plc-card-svg text { font-family: inherit; font-weight: 800; }
+.plc-card-svg text, .plc-cpu-svg text { font-family: inherit; font-weight: 800; }
+.plc-wire-diag, .plc-sheet-body, .plc-card-bar, .plc-wire-tools { unicode-bidi: isolate; }
+bdi.ltr-token { unicode-bidi: isolate; direction: ltr; }
 .plc-wire.hot, .plc-wire-stage .plc-wire.hot { stroke-dasharray: 10 8; animation: plcFlow 0.8s linear infinite; }
 @keyframes plcFlow { to { stroke-dashoffset: -36; } }
 #btnBackWiring {
@@ -1537,7 +1539,7 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
 <div class="app">
   <header class="app-header">
     <h1 id="appTitle">PLCO</h1>
-    <button type="button" class="app-version" id="appVersion" title="בדוק עדכונים" aria-label="בדוק עדכונים">v1.15.3</button>
+    <button type="button" class="app-version" id="appVersion" title="בדוק עדכונים" aria-label="בדוק עדכונים">v1.15.4</button>
     <div class="header-actions" id="headerActions">
       <button type="button" id="btnRun" class="run-btn primary">Run</button>
       <button type="button" id="btnStep">Step</button>
@@ -1546,7 +1548,7 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
       <button type="button" id="btnEditMode" aria-pressed="false">עריכה</button>
       <span class="forces-warn" id="forcesWarn" hidden>Forces active</span>
       <span class="scan-box" id="scanBox">
-        <span id="scanLabel">סריקה 0</span>
+        <span id="scanLabel">מחזורי סריקה 0</span>
         <span id="scanRate" hidden>20 ms/scan</span>
         <button type="button" class="info-badge scan-info" id="scanInfo" aria-label="Scan help">i</button>
       </span>
@@ -1560,7 +1562,7 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
         <button type="button" id="btnMenuLadder">סולם</button>
         <button type="button" id="btnGates">שערים</button>
         <button type="button" id="btnPlcWire">חיווט PLC</button>
-        <button type="button" id="btnMenuSt">טקסט מובנה</button>
+        <button type="button" id="btnMenuSt">טקסט מובנה (ST)</button>
         <button type="button" id="btnPlantToggle">תצוגת מכונה</button>
         <button type="button" id="btnTiming">דיאגרמת תזמון</button>
         <button type="button" id="btnFullscreen">מסך מלא</button>
@@ -1710,10 +1712,10 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
   <div class="plc-wire-tools">
     <button type="button" id="btnPlcWireAdd">הוסף כרטיס</button>
     <button type="button" id="btnPlcWireTpl">תבניות</button>
-    <button type="button" id="btnPlcWireGen">צור סולם</button>
+    <button type="button" id="btnPlcWireGen">צור דיאגרמת סולם</button>
     <button type="button" id="btnPlcWireProg">תכנת PLC</button>
     <button type="button" id="btnPlcWireJunc">צומת</button>
-    <button type="button" id="btnPlcWireFit">התאם</button>
+    <button type="button" id="btnPlcWireFit">התאם למסך</button>
     <button type="button" id="btnPlcWireZoomOut" aria-label="הקטן">−</button>
     <button type="button" id="btnPlcWireZoomIn" aria-label="הגדל">+</button>
   </div>
@@ -1809,7 +1811,7 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
   /* Constants and helpers                                               */
   /* ------------------------------------------------------------------ */
   const STORAGE_KEY = "plco.design.v1";
-  const APP_VERSION = "v1.15.3";
+  const APP_VERSION = "v1.15.4";
   const HELP_HINT_KEY = "plco.helpHintSeen";
   const LIST_KEY = "plco.elemListOpen";
   const PALETTE_KEY = "plco.paletteOpen";
@@ -2138,44 +2140,44 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
       langBtn: "English",
       themeCrt: "ירוק CRT",
       themeNeon: "כחול ניאון",
-      run: "הרצה", pause: "השהיה", step: "צעד",
+      run: "הרצה", pause: "השהיה", step: "צעד בודד",
       resetCircuit: "איפוס מעגל",
-      resetCircuitHelp: "מאפס רק את סטטיסטיקת הריצה של הסימולטור: מונה הסריקות, זמן הסריקה וזמן הריצה. הוא לא משנה ערכי ACC או DN של מונים, טיימרים, כניסות או נעילות.",
+      resetCircuitHelp: "מאפס רק את נתוני הריצה של הסימולטור: מונה מחזורי הסריקה, זמן הסריקה וזמן הריצה. ערכי ACC ו־DN של מונים וטיימרים, כניסות ונעילות נשארים כמו שהם.",
       templates: "תבניות", glossary: "מילון", errors: "שגיאות",
       save: "שמירה", export: "ייצוא", import: "ייבוא", clear: "נקה הכל",
       variables: "משתנים", add: "הוסף", tagName: "שם תג",
-      zoomIn: "הגדלה", zoomOut: "הקטנה", fit: "התאם",
+      zoomIn: "הגדלה", zoomOut: "הקטנה", fit: "התאם למסך",
       addRung: "+ הוסף שלב", insertRung: "הוסף שלב באמצע", deleteRung: "מחק שלב",
-      scan: "סריקה", trash: "אשפה",
+      scan: "מחזורי סריקה", trash: "אשפה",
       contacts: "מגעים וסלילים", timers: "טיימרים", counters: "מונים",
       compare: "השוואה", math: "חשבון", other: "אחר", program: "תוכנית", advanced: "מתקדם", oneshot: "פעימה",
       glossaryTitle: "מילון פקודות", search: "חיפוש",
       templatesTitle: "ספריית תבניות", load: "טען",
-      errorsTitle: "אבחון חי", noErrors: "אין שגיאות. אפשר לסרוק את התוכנית.",
-      clearTitle: "לנקות את כל הפרויקט?",
-      clearBody: "פעולה זו מוחקת כל שלב וכל משתנה. לא ניתן לבטל.",
+      errorsTitle: "אבחון חי", noErrors: "אין שגיאות. אפשר להריץ את התוכנית.",
+      clearTitle: "למחוק את כל הפרויקט?",
+      clearBody: "פעולה זו מוחקת כל שלב וכל משתנה. אי אפשר לבטל אחרי האישור.",
       confirm: "נקה", cancel: "ביטול", close: "סגור",
       importBad: "הקובץ אינו תכנון PLCO תקין.",
-      saved: "נשמר מקומית.",
+      saved: "נשמר במכשיר.",
       unassigned: "תג לא משויך",
-      missingTag: "תג חסר",
+      missingTag: "חסר תג",
       missingDest: "לפקודת החשבון חסר יעד Dest",
       divZero: "חלוקה באפס: המחלק ב־DIV הוא 0 ואין הגנת NEQ ≠ 0",
-      doubleCoil: "סליל יציאה כפול על אותו תג",
+      doubleCoil: "אותו תג נכתב בשני סלילי יציאה",
       coilConflict: "גם OTE וגם SET/RST כותבים לאותו תג",
       latchForever: "יש SET בלי RST, ולכן הסיבית עלולה להישאר נעולה",
       latchPair: "SET ו־RST של אותה סיבית נמצאים באותו שלב",
       diagnosticsWarn: "אזהרות בתוכנית",
-      badType: "סוג נתונים שגוי לפקודה זו",
-      emptyBranch: "ענף ריק או תלוי",
-      hintNeed: "נסו את הבקרה המודגשת.",
+      badType: "סוג הנתונים לא מתאים לפקודה הזו",
+      emptyBranch: "ענף ריק או לא מחובר",
+      hintNeed: "נסה את הבקרה המודגשת.",
       on: "פועל", off: "כבוי",
       preset: "ערך קבוע", initial: "התחלתי", live: "חי",
       typical: "שימוש אופייני", params: "פרמטרים",
-      selectElem: "בחרו רכיב כדי לערוך את התגים שלו.",
+      selectElem: "בחר רכיב כדי לערוך את התגים שלו.",
       sourceA: "מקור א", sourceB: "מקור ב", dest: "יעד",
       unitS: "שנ׳", unitMs: "מ״ש",
-      momentary: "החזק", lamp: "נורה", switch: "מתג",
+      momentary: "החזק", lamp: "נורית", switch: "מתג",
       addLeg: "הוסף ענף OR",
       true: "אמת", false: "שקר",
       noTag: "— תג —",
@@ -2184,90 +2186,90 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
       diagnosticsBad: "שגיאות בתוכנית",
       fileExport: "plco-design.json",
       plant: "תצוגת מכונה", hidePlant: "הסתר תצוגת מכונה", showPlant: "הצג תצוגת מכונה",
-      plantHelp: "מציגה את ההתקנים הפיזיים שהיציאות מפעילות. התקן מופיע כאן אוטומטית כשסליל יציאה משתמש בתג שיש לו סוג התקן, שנקבע בלוח המשתנים או בעורך הרכיב.",
+      plantHelp: "מציגה את ההתקנים שהיציאות מפעילות. התקן מופיע כאן כשסליל יציאה משתמש בתג עם סוג התקן, שנקבע בלוח המשתנים או בעורך הרכיב.",
       paletteToggle: "רכיבים", hidePalette: "הסתר רכיבים",
       menu: "תפריט",
       wiring: "חיווט", logic: "טבלת אמת", boolLadder: "מביטוי לסולם", exam: "תרגול מבחן",
       gates: "שערים", ladderView: "סולם", gatesView: "שערים",
       iecStyle: "IEC", ansiStyle: "ANSI / US",
-      fitGates: "התאם", gatesZoomIn: "הגדל", gatesZoomOut: "הקטן",
-      gateNote: "בשלב זה יש בלוק פונקציה. המגעים נשארים בוליאניים; טיימרים, מונים, השוואות וחשבון מוצגים כבלוקים מסומנים.",
+      fitGates: "התאם למסך", gatesZoomIn: "הגדל", gatesZoomOut: "הקטן",
+      gateNote: "בשלב זה יש בלוק פונקציה. המגעים נשארים בוליאניים. טיימרים, מונים, השוואות וחשבון מוצגים כבלוקים מסומנים.",
       srLatch: "נועל SR", feedback: "משוב",
-      watch: "טבלת מעקב", share: "שיתוף", shareHelp: "סרקו את קוד ה־QR או העתיקו את הקישור. כל התכנון שמור בכתובת.",
+      watch: "טבלת מעקב", share: "שיתוף", shareHelp: "סרוק את קוד ה־QR או העתק את הקישור. כל התכנון שמור בכתובת.",
       shareOverwrite: "לטעון את התכנון המשותף ולהחליף את התוכנית הנוכחית?",
       school: "בית ספר לקוד", grade: "בדיקה", hint: "רמז", check: "בדיקה", pass: "עבר", fail: "נכשל",
-      lessonPass: "השיעור עבר.", lessonFail: "עדיין לא. קראו את הרמז ונסו שוב.",
+      lessonPass: "השיעור עבר.", lessonFail: "עדיין לא. קרא את הרמז ונסה שוב.",
       forces: "אילוצים", forcesActive: "אילוצים פעילים", clearForces: "נקה אילוצים",
       printLadder: "הדפסה", exportPng: "PNG", exportSvg: "SVG",
       comment: "הערה", watchAdd: "מעקב", forceOn: "אלץ ON", forceOff: "אלץ OFF", forceClear: "בטל אילוץ",
-      updateReady: "גרסה חדשה של PLCO מוכנה. לרענן עכשיו?",
+      updateReady: "יש גרסה חדשה של PLCO. לרענן עכשיו?",
       checkUpdates: "בדוק עדכונים",
       checkingUpdates: "בודק עדכונים...",
-      offlineUpdates: "אין חיבור לאינטרנט — לא ניתן לבדוק עדכונים",
-      updateAvailable: "גרסה חדשה זמינה ({v})!",
+      offlineUpdates: "אין חיבור לאינטרנט, ולכן אי אפשר לבדוק עדכונים",
+      updateAvailable: "יש גרסה חדשה ({v})",
       updateNow: "עדכן עכשיו",
       upToDate: "מעודכן לגרסה האחרונה ({v})",
       menuView: "תצוגה",
       menuTools: "סימולציה וכלים",
       menuLearn: "לימוד ותבניות",
       menuFile: "קובץ ושיתוף",
-      dupLabel: "תווית כפולה", missingLabel: "תווית היעד של הקפיצה חסרה", badBit: "כתובת הסיבית מחוץ לטווח",
+      dupLabel: "תווית כפולה", missingLabel: "חסרה תווית היעד של הקפיצה", badBit: "כתובת הסיבית מחוץ לטווח",
 
-      source: "SOURCE", sink: "SINK", physNo: "התקן NO", physNc: "התקן NC",
+      source: "SOURCE", sink: "SINK", physNo: "התקן פתוח (NO)", physNc: "התקן סגור (NC)",
       newTag: "תג חדש…", checkAnswer: "בדוק את התשובה", showAnswer: "הצג תשובה",
       nestedBranch: "הוסף ענף OR מקונן ברגל זו", removeLeg: "הסר רגל זו",
       examOk: "נכון. טבלת האמת תואמת את הפונקציה הנדרשת.",
-      examBad: "עדיין לא. טבלת האמת של היציאה אינה תואמת.",
-      examNeedSource: "הגדירו את כרטיס הכניסות ל־SOURCE ואז בדקו שוב.",
+      examBad: "עדיין לא. טבלת האמת של היציאה לא תואמת.",
+      examNeedSource: "הגדר את כרטיס הכניסות ל־SOURCE ואז בדוק שוב.",
       pressHere: "לחץ",
       examStyle: "תרגול בסגנון מבחן, לא שאלון רשמי.",
       insertRungExpr: "הוסף כשלב חדש", replaceRungExpr: "החלף את השלב הנבחר",
-      parseError: "לא ניתן לקרוא את הביטוי הבוליאני.",
-      tooManyInputs: "יותר מ־6 כניסות. טבלת האמת לא נוצרה.",
-      sequentialNote: "היציאה תלויה במצב הקודם של עצמה, ולכן היא סדרתית.",
-      skipNote: "טיימרים, מונים והשוואות מדולגים בתצוגה הבוליאנית.",
-      wiringHelp: "כניסות SOURCE משתמשות בהתקני PNP: הזרם נכנס לכניסה, ו־COM הוא 0V. כניסות SINK משתמשות בהתקני NPN: הזרם יוצא מהכניסה ל־0V, ו־COM הוא ‎+24V. לחצן NC פיזי סגור במנוחה, ולכן כניסת הבקר פועלת עד שלוחצים. לחצן עצירה NC מתוכנת בדרך כלל עם מגע NO בסולם.",
-      ncTip: "לחצן עצירה NC: במנוחה הכניסה פועלת. השתמשו במגע NO כדי שהשלב יתקיים עד שלוחצים על עצירה.",
-      undo: "בטל", redo: "בצע שוב",
-      undoHelp: "בטל את העריכה האחרונה", redoHelp: "בצע שוב את העריכה שבוטלה",
+      parseError: "אי אפשר לקרוא את הביטוי הבוליאני.",
+      tooManyInputs: "יש יותר מ־6 כניסות, ולכן טבלת האמת לא נוצרה.",
+      sequentialNote: "היציאה תלויה במצב הקודם של עצמה, ולכן המעגל סדרתי.",
+      skipNote: "טיימרים, מונים והשוואות לא מופיעים בתצוגה הבוליאנית.",
+      wiringHelp: "בכניסת מקור (Source) מחברים חיישן PNP: הזרם נכנס לכניסה, ו־COM הוא 0V. בכניסת שוקע (Sink) מחברים חיישן NPN: הזרם יוצא מהכניסה ל־0V, ו־COM הוא ‎+24V. לחצן סגור (NC) סגור במנוחה, ולכן כניסת הבקר פועלת עד שלוחצים עליו. לחצן עצירה סגור (NC) מתכנתים בדרך כלל עם מגע פתוח (NO) בסולם.",
+      ncTip: "לחצן עצירה סגור (NC): במנוחה הכניסה פועלת. השתמש במגע פתוח (NO) כדי שהשלב יתקיים עד שלוחצים על העצירה.",
+      undo: "בטל", redo: "בצע מחדש",
+      undoHelp: "בטל את העריכה האחרונה", redoHelp: "בצע מחדש את העריכה שבוטלה",
       deletedUndo: "נמחק — בטל",
       mute: "השתק קול", unmute: "הפעל קול", deviceType: "סוג התקן",
-      dev_lamp: "נורת סימון", dev_motor: "מנוע", dev_motorRev: "מנוע אחורי",
+      dev_lamp: "נורית סימון", dev_motor: "מנוע", dev_motorRev: "מנוע בסיבוב הפוך",
       dev_fan: "מאוורר", dev_pump: "משאבה", dev_conveyor: "מסוע",
       dev_valve: "שסתום סולנואיד", dev_diverter: "שער מסיט",
-      dev_buzzer: "זמזם / צופר", dev_heater: "גוף חימום",
+      dev_buzzer: "זמזם", dev_heater: "גוף חימום",
       dev_traffic: "רמזור", dev_tank: "מכל", dev_relay: "ממסר / מגען",
       sensor: "חיישן",
       help: "עזרה",
       helpTitle: "עזרה של PLCO",
-      helpHint: "חדשים כאן? פתחו את העזרה להתחלה מהירה.",
+      helpHint: "חדש כאן? פתח את העזרה להתחלה מהירה.",
       helpHintOk: "הבנתי",
       controls: "בקרות",
       hideControls: "הסתר בקרות",
       showControls: "הצג בקרות",
       scanRate: "מ״ש לסריקה",
-      scanHelpTitle: "מונה הסריקות",
-      scanHelp: "המונה סופר מחזורי סריקה שהושלמו. בכל סריקה נקראות הכניסות, הסולם נפתר מלמעלה למטה ומשמאל לימין, ואז נכתבות היציאות. הקצב מציג את זמן היעד של סריקה אחת.",
+      scanHelpTitle: "מונה מחזורי הסריקה",
+      scanHelp: "המונה סופר מחזורי סריקה שהושלמו. בכל מחזור הבקר קורא כניסות, פותר את הסולם מלמעלה למטה ומשמאל לימין, ואז כותב יציאות. הקצב הוא זמן היעד של מחזור אחד.",
       helpQuick: "התחלה מהירה",
-      helpQuickBody: "פתחו תבניות וטענו מעגל. הבקר מתחיל במצב השהיה. לחצו הרצה, ואז השתמשו במתגים ובלחצנים בלוח הבקרות למטה.",
+      helpQuickBody: "פתח תבניות וטען מעגל. הבקר מתחיל בהשהיה. הקש הרצה, ואז השתמש במתגים ובלחצנים בלוח הבקרות למטה.",
       helpBuild: "בניית שלב",
-      helpBuildBody: "הפעילו מצב עריכה, ואז לחצו על + כדי לפתוח את פלטת הפקודות וגררו פקודה אל משבצת בשלב. לחצו לחיצה ימנית על שטח ריק, או לחצו לחיצה ארוכה במגע, כדי להוסיף פקודה באותו מקום. השתמשו בענף OR לנתיבים מקבילים. גררו רכיב לאשפה כדי למחוק. הוסף שלב והוסף שלב באמצע יוצרים שלבים חדשים. לחיצה ארוכה על מספר השלב או על פס ההזנה פותחת הזזה, שכפול ומחיקה.",
+      helpBuildBody: "הפעל מצב עריכה, הקש על + כדי לפתוח את רשימת הפקודות, וגרור פקודה אל משבצת בשלב. הקש לחיצה ימנית על שטח ריק, או הקש הקשה ארוכה במגע, כדי להוסיף פקודה באותו מקום. השתמש בענף OR לנתיבים מקבילים. גרור רכיב לאשפה כדי למחוק. הוסף שלב והוסף שלב באמצע יוצרים שלבים חדשים. הקשה ארוכה על מספר השלב או על פס ההזנה פותחת הזזה, שכפול ומחיקה.",
       helpMachine: "תצוגת מכונה",
-      helpMachineBody: "תצוגת המכונה מציגה את ההתקנים הפיזיים שהיציאות מפעילות. התקן מופיע שם אוטומטית כשמשתמשים בסליל יציאה שהתג שלו כולל סוג התקן. קבעו את סוג ההתקן בלוח המשתנים או בעורך הרכיב.",
+      helpMachineBody: "תצוגת המכונה מראה את ההתקנים שהיציאות מפעילות. התקן מופיע שם כשסליל יציאה משתמש בתג עם סוג התקן. קבע את סוג ההתקן בלוח המשתנים או בעורך הרכיב.",
       helpView: "הגדלה והזזה",
-      helpViewBody: "השתמשו בגלגלת, בכפתורי + ו־− או בצביטה כדי להגדיל. גררו שטח ריק, או השתמשו באצבע אחת, כדי להזיז. התאם מחזיר את התצוגה.",
-      helpRun: "הרצה, השהיה, צעד וסריקות",
-      helpRunBody: "הרצה מתחילה סריקה רציפה. השהיה עוצרת. צעד מריץ סריקה אחת. מונה הסריקות הוא מספר הסריקות שהושלמו. כל סריקה קוראת כניסות, פותרת את הסולם וכותבת יציאות. איפוס מעגל מנקה רק את סטטיסטיקת הריצה. הוא לא משנה ערכי ACC או DN של מונים, טיימרים, כניסות או נעילות.",
+      helpViewBody: "השתמש בגלגלת, בכפתורי + ו־− או בצביטה כדי להגדיל. גרור שטח ריק, או הזז באצבע אחת, כדי להזיז את התרשים. התאם למסך מחזיר את התצוגה.",
+      helpRun: "הרצה, השהיה, צעד בודד ומחזורי סריקה",
+      helpRunBody: "הרצה מתחילה סריקה רציפה. השהיה עוצרת. צעד בודד מריץ מחזור סריקה אחד. המונה סופר מחזורים שהושלמו. כל מחזור קורא כניסות, פותר את הסולם וכותב יציאות. איפוס מעגל מנקה רק את נתוני הריצה. ערכי ACC ו־DN של מונים וטיימרים, כניסות ונעילות נשארים כמו שהם.",
       helpEdit: "עריכת רכיב",
-      helpEditBody: "הפעילו מצב עריכה, ואז לחצו לחיצה ארוכה או ימנית על רכיב ובחרו ערוך תג / מאפיינים. שנו תג, מקורות, יעד, ערך קבוע או סוג התקן, ואז לחצו החלה. ביטול סוגר בלי לשמור. אפשר גם לשנות שמות תגים ולערוך ערכי INT, REAL וערכים קבועים בלוח הבקרות.",
+      helpEditBody: "הפעל מצב עריכה, הקש הקשה ארוכה או ימנית על רכיב, ובחר ערוך תג / מאפיינים. שנה תג, מקורות, יעד, ערך קבוע או סוג התקן, ואז הקש החלה. ביטול סוגר בלי לשמור. אפשר גם לשנות שמות תגים ולערוך ערכי INT, REAL וערכים קבועים בלוח הבקרות.",
       helpVars: "לוח הבקרות",
-      helpVarsBody: "מתג נשאר פועל או כבוי. לחצן פועל רק כל עוד מחזיקים אותו. הקלידו שם חדש כדי לשנות שם תג. ערכו ערכי INT ו־REAL וערכים קבועים של טיימר או מונה בכל כרטיס. התקני היציאה מציגים נורות, מנועים ותצוגות מכונה אחרות. לחצו על דוגמית הצבע כדי לשנות את הזוהר, ובחרו סוג התקן.",
+      helpVarsBody: "מתג נשאר פועל או כבוי. לחצן פועל רק כל עוד מחזיקים אותו. הקלד שם חדש כדי לשנות שם תג. ערוך ערכי INT ו־REAL וערכים קבועים של טיימר או מונה בכל כרטיס. התקני היציאה מציגים נוריות, מנועים והתקני מכונה אחרים. הקש על דוגמית הצבע כדי לשנות את הזוהר, ובחר סוג התקן.",
       helpErrors: "שגיאות",
-      helpErrorsBody: "פס המצב ולוח השגיאות מציגים בעיות כמו תגים חסרים, סליל כפול וחלוקה באפס.",
+      helpErrorsBody: "פס המצב ולוח השגיאות מציגים בעיות כמו תג חסר, סליל כפול וחלוקה באפס.",
       helpSave: "שמירה, ייצוא וייבוא",
       helpSaveBody: "התכנון נשמר אוטומטית בדפדפן. שמירה כותבת אותו עכשיו. ייצוא מוריד קובץ JSON. ייבוא משחזר קובץ JSON אחרי בדיקה.",
       helpKeys: "מקלדת",
-      helpKeysBody: "+ או − משנים הגדלה, 0 מתאים למסך, רווח מריץ או משהה, נקודה מבצעת צעד, Delete מוחק את הרכיב הנבחר, Ctrl+Z מבטל, Ctrl+Y או Ctrl+Shift+Z מבצע שוב, ו־Esc סוגר תפריטים. קיצורי הדרך מושהים בזמן הקלדה בשדה.",
+      helpKeysBody: "+ או − משנים הגדלה, 0 מתאים למסך, רווח מריץ או משהה, נקודה מבצעת צעד בודד, Delete מוחק את הרכיב הנבחר, Ctrl+Z מבטל, Ctrl+Y או Ctrl+Shift+Z מבצע מחדש, ו־Esc סוגר תפריטים. קיצורי הדרך מושהים בזמן הקלדה בשדה.",
       duplicate: "שכפול",
       deleteElem: "מחיקה",
       apply: "החלה",
@@ -2277,9 +2279,9 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
       showElements: "רכיבים",
       rename: "שינוי שם",
       addHere: "הוספת פקודה",
-      invalidTag: "השתמשו בשם תג עם אותיות, ספרות, נקודה או קו תחתון.",
-      invalidValue: "הזינו מספר תקין.",
-      tagExists: "שם התג כבר בשימוש.",
+      invalidTag: "השתמש בשם תג עם אותיות, ספרות, נקודה או קו תחתון.",
+      invalidValue: "הזן מספר תקין.",
+      tagExists: "שם התג כבר תפוס.",
       themeBw: "שחור-לבן",
       explanations: "הסברים",
       tutorial: "מדריך היכרות",
@@ -2290,13 +2292,13 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
       exitFullscreen: "יציאה ממסך מלא",
       installApp: "התקן אפליקציה",
       installed: "מותקן ✓",
-      stView: "טקסט מובנה",
+      stView: "טקסט מובנה (ST)",
       openMachine: "פתח תצוגת מכונה",
       highlight: "הדגש בתרשים",
       editMode: "עריכה",
       editModeFull: "מצב עריכה",
       editModeOn: "מצב עריכה פעיל. אפשר להוסיף, לגרור ולמחוק רכיבים בסולם.",
-      editModeOff: "מצב עריכה כבוי. הקישו על מגע או סליל כדי להדליק או לכבות.",
+      editModeOff: "מצב עריכה כבוי. הקש על מגע או סליל כדי להדליק או לכבות.",
       componentMenu: "רכיב",
       setState: "קבע מצב / ערך",
       editProps: "ערוך תג / מאפיינים",
@@ -2326,113 +2328,113 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
       rungActions: "פעולות שלב",
       clearTrace: "נקה",
       rungWord: "שלב",
-      noXref: "התג אינו בשימוש בתרשים.",
+      noXref: "התג לא בשימוש בתרשים.",
       speedNormal: "רגיל",
       speedHalf: "0.5×",
       speedSlow: "הילוך איטי 0.2×",
       speedStep: "צעד אחר צעד",
-      installLead: "התקינו את PLCO כדי שייפתח במסך מלא, יעבוד בלי רשת ויישאר במסך הבית.",
+      installLead: "התקן את PLCO כדי שייפתח במסך מלא, יעבוד בלי רשת ויישאר במסך הבית.",
       installAndroid: "אנדרואיד Chrome",
-      installAndroidBody: "פתחו את תפריט הדפדפן ובחרו התקנת אפליקציה או הוספה למסך הבית. אשרו ופתחו את PLCO ממסך הבית.",
+      installAndroidBody: "פתח את תפריט הדפדפן ובחר התקנת אפליקציה או הוספה למסך הבית. אשר ופתח את PLCO ממסך הבית.",
       installIos: "אייפון ואייפד Safari",
-      installIosBody: "הקישו על שיתוף, ואז הוספה למסך הבית. אשרו את השם PLCO ופתחו ממסך הבית.",
+      installIosBody: "הקש על שיתוף, ואז על הוספה למסך הבית. אשר את השם PLCO ופתח ממסך הבית.",
       installDesktop: "מחשב",
-      installDesktopBody: "השתמשו בסמל ההתקנה בשורת הכתובת, או בתפריט הדפדפן התקנת PLCO. אם הסמל חסר, המדריך עדיין מסביר את השלבים.",
+      installDesktopBody: "השתמש בסמל ההתקנה בשורת הכתובת, או בתפריט הדפדפן בהתקנת PLCO. אם הסמל חסר, המדריך עדיין מסביר את השלבים.",
 
       plcWiring: "חיווט PLC",
       plcAddCard: "הוסף כרטיס",
       plcRemoveCard: "הסר כרטיס",
-      plcPoints: "נקודות",
+      plcPoints: "ערוצים",
       plcOpen: "פתוח",
-      plcTapAssign: "הקישו לשיוך",
-      plcEmpty: "הוסיפו כרטיס כניסות/יציאות כדי להתחיל את חיווט הבקר.",
+      plcTapAssign: "הקש לבחירת רכיב",
+      plcEmpty: "הוסף כרטיס כניסות או יציאות כדי להתחיל את חיווט הבקר.",
       plcDiag: "אבחון חיווט",
-      plcDiagOk: "החיווט תקין. זרם יכול לזרום במעגלים סגורים.",
+      plcDiagOk: "החיווט תקין. כשהמעגל סגור, עובר בו זרם.",
       plcCard: "כרטיס",
       plcExplain: "הסבר",
-      plcPolarity: "קוטביות",
+      plcPolarity: "הפוך קוטביות",
       plcSupply: "ספק כוח",
-      plcAssign: "שייך התקן שדה",
+      plcAssign: "בחר התקן שדה",
       plcClearTerm: "נקה מהדק",
       plcRename: "שנה שם תג",
-      plcRenameHint: "הקלידו שם חדש ואשרו. המקלדת לא נפתחת מעצמה.",
-      plcGenLadder: "צור סולם",
-      plcGenHint: "בחרו התקנים, בחרו תבנית לוגיקה, ואז הוסיפו או החליפו את הסולם.",
+      plcRenameHint: "הקלד שם חדש ואשר. המקלדת לא נפתחת מעצמה.",
+      plcGenLadder: "צור דיאגרמת סולם",
+      plcGenHint: "בחר התקנים, בחר תבנית לוגיקה, ואז הוסף או החלף את הסולם.",
       plcAppend: "הוסף לסולם",
       plcReplace: "החלף סולם",
       plcReplaceAsk: "להחליף את הסולם הנוכחי בשלבים שנוצרו?",
       plcPat_direct: "ישיר",
-      plcPat_seal: "התנעה/עצירה עם החזקה עצמית",
+      plcPat_seal: "התנעה ועצירה עם החזקה עצמית",
       plcPat_and: "וגם",
       plcPat_or: "או",
-      plcTriacNote: "ב־TRIAC כבוי המתח עלול להיקרא מעל 0V כשהעומס פתוח.",
+      plcTriacNote: "ביציאת טריאק כבויה המתח עלול להיקרא מעל 0V כשהעומס פתוח.",
       ok: "אישור",
-      plcCard_dcInSink: "כניסת DC שוקעת",
-      plcCard_dcInSource: "כניסת DC מספקת",
-      plcCard_acIn: "כניסת AC",
-      plcCard_dcOutSink: "יציאת DC שוקעת",
-      plcCard_dcOutSource: "יציאת DC מספקת",
-      plcCard_relayOut: "יציאת ממסר",
-      plcCard_acOut: "יציאת AC/TRIAC",
-      plcDev_noSwitch: "מפסק NO",
-      plcDev_ncSwitch: "מפסק NC",
-      plcDev_pbNo: "לחצן NO",
-      plcDev_pbNc: "לחצן NC",
+      plcCard_dcInSink: "כרטיס כניסות DC – שוקע (Sink)",
+      plcCard_dcInSource: "כרטיס כניסות DC – מקור (Source)",
+      plcCard_acIn: "כרטיס כניסות AC",
+      plcCard_dcOutSink: "כרטיס יציאות DC – שוקע (Sink)",
+      plcCard_dcOutSource: "כרטיס יציאות DC – מקור (Source)",
+      plcCard_relayOut: "כרטיס יציאות ממסר",
+      plcCard_acOut: "כרטיס יציאות AC (טריאק)",
+      plcDev_noSwitch: "מפסק פתוח (NO)",
+      plcDev_ncSwitch: "מפסק סגור (NC)",
+      plcDev_pbNo: "לחצן פתוח (NO)",
+      plcDev_pbNc: "לחצן סגור (NC)",
       plcDev_pnp: "חיישן PNP",
       plcDev_npn: "חיישן NPN",
       plcDev_acSensor: "חיישן AC",
       plcDev_limit: "מפסק גבול",
       plcDev_coil: "סליל ממסר / מגען",
       plcDev_solenoid: "שסתום סולנואיד",
-      plcDev_lamp: "נורת מגדל / מנורה",
+      plcDev_lamp: "נורית סימון",
       plcDev_buzzer: "זמזם",
-      plcDev_motor: "מנוע דרך מגען",
-      plcErr_needPnp: "כניסה שוקעת צריכה התקן מספק/PNP. הזרם חייב להיכנס לכניסה, ו־COM מתחבר למינוס.",
-      plcErr_needNpn: "כניסה מספקת צריכה התקן NPN. הזרם חייב לצאת מהכניסה, ו־COM מתחבר לפלוס.",
-      plcErr_polarity: "קוטביות ה־DC הפוכה. חברו + ו־ − לפי הסימון על הכרטיס.",
-      plcErr_acOnDc: "זה כרטיס DC. אין לחבר ספק AC.",
-      plcErr_dcOnAc: "זה כרטיס AC. אין לחבר ספק DC.",
-      plcErr_voltMismatch: "הספק {x} אינו תואם את דירוג הכרטיס.",
-      plcErr_missingCom: "COM אינו מחובר. למעגל הכניסה או היציאה אין מסלול חזרה.",
-      plcErr_loadPolarity: "עומס DC זה מקוטב. שמרו על + ו־ − בסליל, במנורה או בשסתום.",
-      plcErr_acSensorOnDc: "חיישן AC אינו שייך לכרטיס כניסות DC.",
-      plcErr_dcSensorOnAc: "חיישני PNP/NPN הם התקני DC. בכרטיס AC השתמשו בחיישן AC.",
-      plcErr_sinkLoad: "יציאה שוקעת מקבלת +V. חברו עומס שחוזר ל־0V.",
-      plcErr_sourceLoad: "יציאה מספקת ממתגת את צד הפלוס. העומס חוזר ל־COM.",
-      plcHelp_dcInSink: "כניסת DC שוקעת: COM מחובר למינוס. מפסק או חיישן PNP שולח + אל המהדק. הזרם שוקע אל הכרטיס.",
-      plcHelp_dcInSource: "כניסת DC מספקת: COM מחובר לפלוס. חיישן NPN מושך את המהדק ל־0V. הזרם יוצא מהכרטיס.",
-      plcHelp_acIn: "כניסת AC: אין קוטביות. החיישן או המפסק סוגרים את לולאת ה־AC דרך המהדק ו־COM.",
-      plcHelp_dcOutSink: "יציאת DC שוקעת: הכרטיס מספק +V. העומס בין מהדק היציאה ל־0V. שמרו על קוטביות בעומסי DC.",
-      plcHelp_dcOutSource: "יציאת DC מספקת: הכרטיס ממתג +. העומס חוזר ל־COM. נורת מגדל בסגנון NPN נפוצה.",
-      plcHelp_relayOut: "יציאת ממסר: מגע יבש בלי קוטביות. ספק השדה יכול להיות DC או AC.",
-      plcHelp_acOut: "יציאת AC/TRIAC: ממתגת AC לעומס. במצב כבוי המתח עלול עדיין להיקרא מעל 0V אם העומס פתוח.",
-      plcHelp_noSwitch: "מפסק פתוח במנוחה פתוח במנוחה. הפעילו אותו כדי לסגור את מעגל הכניסה.",
-      plcHelp_ncSwitch: "מפסק סגור במנוחה סגור במנוחה, ולכן כניסת הבקר פועלת עד שמפעילים את המפסק.",
-      plcHelp_pbNo: "לחצן NO רגעי מוחזק בלחיצה. שחרור פותח את המעגל.",
-      plcHelp_pbNc: "לחצן עצירה NC סגור במנוחה. לחיצה פותחת את המעגל ומכבה את הכניסה.",
-      plcHelp_pnp: "חיישן PNP מספק זרם. השתמשו בו עם כניסה שוקעת: + לחיישן, אות אל הבקר, COM למינוס.",
-      plcHelp_npn: "חיישן NPN שוקע זרם. השתמשו בו עם כניסה מספקת: COM לפלוס, החיישן מושך את הכניסה ל־0V.",
-      plcHelp_acSensor: "חיישן AC ממתג את לולאת ה־AC. הקוטביות אינה חשובה.",
-      plcHelp_limit: "מפסק גבול הוא מגע מכני NO או NC שמופעל על ידי המכונה.",
-      plcHelp_coil: "סליל ממסר או מגען מופעל כשהיציאה נדלקת. לסלילי DC יש קוטביות.",
-      plcHelp_solenoid: "שסתום סולנואיד זז כשהיציאה מפעילה את הסליל. לשסתומי DC יש קוטביות.",
-      plcHelp_lamp: "נורת מגדל או מנורה נדלקת עם היציאה. מנורות DC חייבות לשמור על קוטביות.",
+      plcDev_motor: "מנוע (דרך מגען)",
+      plcErr_needPnp: "כרטיס כניסות שוקע (Sink) צריך התקן מקור או חיישן PNP. הזרם צריך להיכנס לכניסה, ו־COM מתחבר למינוס.",
+      plcErr_needNpn: "כרטיס כניסות מקור (Source) צריך חיישן NPN. הזרם צריך לצאת מהכניסה, ו־COM מתחבר לפלוס.",
+      plcErr_polarity: "קוטביות ה־DC הפוכה. חבר את + ואת − לפי הסימון על הכרטיס.",
+      plcErr_acOnDc: "זה כרטיס DC. אל תחבר ספק AC.",
+      plcErr_dcOnAc: "זה כרטיס AC. אל תחבר ספק DC.",
+      plcErr_voltMismatch: "הספק {x} לא תואם את המתח של הכרטיס.",
+      plcErr_missingCom: "COM לא מחובר. למעגל הכניסה או היציאה אין דרך חזרה.",
+      plcErr_loadPolarity: "עומס DC זה מקוטב. שמור על + ועל − בסליל, בנורית או בשסתום.",
+      plcErr_acSensorOnDc: "חיישן AC לא מתאים לכרטיס כניסות DC.",
+      plcErr_dcSensorOnAc: "חיישני PNP ו־NPN הם התקני DC. בכרטיס AC השתמש בחיישן AC.",
+      plcErr_sinkLoad: "יציאת שוקע (Sink) מקבלת את הפלוס מהעומס. חבר עומס שחוזר ל־0V.",
+      plcErr_sourceLoad: "יציאת מקור (Source) ממתגת את צד הפלוס. העומס חוזר ל־COM.",
+      plcHelp_dcInSink: "כרטיס כניסות DC שוקע (Sink): COM מחובר למינוס. מפסק או חיישן PNP שולח פלוס אל המהדק. הזרם נכנס אל הכרטיס.",
+      plcHelp_dcInSource: "כרטיס כניסות DC מקור (Source): COM מחובר לפלוס. חיישן NPN מושך את המהדק ל־0V. הזרם יוצא מהכרטיס.",
+      plcHelp_acIn: "כרטיס כניסות AC: אין קוטביות. החיישן או המפסק סוגרים את מעגל ה־AC דרך המהדק ו־COM.",
+      plcHelp_dcOutSink: "כרטיס יציאות DC שוקע (Sink): הכרטיס נותן +V לעומס. העומס יושב בין מהדק היציאה ל־0V. שמור על קוטביות בעומסי DC.",
+      plcHelp_dcOutSource: "כרטיס יציאות DC מקור (Source): הכרטיס ממתג את הפלוס. העומס חוזר ל־COM. נפוץ עם עומס בסגנון NPN.",
+      plcHelp_relayOut: "כרטיס יציאות ממסר: מגע יבש בלי קוטביות. ספק השדה יכול להיות DC או AC.",
+      plcHelp_acOut: "כרטיס יציאות AC (טריאק): ממתג AC לעומס. במצב כבוי המתח עלול עדיין להיקרא מעל 0V אם העומס פתוח.",
+      plcHelp_noSwitch: "מפסק פתוח (NO) פתוח במנוחה. הפעל אותו כדי לסגור את מעגל הכניסה.",
+      plcHelp_ncSwitch: "מפסק סגור (NC) סגור במנוחה, ולכן כניסת הבקר פועלת עד שמפעילים את המפסק.",
+      plcHelp_pbNo: "לחצן פתוח (NO) נסגר רק כל עוד לוחצים עליו. שחרור פותח את המעגל.",
+      plcHelp_pbNc: "לחצן עצירה סגור (NC) סגור במנוחה. לחיצה פותחת את המעגל ומכבה את הכניסה.",
+      plcHelp_pnp: "חיישן PNP מוציא זרם החוצה. חבר אותו לכרטיס כניסות שוקע (Sink): פלוס לחיישן, אות אל הבקר, ו־COM למינוס.",
+      plcHelp_npn: "חיישן NPN מושך זרם למינוס. חבר אותו לכרטיס כניסות מקור (Source): COM לפלוס, והחיישן מושך את הכניסה ל־0V.",
+      plcHelp_acSensor: "חיישן AC ממתג את מעגל ה־AC. הקוטביות לא משנה.",
+      plcHelp_limit: "מפסק גבול הוא מגע מכני פתוח (NO) או סגור (NC) שהמכונה מפעילה.",
+      plcHelp_coil: "סליל ממסר או מגען נמשך כשהיציאה נדלקת. לסליל DC יש קוטביות.",
+      plcHelp_solenoid: "שסתום סולנואיד זז כשהיציאה מפעילה את הסליל. לשסתום DC יש קוטביות.",
+      plcHelp_lamp: "נורית סימון נדלקת עם היציאה. בנורית DC צריך לשמור על קוטביות.",
       plcHelp_buzzer: "הזמזם מצפצף כל עוד היציאה פועלת.",
-      plcHelp_motor: "יציאת הבקר מפעילה סליל מגען. המגען ממתג את הזנת המנוע.",
+      plcHelp_motor: "יציאת הבקר מפעילה סליל מגען. המגען סוגר את הזנת המנוע.",
       plcProgram: "תכנת PLC",
       plcBackWiring: "חזרה לחיווט",
       plcJunction: "צומת",
-      plcCpuTitle: "מעבד / ספק PLC",
+      plcCpuTitle: "יחידת מעבד (CPU) וספק כוח",
       plcSupplyOn: "הזנה: מחוברת",
       plcSupplyOff: "הזנה: מנותקת",
       plcRun: "RUN", plcStop: "STOP", plcFault: "FAULT",
-      plcHelp_cpu: "כרטיס הספק של המעבד מזין את הבקר. ב־24VDC המהדקים הם L+ ו־M. ב־AC המהדקים הם L, N ו־PE. אם החשמל חסר, הפוך או במתח שגוי, הבקר בתקלה: RUN כבוי, הסולם לא נסרק והיציאות כבויות.",
-      plcHelp_junction: "צומת הוא נקודה מלאה שבה חוט אחד מתפצל לכמה מהדקים. במצב עריכה הקישו צומת ואז הקישו על המשטח. הקישו פין או צומת ואז פין אחר כדי לשרטט חוט.",
-      plcHelp_net: "רשת היא כל הפיןים שמחוברים בחוטים ובהתקנים סגורים. הסימולציה עוקבת אחרי הרשתות: זרם זורם רק במסלול סגור מ־+ ל־− או מ־L ל־N.",
-      plcErr_cpuPower: "למעבד הבקר אין הזנה תקינה. בדקו L+/M או L/N, קוטביות ומתח. RUN כבוי והסולם לא נסרק.",
-      plcErr_short: "קצר: + ו־−, או L ו־N, מחוברים בלי עומס.",
-      plcErr_open: "מעגל פתוח: ההתקן אינו על מסלול שלם חזרה לספק.",
-      plcProgHint: "תכנת PLC פותח את הסולם עם תגי הכניסות והיציאות המחווטים. צור סולם בונה שלבים לפי תבנית שנבחרה.",
+      plcHelp_cpu: "יחידת המעבד והספק מזינים את הבקר. ב־24VDC המהדקים הם L+ ו־M. ב־AC המהדקים הם L, N ו־PE. אם ההזנה חסרה, הפוכה או במתח לא נכון, הבקר נכנס לתקלה: RUN כבוי, הסולם לא נסרק והיציאות כבויות.",
+      plcHelp_junction: "צומת הוא נקודה מלאה שבה חוט אחד מתפצל לכמה מהדקים. במצב עריכה הקש צומת ואז הקש על המשטח. הקש על מהדק או צומת, ואז על מהדק אחר, כדי לשרטט חוט.",
+      plcHelp_net: "רשת היא כל המהדקים שמחוברים בחוטים ובהתקנים סגורים. הסימולציה עוקבת אחרי הרשתות: זרם עובר רק במסלול סגור מפלוס למינוס, או מ־L ל־N.",
+      plcErr_cpuPower: "ליחידת המעבד אין הזנה תקינה. בדוק L+/M או L/N, קוטביות ומתח. RUN כבוי והסולם לא נסרק.",
+      plcErr_short: "קצר: פלוס ומינוס, או L ו־N, מחוברים בלי עומס.",
+      plcErr_open: "מעגל פתוח: ההתקן לא נמצא על מסלול שלם חזרה לספק.",
+      plcProgHint: "תכנת PLC פותח את הסולם עם תגי הכניסות והיציאות שחווטו. צור דיאגרמת סולם בונה שלבים לפי התבנית שנבחרה.",
     }
   };
 
@@ -2496,7 +2498,7 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     CTU: { en: "Part counting, batch totals.", he: "ספירת חלקים, סיכום מנות." },
     CTD: { en: "Remaining batch count down to empty.", he: "ספירה לאחור של מנה עד ריקון." },
     RES: { en: "Clear a timer ACC or a counter after a batch.", he: "איפוס צובר טיימר או מונה אחרי מנה." },
-    EQU: { en: "Turn a lamp on at an exact count.", he: "הדלקת נורה בספירה מדויקת." },
+    EQU: { en: "Turn a lamp on at an exact count.", he: "הדלקת נורית בספירה מדויקת." },
     NEQ: { en: "Guard DIV so a zero divisor cannot run.", he: "הגנה על DIV כך שמחלק אפס לא ירוץ." },
     GRT: { en: "High-level trip.", he: "ניתוק ברמה גבוהה." },
     GEQ: { en: "Done when a value reaches a limit.", he: "סיום כשערך מגיע לגבול." },
@@ -2581,7 +2583,7 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
 
   const DEVICE_TYPES = ["lamp","motor","motorRev","fan","pump","conveyor","valve","diverter","buzzer","heater","traffic","tank","relay"];
   const DEVICE_GLOSS = {
-    lamp: { en: "Pilot light that glows and pulses in the chosen color while the output is ON.", he: "נורת סימון שזוהרת ופועמת בצבע שנבחר כל עוד היציאה פועלת." },
+    lamp: { en: "Pilot light that glows and pulses in the chosen color while the output is ON.", he: "נורית סימון שזוהרת בצבע שנבחר כל עוד היציאה פועלת." },
     motor: { en: "Motor with a rotating rotor while the coil is energized.", he: "מנוע עם רוטור מסתובב כל עוד הסליל מופעל." },
     motorRev: { en: "Reverse motor. The rotor spins the opposite way while ON.", he: "מנוע בכיוון הפוך. הרוטור מסתובב לכיוון ההפוך כשהוא פועל." },
     fan: { en: "Cooling fan with spinning blades. Used by the TOF run-on template.", he: "מאוורר קירור עם להבים מסתובבים. משמש בתבנית השהיית הכיבוי TOF." },
@@ -2589,7 +2591,7 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     conveyor: { en: "Conveyor belt with moving rollers. Bottles ride the belt in the counter template.", he: "מסוע עם גלילים נעים. בקבוקים נעים על הסרט בתבנית המונה." },
     valve: { en: "Solenoid valve. The plunger shifts and flow appears while ON.", he: "שסתום סולנואיד. הבוכנה זזה ומופיעה זרימה כשהוא פועל." },
     diverter: { en: "Diverter gate that swings open to send product off the belt.", he: "שער מסיט שנפתח כדי להוריד מוצר מהמסוע." },
-    buzzer: { en: "Horn or siren with pulsing sound waves. A short beep plays only after you interact, and it can be muted.", he: "צופר או סירנה עם גלי קול פועמים. צפצוף קצר מושמע רק אחרי פעולת משתמש, וניתן להשתיק." },
+    buzzer: { en: "Horn or siren with pulsing sound waves. A short beep plays only after you interact, and it can be muted.", he: "זמזם שמצפצף כל עוד היציאה פועלת. אפשר להשתיק את הצליל." },
     heater: { en: "Heater with glowing coils and a heat shimmer while ON.", he: "גוף חימום עם סלילים זוהרים ואדי חום כשהוא פועל." },
     traffic: { en: "Traffic-light head. Red, yellow and green outputs light the matching aspect.", he: "ראש רמזור. יציאות אדום, צהוב וירוק מדליקות את העדשה המתאימה." },
     tank: { en: "Tank whose liquid level follows fill and drain outputs.", he: "מכל שמפלס הנוזל שלו עוקב אחרי יציאות המילוי והריקון." },
@@ -2690,8 +2692,22 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     return isOutputRef(el.tag || el.dest);
   }
 
-  const t = (k) => (I18N[state.lang][k] || I18N.en[k] || k);
-  const elemText = (type) => (ELEM_I18N[type] ? ELEM_I18N[type][state.lang] : [type, ""]);
+  function stripBidi(s) {
+    return String(s == null ? "" : s).replace(/[\u2066\u2067\u2068\u2069\u200E\u200F\u202A-\u202E]/g, "");
+  }
+  function isolateBidi(text) {
+    const s = stripBidi(text);
+    if (!/[\u0590-\u05FF]/.test(s)) return s;
+    return s.replace(/\([^)]*[A-Za-z][^)]*\)|[A-Za-z][A-Za-z0-9]*(?:[./_+\-][A-Za-z0-9+]+)*|[+\-−]?\d+(?:[.\-]\d+)*(?:VDC|VAC|V|ms)?/g, (m) => "\u2066" + m + "\u2069");
+  }
+  function uiText(s) {
+    return state.lang === "he" ? isolateBidi(s) : String(s == null ? "" : s);
+  }
+  const t = (k) => uiText((I18N[state.lang][k] || I18N.en[k] || k));
+  const elemText = (type) => {
+    const pair = ELEM_I18N[type] ? ELEM_I18N[type][state.lang] : [type, ""];
+    return state.lang === "he" ? [isolateBidi(pair[0]), isolateBidi(pair[1])] : pair;
+  };
 
   function tagByName(name) {
     if (!name) return null;
@@ -3336,7 +3352,7 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     {
       id: 6, hint: "Start",
       title: { en: "6 · Set/Reset (SR) Latching Relay", he: "6 · ממסר נועל Set/Reset" },
-      desc: { en: "Start sets Relay. Stop resets Relay. Lamp follows the latched bit.", he: "Start נועל את Relay. Stop משחרר. הנורה עוקבת אחרי הסיבית הנעולה." },
+      desc: { en: "Start sets Relay. Stop resets Relay. Lamp follows the latched bit.", he: "Start נועל את Relay. Stop משחרר. הנורית עוקבת אחרי הסיבית הנעולה." },
       build() {
         return {
           tags: [
@@ -3376,7 +3392,7 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     {
       id: 8, hint: "Start",
       title: { en: "8 · On-Delay TON Start Delay", he: "8 · השהיית התנעה TON" },
-      desc: { en: "Hold Start. TON times 2 seconds, then Motor turns on from T1.DN.", he: "החזיקו Start. TON סופר 2 שניות, ואז Motor נדלק מ־T1.DN." },
+      desc: { en: "Hold Start. TON times 2 seconds, then Motor turns on from T1.DN.", he: "החזק את Start. TON סופר 2 שניות, ואז Motor נדלק מ־T1.DN." },
       build() {
         return {
           tags: [
@@ -3672,7 +3688,7 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     {
       id: 21, hint: "I1", exam: true, sequential: false, refExpr: "I1 · I2",
       title: { en: "Exam 1 · AND of two inputs", he: "מבחן 1 · AND של שתי כניסות" },
-      desc: { en: "Build Q1 = I1 · I2. Both start buttons must be pressed.", he: "בנו Q1 = I1 · I2. שני לחצני ההתנעה חייבים להיות לחוצים." },
+      desc: { en: "Build Q1 = I1 · I2. Both start buttons must be pressed.", he: "בנה Q1 = I1 · I2. שני לחצני ההתנעה צריכים להיות לחוצים." },
       explain: { en: "Series NO contacts AND the two inputs. Q1 is on only when I1 and I2 are both ON.", he: "מגעי NO בטור מבצעים AND. Q1 פועל רק כאשר I1 ו־I2 פועלים." },
       wiring: { inputMode: "source", outputMode: "source" },
       build() {
@@ -3690,7 +3706,7 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     {
       id: 22, hint: "I1", exam: true, sequential: false, refExpr: "I1 + I2",
       title: { en: "Exam 2 · OR of two inputs", he: "מבחן 2 · OR של שתי כניסות" },
-      desc: { en: "Build Q1 = I1 + I2. Either button turns the lamp on.", he: "בנו Q1 = I1 + I2. כל לחצן מדליק את הנורה." },
+      desc: { en: "Build Q1 = I1 + I2. Either button turns the lamp on.", he: "בנה Q1 = I1 + I2. כל לחצן מדליק את הנורית." },
       explain: { en: "A parallel branch ORs the two NO contacts.", he: "ענף מקבילי מבצע OR בין שני מגעי NO." },
       wiring: { inputMode: "source", outputMode: "source" },
       build() {
@@ -3708,7 +3724,7 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     {
       id: 23, hint: "I1", exam: true, sequential: false, refExpr: "Ī1 + Ī2",
       title: { en: "Exam 3 · NAND", he: "מבחן 3 · NAND" },
-      desc: { en: "Build Q1 = NOT (I1 · I2). The lamp is off only when both inputs are ON.", he: "בנו Q1 = NOT (I1 · I2). הנורה כבויה רק כששתי הכניסות פועלות." },
+      desc: { en: "Build Q1 = NOT (I1 · I2). The lamp is off only when both inputs are ON.", he: "בנה Q1 = NOT (I1 · I2). הנורית כבויה רק כששתי הכניסות פועלות." },
       explain: { en: "De Morgan: NAND is NC I1 in parallel with NC I2.", he: "דה־מורגן: NAND הוא NC של I1 במקביל ל־NC של I2." },
       wiring: { inputMode: "source", outputMode: "source" },
       build() {
@@ -3726,7 +3742,7 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     {
       id: 24, hint: "I1", exam: true, sequential: false, refExpr: "Ī1 · Ī2",
       title: { en: "Exam 4 · NOR", he: "מבחן 4 · NOR" },
-      desc: { en: "Build Q1 = NOT (I1 + I2). The lamp is on only when both inputs are OFF.", he: "בנו Q1 = NOT (I1 + I2). הנורה פועלת רק כששתי הכניסות כבויות." },
+      desc: { en: "Build Q1 = NOT (I1 + I2). The lamp is on only when both inputs are OFF.", he: "בנה Q1 = NOT (I1 + I2). הנורית פועלת רק כששתי הכניסות כבויות." },
       explain: { en: "NOR is NC I1 in series with NC I2.", he: "NOR הוא NC של I1 בטור עם NC של I2." },
       wiring: { inputMode: "source", outputMode: "source" },
       build() {
@@ -3744,7 +3760,7 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     {
       id: 25, hint: "I1", exam: true, sequential: false, refExpr: "(I1 · Ī2) + (Ī1 · I2)",
       title: { en: "Exam 5 · XOR", he: "מבחן 5 · XOR" },
-      desc: { en: "Build Q1 = I1 XOR I2. The lamp is on when the inputs differ.", he: "בנו Q1 = I1 XOR I2. הנורה פועלת כשהכניסות שונות." },
+      desc: { en: "Build Q1 = I1 XOR I2. The lamp is on when the inputs differ.", he: "בנה Q1 = I1 XOR I2. הנורית פועלת כשהכניסות שונות." },
       explain: { en: "XOR is (I1 AND NOT I2) OR (NOT I1 AND I2).", he: "XOR הוא (I1 וגם לא I2) או (לא I1 וגם I2)." },
       wiring: { inputMode: "source", outputMode: "source" },
       build() {
@@ -3762,7 +3778,7 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     {
       id: 26, hint: "I1", exam: true, sequential: true, refExpr: "(I1 + Q1) · I2",
       title: { en: "Exam 6 · Seal-in with NC stop", he: "מבחן 6 · החזקה עצמית עם עצירת NC" },
-      desc: { en: "I1 is a NO start. I2 is a physical NC stop, so the PLC input is ON at rest. Seal Q1 with an NO contact of I2.", he: "I1 הוא התנעת NO. I2 הוא עצירת NC פיזית, ולכן כניסת הבקר פועלת במנוחה. החזיקו את Q1 עם מגע NO של I2." },
+      desc: { en: "I1 is a NO start. I2 is a physical NC stop, so the PLC input is ON at rest. Seal Q1 with an NO contact of I2.", he: "I1 הוא לחצן התנעה פתוח (NO). I2 הוא לחצן עצירה סגור (NC), ולכן כניסת הבקר פועלת במנוחה. החזק את Q1 עם מגע פתוח (NO) של I2." },
       explain: { en: "At rest the NC stop keeps I2 ON. The ladder uses an NO contact of I2 so the rung drops when Stop is pressed. Q1 seals around Start.", he: "במנוחה עצירת NC משאירה את I2 פועל. בסולם משתמשים במגע NO של I2 כדי שהשלב ייכבה בלחיצה. Q1 מחזיק את עצמו סביב Start." },
       wiring: { inputMode: "source", outputMode: "source" },
       build() {
@@ -3780,7 +3796,7 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     {
       id: 27, hint: "I1", exam: true, sequential: false, refExpr: "(I1 · Ī2) + I3",
       title: { en: "Exam 7 · Combination", he: "מבחן 7 · צירוף" },
-      desc: { en: "Build Q1 = (I1 · NOT I2) + I3.", he: "בנו Q1 = (I1 · NOT I2) + I3." },
+      desc: { en: "Build Q1 = (I1 · NOT I2) + I3.", he: "בנה Q1 = (I1 · NOT I2) + I3." },
       explain: { en: "One branch is I1 in series with NC I2. The other branch is I3.", he: "ענף אחד הוא I1 בטור עם NC של I2. הענף השני הוא I3." },
       wiring: { inputMode: "source", outputMode: "source" },
       build() {
@@ -3799,8 +3815,8 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     {
       id: 28, hint: "I1", exam: true, sequential: false, refExpr: "(I1 · I2) + (I1 · I3) + (I2 · I3)",
       title: { en: "Exam 8 · Majority of three", he: "מבחן 8 · רוב מתוך שלוש" },
-      desc: { en: "Build Q1 when at least two of I1, I2 and I3 are ON.", he: "בנו Q1 כאשר לפחות שתיים מבין I1, I2 ו־I3 פועלות." },
-      explain: { en: "OR the three pairwise ANDs: I1·I2, I1·I3 and I2·I3.", he: "בצעו OR לשלושת זוגות ה־AND: I1·I2, I1·I3 ו־I2·I3." },
+      desc: { en: "Build Q1 when at least two of I1, I2 and I3 are ON.", he: "בנה Q1 כאשר לפחות שתיים מבין I1, I2 ו־I3 פועלות." },
+      explain: { en: "OR the three pairwise ANDs: I1·I2, I1·I3 and I2·I3.", he: "בצע OR לשלושת זוגות ה־AND: I1·I2, I1·I3 ו־I2·I3." },
       wiring: { inputMode: "source", outputMode: "source" },
       build() {
         return {
@@ -3818,7 +3834,7 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     {
       id: 29, hint: "I1", exam: true, sequential: false, refExpr: "I1", requireSource: true,
       title: { en: "Exam 9 · SOURCE wiring and a single input", he: "מבחן 9 · חיווט SOURCE וכניסה אחת" },
-      desc: { en: "Set the input card to SOURCE (PNP). Wire I1 as a NO button and build Q1 = I1.", he: "הגדירו את כרטיס הכניסות ל־SOURCE (PNP). חברו את I1 כלחצן NO ובנו Q1 = I1." },
+      desc: { en: "Set the input card to SOURCE (PNP). Wire I1 as a NO button and build Q1 = I1.", he: "הגדר את כרטיס הכניסות למקור (Source) עם חיישן PNP. חבר את I1 כלחצן פתוח (NO) ובנה Q1 = I1." },
       explain: { en: "SOURCE inputs take current from a PNP device into the input terminal. COM is 0V. Q1 follows I1.", he: "כניסות SOURCE מקבלות זרם מהתקן PNP אל הדק הכניסה. COM הוא 0V. Q1 עוקב אחרי I1." },
       wiring: { inputMode: "sink", outputMode: "source" },
       build() {
@@ -3968,7 +3984,7 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     {
       id: 37, hint: "SP",
       title: { en: "37 · PID tank level", he: "37 · מפלס מכל עם PID" },
-      desc: { en: "Move the SP slider. PID drives CV so the tank Level follows the setpoint.", he: "הזיזו את מחוון SP. ה־PID משנה את CV כך שמפלס המכל עוקב אחרי נקודת העבודה." },
+      desc: { en: "Move the SP slider. PID drives CV so the tank Level follows the setpoint.", he: "הזז את מחוון SP. בקר ה־PID משנה את CV כך שמפלס המכל עוקב אחרי נקודת העבודה." },
       build() {
         return {
           tags: [
@@ -4040,7 +4056,7 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     {
       id: 41, hint: "Enable",
       title: { en: "41 · Bitwise AND, OR, XOR", he: "41 · AND, OR, XOR סיביות" },
-      desc: { en: "AND keeps bits set in both words. OR keeps bits set in either word. XOR keeps bits that differ. Try A=12 and B=10.", he: "AND משאיר סיביות שדולקות בשתי המילים. OR משאיר סיבית שדולקת באחת מהן. XOR משאיר סיביות שונות. נסו A=12 ו־B=10." },
+      desc: { en: "AND keeps bits set in both words. OR keeps bits set in either word. XOR keeps bits that differ. Try A=12 and B=10.", he: "AND משאיר סיביות שפועלות בשתי המילים. OR משאיר סיבית שפועלת באחת מהן. XOR משאיר סיביות שונות. נסה A=12 ו־B=10." },
       build() {
         return {
           tags: [
@@ -5548,11 +5564,11 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
   function openGlossary() {
     const items = Object.keys(ELEM_I18N).map((type) => {
       const tx = elemText(type);
-      const use = GLOSS_USE[type][state.lang];
+      const use = uiText(GLOSS_USE[type][state.lang]);
       return "<div class='gloss-item' data-g='" + (tx[0] + " " + tx[1] + " " + type).toLowerCase() + "'><strong>" + symbolOf(type) + " · " + tx[0] + "</strong><div>" + tx[1] + "</div><div>" + t("typical") + ": " + use + "</div></div>";
     }).join("") + DEVICE_TYPES.map((type) => {
       const name = deviceLabel(type);
-      const desc = DEVICE_GLOSS[type][state.lang];
+      const desc = uiText(DEVICE_GLOSS[type][state.lang]);
       return "<div class='gloss-item' data-g='" + (name + " " + desc + " " + type).toLowerCase() + "'><strong>" + name + "</strong><div>" + desc + "</div></div>";
     }).join("");
     openModal("<h2>" + t("glossaryTitle") + "</h2><input id='glossSearch' type='search' placeholder='" + t("search") + "' style='width:100%;min-height:48px'><div id='glossList'>" + items + "</div><div class='modal-actions'><button type='button' id='modalClose'>" + t("close") + "</button></div>");
@@ -5564,7 +5580,7 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
   }
 
   function openTemplates() {
-    const cards = TEMPLATES.map((tp) => "<button type='button' class='template-card' data-tid='" + tp.id + "'><strong>" + tp.title[state.lang] + "</strong><div>" + tp.desc[state.lang] + "</div></button>").join("");
+    const cards = TEMPLATES.map((tp) => "<button type='button' class='template-card' data-tid='" + tp.id + "'><strong>" + uiText(tp.title[state.lang]) + "</strong><div>" + uiText(tp.desc[state.lang]) + "</div></button>").join("");
     openModal("<h2>" + t("templatesTitle") + "</h2><div class='template-grid'>" + cards + "</div><div class='modal-actions'><button type='button' id='modalClose'>" + t("close") + "</button></div>");
     $("modalClose").onclick = closeModal;
     $("modal").querySelectorAll("[data-tid]").forEach((b) => b.addEventListener("click", () => { loadTemplate(b.dataset.tid); closeModal(); }));
@@ -6891,12 +6907,12 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
   function renderExamStudy() {
     $("studyTitle").textContent = t("exam");
     const cards = TEMPLATES.filter((tp) => tp.exam).map((tp) =>
-      "<button type='button' class='template-card' data-exam='" + tp.id + "'><strong>" + tp.title[state.lang] + "</strong><div>" + tp.desc[state.lang] + "</div></button>"
+      "<button type='button' class='template-card' data-exam='" + tp.id + "'><strong>" + uiText(tp.title[state.lang]) + "</strong><div>" + uiText(tp.desc[state.lang]) + "</div></button>"
     ).join("");
     const tpl = examTpl();
     let extra = "<p>" + t("examStyle") + "</p><div class='template-grid'>" + cards + "</div>";
     if (tpl) {
-      extra += "<div class='exam-banner'><strong>" + tpl.title[state.lang] + "</strong><p>" + tpl.desc[state.lang] + "</p></div>";
+      extra += "<div class='exam-banner'><strong>" + uiText(tpl.title[state.lang]) + "</strong><p>" + uiText(tpl.desc[state.lang]) + "</p></div>";
       extra += "<div class='tag-pick'><button type='button' id='examCheck'>" + t("checkAnswer") + "</button><button type='button' id='examShow'>" + t("showAnswer") + "</button><button type='button' id='examWire'>" + t("wiring") + "</button></div>";
       extra += "<p id='examResult'></p>";
     }
@@ -6910,7 +6926,7 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
       beginEdit();
       state.rungs = tpl.answer();
       autosave(); renderAll();
-      $("examResult").textContent = tpl.explain[state.lang];
+      $("examResult").textContent = uiText(tpl.explain[state.lang]);
     };
     if ($("examWire")) $("examWire").onclick = () => openStudy("wiring");
   }
@@ -8256,13 +8272,13 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
   }
 
   const LESSONS = [
-    { id: 1, title: { en: "1 · Pass a bit", he: "1 · העברת סיבית" }, goal: { en: "Turn Q1 on when I1 is on.", he: "הדליקו את Q1 כאשר I1 פועל." }, hint: { en: "Use a NO contact of I1 and an OTE of Q1.", he: "השתמשו במגע NO של I1 ובסליל OTE של Q1." },
+    { id: 1, title: { en: "1 · Pass a bit", he: "1 · העברת סיבית" }, goal: { en: "Turn Q1 on when I1 is on.", he: "הדלק את Q1 כאשר I1 פועל." }, hint: { en: "Use a NO contact of I1 and an OTE of Q1.", he: "השתמש במגע פתוח (NO) של I1 ובסליל OTE של Q1." },
       setup: { tags: [{ name: "I1", type: "BOOL" }, { name: "Q1", type: "BOOL", control: "lamp" }] },
       checks: [{ steps: [{ set: { I1: false } }, { scan: 1 }, { expect: { Q1: false } }, { set: { I1: true } }, { scan: 1 }, { expect: { Q1: true } }] }] },
     { id: 2, title: { en: "2 · Stop with NC", he: "2 · עצירה עם NC" }, goal: { en: "Q1 follows I1 and drops when I2 is on.", he: "Q1 עוקב אחרי I1 ויורד כאשר I2 פועל." }, hint: { en: "I1 NO in series with I2 NC.", he: "I1 NO בטור עם I2 NC." },
       setup: { tags: [{ name: "I1", type: "BOOL" }, { name: "I2", type: "BOOL" }, { name: "Q1", type: "BOOL", control: "lamp" }] },
       checks: [{ steps: [{ set: { I1: true, I2: false } }, { scan: 1 }, { expect: { Q1: true } }, { set: { I2: true } }, { scan: 1 }, { expect: { Q1: false } }] }] },
-    { id: 3, title: { en: "3 · Seal-in", he: "3 · החזקה עצמית" }, goal: { en: "Start I1, seal with Q1, stop with I2 NC.", he: "התניעו עם I1, החזיקו עם Q1, עצרו עם I2 NC." }, hint: { en: "Parallel I1 and Q1, then NC I2.", he: "I1 במקביל ל־Q1, ואז NC של I2." },
+    { id: 3, title: { en: "3 · Seal-in", he: "3 · החזקה עצמית" }, goal: { en: "Start I1, seal with Q1, stop with I2 NC.", he: "התנע עם I1, החזק עם Q1, ועצור עם I2 סגור (NC)." }, hint: { en: "Parallel I1 and Q1, then NC I2.", he: "I1 במקביל ל־Q1, ואז NC של I2." },
       setup: { tags: [{ name: "I1", type: "BOOL" }, { name: "I2", type: "BOOL" }, { name: "Q1", type: "BOOL", control: "lamp" }] },
       checks: [{ steps: [{ set: { I1: true, I2: false } }, { scan: 1 }, { set: { I1: false } }, { scan: 1 }, { expect: { Q1: true } }, { set: { I2: true } }, { scan: 1 }, { expect: { Q1: false } }] }] },
     { id: 4, title: { en: "4 · One-shot", he: "4 · פעימה חד־פעמית" }, goal: { en: "Q1 pulses for one scan when I1 rises.", he: "Q1 פועם לסריקה אחת כש־I1 עולה." }, hint: { en: "I1 then ONS or OSR.", he: "I1 ואז ONS או OSR." },
@@ -8280,13 +8296,13 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     { id: 8, title: { en: "8 · LIM window", he: "8 · חלון LIM" }, goal: { en: "Q1 on when N1 is between 20 and 80.", he: "Q1 פועל כאשר N1 בין 20 ל־80." }, hint: { en: "LIM 20, N1, 80.", he: "LIM עם 20, N1, 80." },
       setup: { tags: [{ name: "N1", type: "INT" }, { name: "Q1", type: "BOOL", control: "lamp" }] },
       checks: [{ steps: [{ set: { N1: 10 } }, { scan: 1 }, { expect: { Q1: false } }, { set: { N1: 40 } }, { scan: 1 }, { expect: { Q1: true } }] }] },
-    { id: 9, title: { en: "9 · Sequencer step", he: "9 · צעד סיקוונסר" }, goal: { en: "Advance a SQO so Dest changes after a rising edge.", he: "קדמו SQO כך שהיעד משתנה אחרי עליית אות." }, hint: { en: "SQO with a file of at least two steps.", he: "SQO עם קובץ של לפחות שני צעדים." },
+    { id: 9, title: { en: "9 · Sequencer step", he: "9 · צעד סיקוונסר" }, goal: { en: "Advance a SQO so Dest changes after a rising edge.", he: "קדם את SQO כך שהיעד משתנה אחרי עליית אות." }, hint: { en: "SQO with a file of at least two steps.", he: "SQO עם קובץ של לפחות שני צעדים." },
       setup: { tags: [{ name: "I1", type: "BOOL" }, { name: "SQC", type: "CONTROL" }, { name: "File1", type: "ARRAY", len: 4, data: [1, 2, 4, 8] }, { name: "Dest", type: "INT" }] },
       checks: [{ steps: [{ set: { I1: true } }, { scan: 1 }, { expectMin: { Dest: 1 } }] }] },
-    { id: 10, title: { en: "10 · FIFO", he: "10 · FIFO" }, goal: { en: "Load 7 into a FIFO, then unload it.", he: "טענו 7 ל־FIFO ואז פרקו אותו." }, hint: { en: "FFL then FFU on the same file and control.", he: "FFL ואז FFU על אותו קובץ ובקרה." },
+    { id: 10, title: { en: "10 · FIFO", he: "10 · FIFO" }, goal: { en: "Load 7 into a FIFO, then unload it.", he: "טען 7 ל־FIFO ואז פרוק אותו." }, hint: { en: "FFL then FFU on the same file and control.", he: "FFL ואז FFU על אותו קובץ ובקרה." },
       setup: { tags: [{ name: "Load", type: "BOOL" }, { name: "Unload", type: "BOOL" }, { name: "FFC", type: "CONTROL" }, { name: "Qfifo", type: "ARRAY", len: 4, data: [0, 0, 0, 0] }, { name: "Src", type: "INT", value: 7 }, { name: "Out", type: "INT" }] },
       checks: [{ steps: [{ set: { Load: true } }, { scan: 1 }, { set: { Load: false, Unload: true } }, { scan: 1 }, { expect: { Out: 7 } }] }] },
-    { id: 11, title: { en: "11 · Jump", he: "11 · קפיצה" }, goal: { en: "When I1 is on, skip the rung that would turn Q1 on.", he: "כאשר I1 פועל, דלגו על השלב שהיה מדליק את Q1." }, hint: { en: "JMP to LBL SKIP around the Q1 rung.", he: "JMP אל LBL בשם SKIP סביב שלב Q1." },
+    { id: 11, title: { en: "11 · Jump", he: "11 · קפיצה" }, goal: { en: "When I1 is on, skip the rung that would turn Q1 on.", he: "כאשר I1 פועל, דלג על השלב שהיה מדליק את Q1." }, hint: { en: "JMP to LBL SKIP around the Q1 rung.", he: "JMP אל LBL בשם SKIP סביב שלב Q1." },
       setup: { tags: [{ name: "I1", type: "BOOL" }, { name: "Q1", type: "BOOL", control: "lamp" }] },
       checks: [{ steps: [{ set: { I1: true } }, { scan: 1 }, { expect: { Q1: false } }, { set: { I1: false } }, { scan: 1 }, { expect: { Q1: true } }] }] },
     { id: 12, title: { en: "12 · Exam AND", he: "12 · AND למבחן" }, goal: { en: "Q1 = I1 AND I2.", he: "Q1 = I1 וגם I2." }, hint: { en: "Two NO contacts in series.", he: "שני מגעי NO בטור." },
@@ -8340,7 +8356,7 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     const prog = schoolProgress();
     const cards = LESSONS.map((ls) => {
       const stars = prog[ls.id] || 0;
-      return "<button type='button' class='template-card' data-lesson='" + ls.id + "'><strong>" + ls.title[state.lang] + "</strong><div>" + ls.goal[state.lang] + "</div><div>" + "★".repeat(stars) + "☆".repeat(3 - stars) + "</div></button>";
+      return "<button type='button' class='template-card' data-lesson='" + ls.id + "'><strong>" + uiText(ls.title[state.lang]) + "</strong><div>" + uiText(ls.goal[state.lang]) + "</div><div>" + "★".repeat(stars) + "☆".repeat(3 - stars) + "</div></button>";
     }).join("");
     $("studyBody").innerHTML = "<div class='template-grid'>" + cards + "</div><div id='schoolDetail'></div>";
     $("studyBody").querySelectorAll("[data-lesson]").forEach((b) => {
@@ -8355,7 +8371,7 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     state.tags = ls.setup.tags.map((tg) => makeTag(tg));
     state.rungs = [makeRung([])];
     autosave(); renderAll();
-    $("schoolDetail").innerHTML = "<div class='exam-banner'><strong>" + ls.title[state.lang] + "</strong><p>" + ls.goal[state.lang] + "</p><p>" + t("hint") + ": " + ls.hint[state.lang] + "</p><button type='button' id='schoolGrade'>" + t("grade") + "</button><div id='schoolResult'></div></div>";
+    $("schoolDetail").innerHTML = "<div class='exam-banner'><strong>" + uiText(ls.title[state.lang]) + "</strong><p>" + uiText(ls.goal[state.lang]) + "</p><p>" + t("hint") + ": " + uiText(ls.hint[state.lang]) + "</p><button type='button' id='schoolGrade'>" + t("grade") + "</button><div id='schoolResult'></div></div>";
     $("schoolGrade").onclick = () => {
       const saved = snapshot();
       const res = gradeLesson(ls);
@@ -8396,7 +8412,8 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
   }
 
   function fillVersion(template, version) {
-    return String(template || "").replace("{v}", version || APP_VERSION);
+    const filled = String(template || "").replace("{v}", version || APP_VERSION);
+    return state.lang === "he" ? isolateBidi(filled) : filled;
   }
 
   function showUpdateToast(message, canUpdate) {
@@ -8515,23 +8532,23 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     },
     btnPlcWire: {
       en: ["PLC Wiring", "Opens a full-screen rack where you add I/O cards, wire field devices, check sinking and sourcing, and generate ladder from the terminals."],
-      he: ["חיווט PLC", "פותח מסגרת במסך מלא שבה מוסיפים כרטיסי כניסות ויציאות, מחברים התקני שדה, בודקים שקיעה והספקה, ויוצרים סולם מהמהדקים."]
+      he: ["חיווט PLC", "פותח מסך מלא שבו מוסיפים כרטיסי כניסות ויציאות, מחברים התקני שדה, בודקים שוקע (Sink) ומקור (Source), ובונים סולם מהמהדקים."]
     },
     btnPlcWireProg: {
       en: ["Program PLC", "Opens the ladder editor with the wired I/O tags already in Variables. Use Back to wiring to return to the rack."],
-      he: ["תכנת PLC", "פותח את עורך הסולם עם תגי הכניסות והיציאות המחווטים בלוח המשתנים. חזרה לחיווט מחזירה למסגרת."]
+      he: ["תכנת PLC", "פותח את עורך הסולם עם תגי הכניסות והיציאות שחווטו בלוח המשתנים. חזרה לחיווט מחזירה לתרשים החיווט."]
     },
     btnPlcWireGen: {
       en: ["Generate ladder", "Builds ladder rungs from selected wired devices and a logic pattern such as direct, seal-in, AND, or OR."],
-      he: ["צור סולם", "בונה שלבי סולם מהתקנים מחווטים שנבחרו ומתבנית לוגיקה כמו ישיר, החזקה עצמית, וגם או או."]
+      he: ["צור דיאגרמת סולם", "בונה שלבי סולם מהתקנים שחווטו ומתבנית לוגיקה כמו ישיר, החזקה עצמית, וגם או או."]
     },
     btnMenuSt: {
       en: ["Structured Text", "Translates the ladder into IEC 61131-3 Structured Text with IF / END_IF. It helps connect the drawing to the written PLC language."],
-      he: ["טקסט מובנה", "מתרגם את הסולם לטקסט מובנה של IEC 61131-3 עם IF / END_IF. כך מחברים בין התרשים לשפת הכתיבה של הבקר."]
+      he: ["טקסט מובנה (ST)", "מתרגם את הסולם לטקסט מובנה (ST) של IEC 61131-3 עם IF / END_IF. כך מחברים בין התרשים לשפת הכתיבה של הבקר."]
     },
     btnPlantToggle: {
       en: ["Machine view", "Shows the lamps, motors, valves, and other devices driven by output coils. Turn outputs on in the simulator and watch the machine respond."],
-      he: ["תצוגת מכונה", "מציגה נורות, מנועים, שסתומים והתקנים אחרים שסלילי היציאה מפעילים. הפעילו יציאות בסימולטור וראו את המכונה מגיבה."]
+      he: ["תצוגת מכונה", "מציגה נוריות, מנועים, שסתומים והתקנים אחרים שסלילי היציאה מפעילים. הפעל יציאות בסימולטור וראה את המכונה מגיבה."]
     },
     btnTiming: {
       en: ["Timing Diagram", "Plots selected tags over successive scans, like a logic analyzer. It is the clearest way to see timers, seals, and pulses change over time."],
@@ -8539,11 +8556,11 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     },
     btnFullscreen: {
       en: ["Full screen", "Expands PLCO to fill the display so the ladder and controls are easier to read on a tablet. Tap again to leave full screen."],
-      he: ["מסך מלא", "מרחיב את PLCO על כל התצוגה כדי שהסולם והבקרות יהיו קריאים יותר בטאבלט. הקישו שוב כדי לצאת ממסך מלא."]
+      he: ["מסך מלא", "מרחיב את PLCO על כל התצוגה כדי שהסולם והבקרות יהיו קריאים יותר בטאבלט. הקש שוב כדי לצאת ממסך מלא."]
     },
     btnTheme: {
       en: ["Theme", "Switches the colors: Black & White, CRT Green, or Neon Blue. Pick the contrast that is easiest for you to read."],
-      he: ["ערכת נושא", "מחליפה צבעים: שחור-לבן, ירוק CRT או כחול ניאון. בחרו את הניגודיות שהכי נוחה לקריאה."]
+      he: ["ערכת נושא", "מחליפה צבעים: שחור-לבן, ירוק CRT או כחול ניאון. בחר את הניגודיות שהכי נוחה לקריאה."]
     },
     btnLang: {
       en: ["Language", "Switches the interface between Hebrew and English. The ladder itself stays left-to-right, as PLC drawings do."],
@@ -8555,7 +8572,7 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     },
     btnWatch: {
       en: ["Watch", "Opens a short list of tags you chose to follow. Use it when the Variables panel is too large and you only need a few live values."],
-      he: ["טבלת מעקב", "פותחת רשימה קצרה של תגים שבחרתם לעקוב אחריהם. שימושית כשלוח המשתנים גדול וצריך רק כמה ערכים חיים."]
+      he: ["טבלת מעקב", "פותחת רשימה קצרה של תגים שבחרת לעקוב אחריהם. שימושית כשלוח המשתנים גדול וצריך רק כמה ערכים חיים."]
     },
     btnForces: {
       en: ["Forces", "Turns forcing on or off. A forced input stays at the value you chose even if the switch changes, which is useful for testing one condition."],
@@ -8575,7 +8592,7 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     },
     btnLogic: {
       en: ["Truth table", "Builds a truth table and Boolean expression for the outputs. Change inputs and see which combinations turn each output on."],
-      he: ["טבלת אמת", "בונה טבלת אמת וביטוי בוליאני ליציאות. שנו כניסות וראו אילו צירופים מדליקים כל יציאה."]
+      he: ["טבלת אמת", "בונה טבלת אמת וביטוי בוליאני ליציאות. שנה כניסות וראה אילו צירופים מדליקים כל יציאה."]
     },
     btnBool: {
       en: ["Boolean to ladder", "Turns a Boolean expression into ladder contacts and coils. It is a bridge from a written equation to a PLC rung."],
@@ -8583,15 +8600,15 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     },
     btnExam: {
       en: ["Exam practice", "Loads practice circuits and checks whether your ladder matches the required function. Use it to prepare for PLC drawing questions."],
-      he: ["תרגול מבחן", "טוען מעגלי תרגול ובודק אם הסולם שלכם תואם את הפונקציה הנדרשת. מתאים להכנה לשאלות שרטוט בקר."]
+      he: ["תרגול מבחן", "טוען מעגלי תרגול ובודק אם הסולם שלך תואם את הפונקציה הנדרשת. מתאים להכנה לשאלות שרטוט בקר."]
     },
     btnErrors: {
       en: ["Errors", "Lists problems that can stop a clean scan, such as a missing tag, a double coil, or divide-by-zero. Fix these before you trust the simulation."],
-      he: ["שגיאות", "מציגה בעיות שעלולות לפגוע בסריקה, כמו תג חסר, סליל כפול או חלוקה באפס. תקנו אותן לפני שסומכים על הסימולציה."]
+      he: ["שגיאות", "מציגה בעיות שעלולות לפגוע בסריקה, כמו תג חסר, סליל כפול או חלוקה באפס. תקן אותן לפני שסומכים על הסימולציה."]
     },
     btnElemList: {
       en: ["Elements", "Opens a list of every element on the canvas. Tap a row to jump to that contact, coil, or block."],
-      he: ["רכיבים", "פותח רשימה של כל רכיב בתרשים. הקישו על שורה כדי לקפוץ למגע, לסליל או לבלוק."]
+      he: ["רכיבים", "פותח רשימה של כל רכיב בתרשים. הקש על שורה כדי לקפוץ למגע, לסליל או לבלוק."]
     },
     btnMute: {
       en: ["Mute sound", "Turns the buzzer beep on or off. The ladder still runs; only the sound is silenced."],
@@ -8603,11 +8620,11 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     },
     btnTemplates: {
       en: ["Templates", "Loads a ready teaching circuit, such as a motor seal-in, a timer, or a counter. Press Run and use the inputs to see the idea work."],
-      he: ["תבניות", "טוען מעגל לימוד מוכן, כמו החזקה עצמית של מנוע, טיימר או מונה. לחצו הרצה והשתמשו בכניסות כדי לראות את הרעיון עובד."]
+      he: ["תבניות", "טוען מעגל לימוד מוכן, כמו החזקה עצמית של מנוע, טיימר או מונה. הקש הרצה והשתמש בכניסות כדי לראות את הרעיון עובד."]
     },
     btnSchool: {
       en: ["Code School", "Opens short graded lessons. Build the rung, then check it. Progress is saved in this browser."],
-      he: ["בית ספר לקוד", "פותח שיעורים קצרים עם בדיקה. בנו את השלב ואז בדקו אותו. ההתקדמות נשמרת בדפדפן."]
+      he: ["בית ספר לקוד", "פותח שיעורים קצרים עם בדיקה. בנה את השלב ואז בדוק אותו. ההתקדמות נשמרת בדפדפן."]
     },
     btnTutorial: {
       en: ["Tutorial", "Replays the first-run tour of the top bar, ladder, palette, bottom tabs, and menu."],
@@ -8615,7 +8632,7 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     },
     btnGlossary: {
       en: ["Glossary", "Explains each PLC instruction in plain language, with a typical use. Search when a symbol on the ladder is unfamiliar."],
-      he: ["מילון", "מסביר כל פקודת בקר בשפה פשוטה, עם שימוש טיפוסי. חפשו כשסמל על הסולם אינו מוכר."]
+      he: ["מילון", "מסביר כל פקודת בקר בשפה פשוטה, עם שימוש טיפוסי. חפש כשסמל על הסולם לא מוכר."]
     },
     btnHelp: {
       en: ["Help", "Opens the longer guide: how to build a rung, run the scan, edit elements, and use the keyboard."],
@@ -8655,11 +8672,11 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     },
     btnClear: {
       en: ["Clear All", "Asks for confirmation, then removes every rung and variable. Use it to start a blank program. This cannot be undone after you confirm."],
-      he: ["נקה הכל", "מבקש אישור ואז מוחק כל שלב ומשתנה. השתמשו בזה כדי להתחיל תוכנית ריקה. אחרי האישור אי אפשר לבטל."]
+      he: ["נקה הכל", "מבקש אישור ואז מוחק כל שלב ומשתנה. השתמש בזה כדי להתחיל תוכנית ריקה. אחרי האישור אי אפשר לבטל."]
     },
     btnEditModeMenu: {
       en: ["Edit Mode", "Turns ladder editing on or off. When Edit Mode is off, tap a contact or coil to toggle it, and drag the canvas to pan. When it is on, you can add, drag, and delete parts."],
-      he: ["מצב עריכה", "מדליק או מכבה עריכת סולם. כשמצב עריכה כבוי, הקישו על מגע או סליל כדי להחליף מצב, וגררו את התרשים כדי להזיז. כשהוא פעיל אפשר להוסיף, לגרור ולמחוק רכיבים."]
+      he: ["מצב עריכה", "מדליק או מכבה עריכת סולם. כשמצב עריכה כבוי, הקש על מגע או סליל כדי להחליף מצב, וגרור את התרשים כדי להזיז. כשהוא פעיל אפשר להוסיף, לגרור ולמחוק רכיבים."]
     }
   };
 
@@ -8695,11 +8712,11 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     const primary = state.lang === "he" ? "he" : "en";
     const secondary = primary === "he" ? "en" : "he";
     const title = info ? info[primary][0] : (btn.textContent || btn.id);
-    $("menuExplainTitle").textContent = title;
+    $("menuExplainTitle").textContent = primary === "he" ? isolateBidi(title) : title;
     $("menuExplainTitle").setAttribute("dir", primary === "he" ? "rtl" : "ltr");
-    $("menuExplainPrimary").textContent = info ? info[primary][1] : "";
+    $("menuExplainPrimary").textContent = info ? (primary === "he" ? isolateBidi(info[primary][1]) : info[primary][1]) : "";
     $("menuExplainPrimary").setAttribute("dir", primary === "he" ? "rtl" : "ltr");
-    $("menuExplainSecondary").textContent = info ? (info[secondary][0] + " — " + info[secondary][1]) : "";
+    $("menuExplainSecondary").textContent = info ? ((secondary === "he" ? isolateBidi(info[secondary][0] + " — " + info[secondary][1]) : (info[secondary][0] + " — " + info[secondary][1]))) : "";
     $("menuExplainSecondary").setAttribute("dir", secondary === "he" ? "rtl" : "ltr");
     $("menuExplainRun").textContent = state.lang === "he" ? "הפעל" : "Execute";
     $("menuExplainCancel").textContent = state.lang === "he" ? "ביטול" : "Cancel";
@@ -9311,8 +9328,8 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
   function toStructuredText() {
     const lines = [];
     lines.push(state.lang === "he"
-      ? "(* טקסט מובנה IEC 61131-3 שנוצר מהסולם. / IEC 61131-3 Structured Text generated from the ladder. *)"
-      : "(* IEC 61131-3 Structured Text generated from the ladder. / טקסט מובנה שנוצר מהסולם. *)");
+      ? "(* טקסט מובנה (ST) לפי IEC 61131-3, נוצר מהסולם. / IEC 61131-3 Structured Text generated from the ladder. *)"
+      : "(* IEC 61131-3 Structured Text generated from the ladder. / טקסט מובנה (ST) שנוצר מהסולם. *)");
     state.rungs.forEach((rung, idx) => {
       lines.push("");
       lines.push(state.lang === "he" ? "(* שלב " + (idx + 1) + (rung.comment ? " — " + rung.comment : "") + " *)" : "(* Rung " + (idx + 1) + (rung.comment ? " — " + rung.comment : "") + " *)");
@@ -9371,9 +9388,9 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     const esc = (s) => String(s || "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
     let html = "";
     if (tpl) {
-      html += "<h3 dir='" + langDir + "'>" + esc(tpl.title[lang]) + "</h3>";
-      html += "<p dir='" + langDir + "'><strong>" + t("goal") + ":</strong> " + esc(tpl.desc[lang]) + "</p>";
-      html += "<p class='explain-alt' dir='" + otherDir + "'>" + esc(tpl.title[other]) + " — " + esc(tpl.desc[other]) + "</p>";
+      html += "<h3 dir='" + langDir + "'>" + esc(lang === "he" ? isolateBidi(tpl.title[lang]) : tpl.title[lang]) + "</h3>";
+      html += "<p dir='" + langDir + "'><strong>" + t("goal") + ":</strong> " + esc(lang === "he" ? isolateBidi(tpl.desc[lang]) : tpl.desc[lang]) + "</p>";
+      html += "<p class='explain-alt' dir='" + otherDir + "'>" + esc(other === "he" ? isolateBidi(tpl.title[other] + " — " + tpl.desc[other]) : (tpl.title[other] + " — " + tpl.desc[other])) + "</p>";
     } else {
       html += "<h3 dir='" + langDir + "'>" + t("customCircuit") + "</h3>";
       html += "<p dir='" + langDir + "'>" + t("customExplain") + "</p>";
@@ -9381,9 +9398,9 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     html += "<h3 dir='" + langDir + "'>" + t("howItWorks") + "</h3>";
     state.rungs.forEach((rung, idx) => {
       html += "<article class='explain-rung'><strong>" + (lang === "he" ? "שלב " : "Rung ") + (idx + 1) + "</strong>";
-      if (rung.comment) html += "<p dir='" + langDir + "'>" + esc(rung.comment) + "</p>";
-      html += "<p dir='" + langDir + "'>" + esc(rungPlain(rung, lang)) + "</p>";
-      html += "<p class='explain-alt' dir='" + otherDir + "'>" + esc(rungPlain(rung, other)) + "</p></article>";
+      if (rung.comment) html += "<p dir='" + langDir + "'>" + esc(lang === "he" ? isolateBidi(rung.comment) : rung.comment) + "</p>";
+      html += "<p dir='" + langDir + "'>" + esc(lang === "he" ? isolateBidi(rungPlain(rung, lang)) : rungPlain(rung, lang)) + "</p>";
+      html += "<p class='explain-alt' dir='" + otherDir + "'>" + esc(other === "he" ? isolateBidi(rungPlain(rung, other)) : rungPlain(rung, other)) + "</p></article>";
     });
     html += "<h3>" + t("tagsUsed") + "</h3><ul>";
     state.tags.forEach((tg) => {
@@ -9394,7 +9411,11 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     usedInstructions().forEach((type) => {
       const info = ELEM_I18N[type] ? ELEM_I18N[type][lang] : [type, ""];
       const alt = ELEM_I18N[type] ? ELEM_I18N[type][other] : [type, ""];
-      html += "<p dir='" + langDir + "'><strong>" + esc(info[0]) + "</strong> — " + esc(info[1]) + "<br><span class='explain-alt' dir='" + otherDir + "'>" + esc(alt[0]) + " — " + esc(alt[1]) + "</span></p>";
+      const info0 = lang === "he" ? isolateBidi(info[0]) : info[0];
+      const info1 = lang === "he" ? isolateBidi(info[1]) : info[1];
+      const alt0 = other === "he" ? isolateBidi(alt[0]) : alt[0];
+      const alt1 = other === "he" ? isolateBidi(alt[1]) : alt[1];
+      html += "<p dir='" + langDir + "'><strong>" + esc(info0) + "</strong> — " + esc(info1) + "<br><span class='explain-alt' dir='" + otherDir + "'>" + esc(alt0) + " — " + esc(alt1) + "</span></p>";
     });
     html += "<h3>" + t("glossaryTitle") + "</h3>";
     html += "<input id='explainSearch' type='search' placeholder='" + t("search") + "' autocomplete='off'>";
@@ -9714,10 +9735,10 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
 
   const TUTORIAL = [
     { target: ".app-header", en: ["Welcome to PLCO", "The top bar has Run or Pause, Step, Undo, Redo, the scan counter, and the ☰ Menu."], he: ["ברוכים הבאים ל־PLCO", "בסרגל העליון יש הרצה או השהיה, צעד, ביטול, ביצוע מחדש, מונה הסריקות ותפריט ☰."] },
-    { target: "#stage", en: ["Ladder canvas and power rails", "Power flows from the left rail, through contacts and blocks, to the coils, then to the right rail. Tap a contact or coil to turn it on or off. Drag the canvas to pan."], he: ["תרשים הסולם ופסי ההזנה", "המתח זורם מפס ההזנה השמאלי, דרך מגעים ובלוקים, אל הסלילים, ואז אל פס ההזנה הימני. הקישו על מגע או סליל כדי להדליק או לכבות. גררו את התרשים כדי להזיז."] },
-    { target: "#btnEditMode", en: ["Edit Mode", "Edit Mode starts off so a tap only toggles a bit. Turn Edit on to add parts, drag them, and open edit actions. Long-press a component for Force, highlight, and machine view."], he: ["מצב עריכה", "מצב עריכה מתחיל כבוי, ולכן הקשה רק מחליפה סיבית. הפעילו עריכה כדי להוסיף רכיבים, לגרור אותם ולפתוח פעולות עריכה. לחיצה ארוכה על רכיב פותחת אילוץ, הדגשה ותצוגת מכונה."] },
+    { target: "#stage", en: ["Ladder canvas and power rails", "Power flows from the left rail, through contacts and blocks, to the coils, then to the right rail. Tap a contact or coil to turn it on or off. Drag the canvas to pan."], he: ["תרשים הסולם ופסי ההזנה", "המתח זורם מפס ההזנה השמאלי, דרך מגעים ובלוקים, אל הסלילים, ואז אל פס ההזנה הימני. הקש על מגע או סליל כדי להדליק או לכבות. גרור את התרשים כדי להזיז."] },
+    { target: "#btnEditMode", en: ["Edit Mode", "Edit Mode starts off so a tap only toggles a bit. Turn Edit on to add parts, drag them, and open edit actions. Long-press a component for Force, highlight, and machine view."], he: ["מצב עריכה", "מצב עריכה מתחיל כבוי, ולכן הקשה רק מחליפה סיבית. הפעל עריכה כדי להוסיף רכיבים, לגרור אותם ולפתוח פעולות עריכה. הקשה ארוכה על רכיב פותחת אילוץ, הדגשה ותצוגת מכונה."] },
     { target: ".sheet-tabs", en: ["Variables and Explanations", "Variables controls inputs and values. Explanations teaches how the current circuit works, rung by rung."], he: ["משתנים והסברים", "משתנים שולט בכניסות ובערכים. הסברים מלמד איך המעגל הנוכחי עובד, שלב אחר שלב."] },
-    { target: "#btnMenu", en: ["Menu extras", "The ☰ Menu holds templates, machine view, gate and ST views, the timing diagram, themes, full screen, and Install App."], he: ["תוספות בתפריט", "תפריט ☰ כולל תבניות, תצוגת מכונה, תצוגת שערים וטקסט מובנה, דיאגרמת תזמון, ערכות נושא, מסך מלא והתקנת האפליקציה."] }
+    { target: "#btnMenu", en: ["Menu extras", "The ☰ Menu holds templates, machine view, gate and ST views, the timing diagram, themes, full screen, and Install App."], he: ["תוספות בתפריט", "תפריט ☰ כולל תבניות, תצוגת מכונה, תצוגת שערים וטקסט מובנה (ST), דיאגרמת תזמון, ערכות נושא, מסך מלא והתקנת האפליקציה."] }
   ];
   function placeTutorialHole() {
     const step = TUTORIAL[tutorialStep];
@@ -9735,8 +9756,10 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     if (!box || box.hidden) return;
     const step = TUTORIAL[tutorialStep];
     const text = step[state.lang] || step.en;
-    $("tutorialTitle").textContent = text[0];
-    $("tutorialBody").textContent = text[1];
+    $("tutorialTitle").textContent = state.lang === "he" ? isolateBidi(text[0]) : text[0];
+    $("tutorialBody").textContent = state.lang === "he" ? isolateBidi(text[1]) : text[1];
+    $("tutorialTitle").setAttribute("dir", state.lang === "he" ? "rtl" : "ltr");
+    $("tutorialBody").setAttribute("dir", state.lang === "he" ? "rtl" : "ltr");
     $("tutorialStep").textContent = (tutorialStep + 1) + " / " + TUTORIAL.length;
     $("tutorialBack").textContent = t("back");
     $("tutorialSkip").textContent = t("skip");
@@ -9943,8 +9966,8 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
   const PLC_IN_DEVICES = ["noSwitch", "ncSwitch", "pbNo", "pbNc", "pnp", "npn", "acSensor", "limit"];
   const PLC_OUT_DEVICES = ["coil", "solenoid", "lamp", "buzzer", "motor"];
   const PLC_WIRE_TEMPLATES = [
-    { id: "motorSink", title: { en: "Motor start/stop, NC stop, 24VDC sinking", he: "התנעת מנוע, עצירה NC, 24VDC שוקע" } },
-    { id: "pnpLamp", title: { en: "PNP sensor to sinking input, stack light", he: "חיישן PNP לכניסה שוקעת ונורת מגדל" } },
+    { id: "motorSink", title: { en: "Motor start/stop, NC stop, 24VDC sinking", he: "התנעת מנוע, עצירה סגורה (NC), כניסות 24VDC שוקע (Sink)" } },
+    { id: "pnpLamp", title: { en: "PNP sensor to sinking input, stack light", he: "חיישן PNP לכרטיס כניסות שוקע (Sink) ועמוד איתות" } },
     { id: "examAbc", title: { en: "Exam: A/B/C on I1/I2/I3, F on Q1, 24VDC", he: "מבחן: A/B/C על I1/I2/I3, F על Q1, 24VDC" } }
   ];
   let plcWireOpen = false;
@@ -10204,7 +10227,7 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     return issues;
   }
 
-  function tHe(key) { return (I18N.he && I18N.he[key]) || key; }
+  function tHe(key) { return isolateBidi((I18N.he && I18N.he[key]) || key); }
   function tEn(key) { return (I18N.en && I18N.en[key]) || key; }
 
   function plcCardHasError(card, issues) {
@@ -10255,7 +10278,7 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
       if (plcIsNcDevice(device.kind)) svg += "<line x1='" + (x + 16) + "' y1='" + (y + 12) + "' x2='" + (x + 48) + "' y2='" + (y + 12) + "' stroke='" + stroke + "' stroke-width='3'/>";
     }
     svg += "<text class='plc-label-dev' x='" + (x + 32) + "' y='" + (y + 68) + "' text-anchor='middle' fill='" + ink + "' font-size='20'>" + device.tag + "</text>";
-    svg += "<text class='plc-label-cap' x='" + (x + 32) + "' y='" + (y + 88) + "' text-anchor='middle' fill='" + ink + "' font-size='16'>" + plcDeviceTitle(device.kind) + "</text>";
+    svg += "<text class='plc-label-cap' x='" + (x + 32) + "' y='" + (y + 88) + "' text-anchor='middle' direction='" + (state.lang === "he" ? "rtl" : "ltr") + "' unicode-bidi='isolate' fill='" + ink + "' font-size='16'>" + plcDeviceTitle(device.kind) + "</text>";
     svg += "</g>";
     return svg;
   }
@@ -10264,17 +10287,27 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     return "<path class='plc-wire plc-loop" + (hot ? " hot" : "") + "' d='" + d + "' fill='none' stroke='" + (hot ? plcHotStroke() : plcWireStroke()) + "' stroke-width='4'/>";
   }
 
+  function plcSvgText(cls, x, y, label, size, ink, anchor, alignEnd) {
+    const he = state.lang === "he" && /[\u0590-\u05FF]/.test(stripBidi(label));
+    const ax = he && alignEnd ? 956 : x;
+    const anc = he && alignEnd ? "start" : (anchor || "start");
+    const dir = he ? "rtl" : "ltr";
+    return "<text class='" + cls + "' x='" + ax + "' y='" + y + "' text-anchor='" + anc + "' direction='" + dir + "' unicode-bidi='isolate' fill='" + ink + "' font-size='" + size + "'>" + uiText(label) + "</text>";
+  }
+
   function renderPlcCardSvg(card, issues) {
     const meta = plcCardMeta(card.kind);
     const rowH = 92;
-    const top = 188;
-    const height = top + card.points * rowH + 70;
+    const top = 108;
+    const height = top + card.points * rowH + 96;
     const width = 980;
-    const screwX = 248;
-    const deviceX = 430;
-    const returnX = 900;
-    const plusBus = 128;
-    const minusBus = 158;
+    const screwX = 300;
+    const deviceX = 470;
+    const returnX = 910;
+    const plusBus = 214;
+    const minusBus = 246;
+    const supplyCx = 78;
+    const supplyR = 32;
     const ink = "var(--ink)";
     const stroke = plcWireStroke();
     const dim = plcWireDim();
@@ -10287,25 +10320,23 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     const sourceOut = card.kind === "dcOutSource";
     let svg = "<svg class='plc-card-svg' data-plc-card='" + card.id + "' width='" + width + "' height='" + height + "' viewBox='0 0 " + width + " " + height + "' role='img' aria-label='" + plcCardTitle(card.kind) + "'>";
     svg += "<rect x='8' y='8' width='" + (width - 16) + "' height='" + (height - 16) + "' rx='14' fill='var(--bg)' stroke='" + (cardErr ? "var(--bad)" : stroke) + "' stroke-width='3'/>";
-    svg += "<text class='plc-label-title' x='24' y='40' fill='" + ink + "' font-size='24'>" + plcCardTitle(card.kind) + "</text>";
-    svg += "<text class='plc-label-cap' x='24' y='66' fill='" + ink + "' font-size='18'>" + card.supply + " · " + card.points + " " + t("plcPoints") + "</text>";
-    const supplyY = 132;
+    svg += plcSvgText("plc-label-title", 24, 40, plcCardTitle(card.kind), 24, ink, "start", true);
+    svg += plcSvgText("plc-label-cap", 24, 66, card.supply + " · " + card.points + " " + stripBidi(t("plcPoints")), 18, ink, "start", true);
+    const supplyY = top + Math.round(card.points * rowH / 2);
     svg += "<g class='plc-supply' data-plc-supply='" + card.id + "'>";
-    svg += "<circle class='plc-supply-sym' cx='64' cy='" + supplyY + "' r='30' fill='var(--bg2)' stroke='" + stroke + "' stroke-width='3'/>";
-    svg += "<text x='64' y='" + (supplyY + 7) + "' text-anchor='middle' fill='" + ink + "' font-size='18'>" + (ac ? "~" : "DC") + "</text>";
-    svg += "<text class='plc-label-cap' x='188' y='" + (supplyY + 8) + "' fill='" + ink + "' font-size='16'>" + card.supply + "</text>";
+    svg += "<circle class='plc-supply-sym' cx='" + supplyCx + "' cy='" + supplyY + "' r='" + supplyR + "' fill='var(--bg2)' stroke='" + stroke + "' stroke-width='3'/>";
+    svg += "<text class='plc-supply-text' x='" + supplyCx + "' y='" + (supplyY + 7) + "' text-anchor='middle' fill='" + ink + "' font-size='20'>" + (ac ? "~" : "DC") + "</text>";
+    svg += "<text class='plc-label-cap plc-supply-volt' x='" + (supplyCx + supplyR + 10) + "' y='" + (supplyY + 6) + "' fill='" + ink + "' font-size='16'>" + card.supply + "</text>";
+    svg += "<text class='plc-pole' x='18' y='" + (supplyY - supplyR + 10) + "' fill='" + ink + "' font-size='28' font-weight='800'>" + (ac ? "L" : (card.polarity === "reversed" ? "−" : "+")) + "</text>";
+    svg += "<text class='plc-pole' x='18' y='" + (supplyY + supplyR + 8) + "' fill='" + ink + "' font-size='28' font-weight='800'>" + (ac ? "N" : (card.polarity === "reversed" ? "+" : "−")) + "</text>";
     svg += "</g>";
-    const busTop = top - 20;
-    const busBot = top + card.points * rowH + 36;
-    svg += plcLoopPath(false, "M 64 " + (supplyY - 30) + " V " + busTop + " H " + plusBus);
-    svg += plcLoopPath(false, "M 64 " + (supplyY + 30) + " V " + busBot + " H " + minusBus);
+    const busTop = Math.max(88, supplyY - supplyR - 28);
+    const busBot = top + card.points * rowH + 52;
+    svg += plcLoopPath(false, "M " + supplyCx + " " + (supplyY - supplyR) + " V " + busTop + " H " + plusBus);
+    svg += plcLoopPath(false, "M " + supplyCx + " " + (supplyY + supplyR) + " V " + busBot + " H " + minusBus);
     svg += plcLoopPath(false, "M " + plusBus + " " + busTop + " V " + busBot);
     svg += plcLoopPath(false, "M " + minusBus + " " + busTop + " V " + busBot);
-    svg += plcLoopPath(false, "M " + plusBus + " " + busTop + " H " + returnX);
-    svg += plcLoopPath(false, "M " + minusBus + " " + busBot + " H " + returnX);
     svg += plcLoopPath(false, "M " + returnX + " " + busTop + " V " + busBot);
-    svg += "<text class='plc-pole' x='18' y='" + (supplyY - 6) + "' fill='" + ink + "' font-size='26' font-weight='800'>" + (ac ? "L" : (card.polarity === "reversed" ? "−" : "+")) + "</text>";
-    svg += "<text class='plc-pole' x='18' y='" + (supplyY + 28) + "' fill='" + ink + "' font-size='26' font-weight='800'>" + (ac ? "N" : (card.polarity === "reversed" ? "+" : "−")) + "</text>";
     const comY = top + card.points * rowH + 18;
     const deviceRail = (sinkIn || sinkOut || card.kind === "relayOut" || card.kind === "acIn" || card.kind === "acOut") ? plusBus : minusBus;
     const comRail = (sinkIn || sourceOut || card.kind === "acIn" || card.kind === "acOut") ? minusBus : plusBus;
@@ -10318,7 +10349,7 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
       if (card.comConnected) svg += plcLoopPath(false, "M " + (screwX - 14) + " " + comY + " H " + comRail);
       svg += "</g>";
     } else {
-      svg += "<text class='plc-label-term' x='" + screwX + "' y='" + (comY + 7) + "' fill='" + ink + "' font-size='18'>" + (state.lang === "he" ? "מגע יבש" : "Dry contact") + "</text>";
+      svg += "<text class='plc-label-term' x='" + (screwX + 24) + "' y='" + (comY + 7) + "' text-anchor='" + (state.lang === "he" ? "end" : "start") + "' direction='" + (state.lang === "he" ? "rtl" : "ltr") + "' unicode-bidi='isolate' fill='" + ink + "' font-size='18'>" + uiText(state.lang === "he" ? "מגע יבש" : "Dry contact") + "</text>";
     }
     card.terminals.forEach((term, i) => {
       const y = top + i * rowH;
@@ -10329,7 +10360,7 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
       live = !!(term.device && plcAnalyze().live[card.id + ":" + term.addr] && !issuesHere);
       const led = live ? hot : dim;
       svg += "<g class='plc-term' data-plc-term='" + term.addr + "' data-card='" + card.id + "'>";
-      svg += "<circle class='plc-led" + (live ? " on" : "") + "' cx='" + (screwX - 78) + "' cy='" + wireY + "' r='9' fill='" + (live ? hot : "var(--bg2)") + "' stroke='" + led + "' stroke-width='2'/>";
+      svg += "<circle class='plc-led" + (live ? " on" : "") + "' cx='" + (screwX - 70) + "' cy='" + wireY + "' r='9' fill='" + (live ? hot : "var(--bg2)") + "' stroke='" + led + "' stroke-width='2'/>";
       svg += "<text class='plc-label-term' x='" + (screwX - 22) + "' y='" + (wireY + 7) + "' text-anchor='end' fill='" + ink + "' font-size='20'>" + term.addr + "</text>";
       svg += "<circle class='plc-pin-hit' data-plc-pin='" + card.id + ":" + term.addr + "' cx='" + screwX + "' cy='" + wireY + "' r='14' fill='var(--bg2)' stroke='" + (issuesHere ? "var(--bad)" : stroke) + "' stroke-width='3'/>";
       svg += "<circle cx='" + screwX + "' cy='" + wireY + "' r='4' fill='" + stroke + "'/>";
@@ -10339,16 +10370,16 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
         svg += drawPlcDevice(term.device, deviceX, y, live);
         svg += "<circle class='plc-pin-hit' data-plc-pin='" + card.id + ":devA:" + term.addr + "' cx='" + deviceX + "' cy='" + wireY + "' r='22' fill='transparent'/>";
         svg += "<circle class='plc-pin-hit' data-plc-pin='" + card.id + ":devB:" + term.addr + "' cx='" + (deviceX + 64) + "' cy='" + wireY + "' r='22' fill='transparent'/>";
-        svg += plcLoopPath(live, "M " + (deviceX + 64) + " " + wireY + " H " + returnX + " V " + (deviceRail === plusBus ? busTop : busBot) + " H " + deviceRail);
+        svg += plcLoopPath(live, "M " + (deviceX + 64) + " " + wireY + " H " + returnX + " V " + busBot + " H " + deviceRail);
         svg += "<rect class='plc-hit' data-plc-act='" + term.addr + "' x='" + (deviceX - 6) + "' y='" + (y + 2) + "' width='220' height='92' fill='transparent'/>";
       } else {
-        svg += "<text class='plc-label-cap plc-assign' x='" + (screwX + 28) + "' y='" + (wireY + 7) + "' fill='" + ink + "' font-size='18'>" + t("plcTapAssign") + "</text>";
+        svg += "<text class='plc-label-cap plc-assign' x='" + (screwX + 28) + "' y='" + (wireY + 7) + "' text-anchor='" + (state.lang === "he" ? "end" : "start") + "' direction='" + (state.lang === "he" ? "rtl" : "ltr") + "' unicode-bidi='isolate' fill='" + ink + "' font-size='18'>" + t("plcTapAssign") + "</text>";
       }
       if (issuesHere) svg += "<text x='948' y='" + (wireY + 7) + "' fill='var(--bad)' font-size='24'>!</text>";
       svg += "</g>";
     });
     if (card.kind === "acOut") {
-      svg += "<text class='plc-label-cap' x='200' y='" + (height - 22) + "' fill='" + ink + "' font-size='16'>" + t("plcTriacNote") + "</text>";
+      svg += plcSvgText("plc-label-cap", 200, height - 22, stripBidi(t("plcTriacNote")), 16, ink, "start", true);
     }
     svg += "</svg>";
     return svg;
@@ -10367,7 +10398,7 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     const width = 980, height = 268;
     let svg = "<svg class='plc-cpu-svg' width='" + width + "' height='" + height + "' viewBox='0 0 " + width + " " + height + "' role='img' aria-label='" + t("plcCpuTitle") + "'>";
     svg += "<rect x='8' y='8' width='964' height='252' rx='14' fill='var(--bg)' stroke='" + (fault ? "var(--bad)" : stroke) + "' stroke-width='3'/>";
-    svg += "<text class='plc-label-title' x='24' y='42' fill='" + ink + "' font-size='24'>" + t("plcCpuTitle") + "</text>";
+    svg += plcSvgText("plc-label-title", 24, 42, stripBidi(t("plcCpuTitle")), 24, ink, "start", true);
     svg += "<text class='plc-label-cap' x='24' y='70' fill='" + ink + "' font-size='18'>" + cpu.supply + "</text>";
     [["RUN", run, 220], ["STOP", stop, 340], ["FAULT", fault, 470]].forEach((led) => {
       svg += "<circle class='plc-cpu-led" + (led[1] ? " on" : "") + "' data-cpu-led='" + led[0] + "' cx='" + led[2] + "' cy='48' r='14' fill='" + (led[1] ? hot : "var(--bg2)") + "' stroke='" + stroke + "' stroke-width='3'/>";
@@ -11007,7 +11038,7 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
   function openPlcTemplates() {
     let html = "<h3>" + t("templates") + "</h3><div class='plc-pick-grid'>";
     PLC_WIRE_TEMPLATES.forEach((tp) => {
-      html += "<button type='button' data-plc-tpl='" + tp.id + "'>" + tp.title[state.lang] + "</button>";
+      html += "<button type='button' data-plc-tpl='" + tp.id + "'>" + uiText(tp.title[state.lang]) + "</button>";
     });
     html += "</div><div class='modal-actions'><button type='button' id='plcSheetClose'>" + t("close") + "</button></div>";
     openPlcSheet(html);

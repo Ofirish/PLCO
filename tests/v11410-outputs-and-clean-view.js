@@ -56,7 +56,7 @@ async function centerOf(page, pred) {
   page.on("pageerror", (e) => errors.push(String(e)));
   await page.setViewport({ width: 1024, height: 768, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
   await boot(page);
-  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.15.3", "version");
+  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.15.4", "version");
 
   await page.evaluate(() => {
     window.PLC.setLang("he");
@@ -150,7 +150,7 @@ async function centerOf(page, pred) {
   await new Promise((r) => setTimeout(r, 150));
   const branchOn = await page.evaluate(() => {
     const tools = [...document.querySelectorAll("#world .leg-tools")];
-    const text = tools.map((n) => n.innerText.replace(/\s+/g, " ")).join(" | ");
+    const text = tools.map((n) => n.innerText.replace(/[\u2066\u2067\u2068\u2069]/g, "").replace(/\s+/g, " ")).join(" | ");
     return {
       visible: tools.filter((n) => getComputedStyle(n).display !== "none" && n.getClientRects().length).length,
       text

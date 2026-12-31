@@ -32,7 +32,7 @@ async function boot(page) {
   page.on("pageerror", (e) => errors.push(String(e)));
   await page.setViewport({ width: 1024, height: 768, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
   await boot(page);
-  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.15.3", "version");
+  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.15.4", "version");
 
   await page.evaluate(() => {
     window.PLC.setLang("he");
@@ -60,6 +60,7 @@ async function boot(page) {
   await new Promise((r) => setTimeout(r, 160));
   assert(await page.$eval("[data-cpu-led='RUN']", (el) => el.classList.contains("on")), "powered CPU shows RUN");
   assert((await page.$eval("#plcCpuPower", (el) => el.textContent)).includes("מחוברת"), "CPU supply chip says connected");
+  assert((await page.$eval("#plcCpuPolarity", (el) => el.textContent)).replace(/[\u2066\u2067\u2068\u2069]/g, "") === "הפוך קוטביות", "CPU polarity chip");
   await page.screenshot({ path: ART + "/plco_v1153_wiring_cpu_exam_run_he_bw_1024x768.png" });
 
   const fault = await page.evaluate(() => {

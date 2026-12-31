@@ -153,7 +153,7 @@ async function openGates(page, style) {
   page.on("pageerror", (e) => errors.push(String(e)));
   await page.setViewport({ width: 1024, height: 768, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
   await boot(page);
-  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.15.3", "version");
+  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.15.4", "version");
 
   await page.evaluate(() => {
     window.PLC.setLang("he");
@@ -178,7 +178,7 @@ async function openGates(page, style) {
     await openGates(page, style);
     const fit = await fittedState(page);
     assert(!fit.missing && fit.fitVisible, style + " Fit button visible");
-    assert(fit.fitText === "התאם", style + " Hebrew Fit label, got " + fit.fitText);
+    assert(String(fit.fitText || "").replace(/[\u2066\u2067\u2068\u2069]/g, "") === "התאם למסך", style + " Hebrew Fit label, got " + fit.fitText);
     assert(fit.zoomIn && fit.zoomOut, style + " zoom buttons visible");
     assert(fit.inside, style + " auto-fit keeps diagram inside viewport " + JSON.stringify(fit));
     assert(fit.fillW > 0.35 || fit.fillH > 0.35, style + " auto-fit is not tiny " + JSON.stringify(fit));
