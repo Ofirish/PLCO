@@ -32,7 +32,7 @@ async function boot(page) {
   page.on("pageerror", (e) => errors.push(String(e)));
   await page.setViewport({ width: 1024, height: 768, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
   await boot(page);
-  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.15.2", "version");
+  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.15.3", "version");
 
   await page.evaluate(() => {
     window.PLC.setLang("he");
@@ -53,7 +53,14 @@ async function boot(page) {
   }));
   assert(powered.cpu && powered.powered, "CPU power card is present and powered");
   assert(powered.poles.includes("+") && powered.poles.includes("−"), "supply poles are labeled + and − " + powered.poles.join(","));
-  await page.screenshot({ path: ART + "/plco_v1152_wiring_cpu_exam_he_bw_1024x768.png" });
+  await page.evaluate(() => {
+    window.PLC.state.running = true;
+    window.PLC.openPlcWire();
+  });
+  await new Promise((r) => setTimeout(r, 160));
+  assert(await page.$eval("[data-cpu-led='RUN']", (el) => el.classList.contains("on")), "powered CPU shows RUN");
+  assert((await page.$eval("#plcCpuPower", (el) => el.textContent)).includes("מחוברת"), "CPU supply chip says connected");
+  await page.screenshot({ path: ART + "/plco_v1153_wiring_cpu_exam_run_he_bw_1024x768.png" });
 
   const fault = await page.evaluate(() => {
     window.PLC.plcWireState().cpu.connected = false;
@@ -102,7 +109,7 @@ async function boot(page) {
     const wire = window.PLC.plcWireState();
     const card = wire.cards[0];
     wire.customWire = true;
-    wire.junctions = [{ id: "j1", x: 520, y: 180 }];
+    wire.junctions = [{ id: "j1", x: 520, y: 430 }];
     wire.wires = [
       { id: "w0", a: "PS+", b: "CPU+" },
       { id: "w1", a: "PS-", b: "CPU-" },
@@ -127,7 +134,7 @@ async function boot(page) {
   }));
   assert(fan.junc >= 1 && fan.wires >= 4, "junction fan-out wires are drawn");
   assert(fan.a === true && fan.b === true, "simulation follows junction fan-out " + JSON.stringify(fan));
-  await page.screenshot({ path: ART + "/plco_v1152_edit_junction_he_bw_1024x768.png" });
+  await page.screenshot({ path: ART + "/plco_v1153_edit_junction_he_bw_1024x768.png" });
 
   const opened = await page.evaluate(() => {
     const wire = window.PLC.plcWireState();

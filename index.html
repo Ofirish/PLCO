@@ -1483,9 +1483,13 @@ html.standalone .app, body.standalone .app {
 }
 .plc-wire-stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; transition: transform 0.28s ease; direction: ltr; width: max-content; }
 .plc-wire-stage.no-anim { transition: none; }
-.plc-card { margin: 8px; width: 980px; }
-.plc-card-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
-.plc-card-svg { display: block; width: 980px; height: auto; background: var(--bg); }
+.plc-card { margin: 8px; width: 980px; position: relative; z-index: 2; }
+.plc-card-bar {
+  display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px;
+  position: relative; z-index: 4; background: var(--bg); padding: 2px 0;
+}
+.plc-card-svg, .plc-cpu-svg { display: block; width: 980px; height: auto; background: var(--bg); position: relative; z-index: 2; }
+.plc-graph { z-index: 3; }
 .plc-card-svg text { font-family: inherit; font-weight: 800; }
 .plc-wire.hot, .plc-wire-stage .plc-wire.hot { stroke-dasharray: 10 8; animation: plcFlow 0.8s linear infinite; }
 @keyframes plcFlow { to { stroke-dashoffset: -36; } }
@@ -1533,7 +1537,7 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
 <div class="app">
   <header class="app-header">
     <h1 id="appTitle">PLCO</h1>
-    <button type="button" class="app-version" id="appVersion" title="בדוק עדכונים" aria-label="בדוק עדכונים">v1.15.2</button>
+    <button type="button" class="app-version" id="appVersion" title="בדוק עדכונים" aria-label="בדוק עדכונים">v1.15.3</button>
     <div class="header-actions" id="headerActions">
       <button type="button" id="btnRun" class="run-btn primary">Run</button>
       <button type="button" id="btnStep">Step</button>
@@ -1805,7 +1809,7 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
   /* Constants and helpers                                               */
   /* ------------------------------------------------------------------ */
   const STORAGE_KEY = "plco.design.v1";
-  const APP_VERSION = "v1.15.2";
+  const APP_VERSION = "v1.15.3";
   const HELP_HINT_KEY = "plco.helpHintSeen";
   const LIST_KEY = "plco.elemListOpen";
   const PALETTE_KEY = "plco.paletteOpen";
@@ -2118,6 +2122,8 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
       plcBackWiring: "Back to wiring",
       plcJunction: "Junction",
       plcCpuTitle: "PLC CPU / Power",
+      plcSupplyOn: "Supply: connected",
+      plcSupplyOff: "Supply: disconnected",
       plcRun: "RUN", plcStop: "STOP", plcFault: "FAULT",
       plcHelp_cpu: "The CPU power card feeds the PLC. 24VDC uses L+ and M. AC uses L, N, and PE. If power is missing, reversed, or the wrong voltage, the PLC faults: RUN goes off, the ladder does not scan, and outputs stay off.",
       plcHelp_junction: "A junction is a filled node where one wire fans out to several terminals. In Edit Mode, tap Junction, then tap the canvas to place a node. Tap one pin or junction, then another, to draw a wire.",
@@ -2417,6 +2423,8 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
       plcBackWiring: "חזרה לחיווט",
       plcJunction: "צומת",
       plcCpuTitle: "מעבד / ספק PLC",
+      plcSupplyOn: "הזנה: מחוברת",
+      plcSupplyOff: "הזנה: מנותקת",
       plcRun: "RUN", plcStop: "STOP", plcFault: "FAULT",
       plcHelp_cpu: "כרטיס הספק של המעבד מזין את הבקר. ב־24VDC המהדקים הם L+ ו־M. ב־AC המהדקים הם L, N ו־PE. אם החשמל חסר, הפוך או במתח שגוי, הבקר בתקלה: RUN כבוי, הסולם לא נסרק והיציאות כבויות.",
       plcHelp_junction: "צומת הוא נקודה מלאה שבה חוט אחד מתפצל לכמה מהדקים. במצב עריכה הקישו צומת ואז הקישו על המשטח. הקישו פין או צומת ואז פין אחר כדי לשרטט חוט.",
@@ -10259,7 +10267,7 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
   function renderPlcCardSvg(card, issues) {
     const meta = plcCardMeta(card.kind);
     const rowH = 92;
-    const top = 84;
+    const top = 188;
     const height = top + card.points * rowH + 70;
     const width = 980;
     const screwX = 248;
@@ -10281,15 +10289,13 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     svg += "<rect x='8' y='8' width='" + (width - 16) + "' height='" + (height - 16) + "' rx='14' fill='var(--bg)' stroke='" + (cardErr ? "var(--bad)" : stroke) + "' stroke-width='3'/>";
     svg += "<text class='plc-label-title' x='24' y='40' fill='" + ink + "' font-size='24'>" + plcCardTitle(card.kind) + "</text>";
     svg += "<text class='plc-label-cap' x='24' y='66' fill='" + ink + "' font-size='18'>" + card.supply + " · " + card.points + " " + t("plcPoints") + "</text>";
-    const supplyY = top + Math.round(card.points * rowH / 2);
+    const supplyY = 132;
     svg += "<g class='plc-supply' data-plc-supply='" + card.id + "'>";
     svg += "<circle class='plc-supply-sym' cx='64' cy='" + supplyY + "' r='30' fill='var(--bg2)' stroke='" + stroke + "' stroke-width='3'/>";
     svg += "<text x='64' y='" + (supplyY + 7) + "' text-anchor='middle' fill='" + ink + "' font-size='18'>" + (ac ? "~" : "DC") + "</text>";
-    svg += "<text x='64' y='" + (supplyY - 38) + "' text-anchor='middle' fill='" + ink + "' font-size='18'>" + (ac ? "L" : (card.polarity === "reversed" ? "−" : "+")) + "</text>";
-    svg += "<text x='64' y='" + (supplyY + 52) + "' text-anchor='middle' fill='" + ink + "' font-size='18'>" + (ac ? "N" : (card.polarity === "reversed" ? "+" : "−")) + "</text>";
-    svg += "<text class='plc-label-cap' x='64' y='" + (height - 22) + "' text-anchor='middle' fill='" + ink + "' font-size='16'>" + card.supply + "</text>";
+    svg += "<text class='plc-label-cap' x='188' y='" + (supplyY + 8) + "' fill='" + ink + "' font-size='16'>" + card.supply + "</text>";
     svg += "</g>";
-    const busTop = top + 4;
+    const busTop = top - 20;
     const busBot = top + card.points * rowH + 36;
     svg += plcLoopPath(false, "M 64 " + (supplyY - 30) + " V " + busTop + " H " + plusBus);
     svg += plcLoopPath(false, "M 64 " + (supplyY + 30) + " V " + busBot + " H " + minusBus);
@@ -10298,10 +10304,8 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     svg += plcLoopPath(false, "M " + plusBus + " " + busTop + " H " + returnX);
     svg += plcLoopPath(false, "M " + minusBus + " " + busBot + " H " + returnX);
     svg += plcLoopPath(false, "M " + returnX + " " + busTop + " V " + busBot);
-    svg += "<text class='plc-pole' x='" + plusBus + "' y='" + (busTop - 10) + "' text-anchor='middle' fill='" + ink + "' font-size='22'>" + (ac ? "L" : "+") + "</text>";
-    svg += "<text class='plc-pole' x='" + minusBus + "' y='" + (busTop - 10) + "' text-anchor='middle' fill='" + ink + "' font-size='22'>" + (ac ? "N" : "−") + "</text>";
-    svg += "<text class='plc-pole' x='108' y='" + (supplyY - 36) + "' fill='" + ink + "' font-size='22'>" + (ac ? "L" : "+") + "</text>";
-    svg += "<text class='plc-pole' x='108' y='" + (supplyY + 48) + "' fill='" + ink + "' font-size='22'>" + (ac ? "N" : "−") + "</text>";
+    svg += "<text class='plc-pole' x='18' y='" + (supplyY - 6) + "' fill='" + ink + "' font-size='26' font-weight='800'>" + (ac ? "L" : (card.polarity === "reversed" ? "−" : "+")) + "</text>";
+    svg += "<text class='plc-pole' x='18' y='" + (supplyY + 28) + "' fill='" + ink + "' font-size='26' font-weight='800'>" + (ac ? "N" : (card.polarity === "reversed" ? "+" : "−")) + "</text>";
     const comY = top + card.points * rowH + 18;
     const deviceRail = (sinkIn || sinkOut || card.kind === "relayOut" || card.kind === "acIn" || card.kind === "acOut") ? plusBus : minusBus;
     const comRail = (sinkIn || sourceOut || card.kind === "acIn" || card.kind === "acOut") ? minusBus : plusBus;
@@ -10360,9 +10364,9 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     const ink = "var(--ink)";
     const stroke = plcWireStroke();
     const hot = plcHotStroke();
-    const width = 980, height = 280;
+    const width = 980, height = 268;
     let svg = "<svg class='plc-cpu-svg' width='" + width + "' height='" + height + "' viewBox='0 0 " + width + " " + height + "' role='img' aria-label='" + t("plcCpuTitle") + "'>";
-    svg += "<rect x='8' y='8' width='964' height='264' rx='14' fill='var(--bg)' stroke='" + (fault ? "var(--bad)" : stroke) + "' stroke-width='3'/>";
+    svg += "<rect x='8' y='8' width='964' height='252' rx='14' fill='var(--bg)' stroke='" + (fault ? "var(--bad)" : stroke) + "' stroke-width='3'/>";
     svg += "<text class='plc-label-title' x='24' y='42' fill='" + ink + "' font-size='24'>" + t("plcCpuTitle") + "</text>";
     svg += "<text class='plc-label-cap' x='24' y='70' fill='" + ink + "' font-size='18'>" + cpu.supply + "</text>";
     [["RUN", run, 220], ["STOP", stop, 340], ["FAULT", fault, 470]].forEach((led) => {
@@ -10372,25 +10376,27 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     svg += "<g class='plc-supply' data-plc-cpu-supply='1'>";
     svg += "<circle class='plc-supply-sym' cx='80' cy='160' r='32' fill='var(--bg2)' stroke='" + stroke + "' stroke-width='3'/>";
     svg += "<text x='80' y='167' text-anchor='middle' fill='" + ink + "' font-size='20'>" + (ac ? "~" : "DC") + "</text>";
-    svg += "<text class='plc-pole' x='80' y='112' text-anchor='middle' fill='" + ink + "' font-size='24'>" + (ac ? "L" : "+") + "</text>";
-    svg += "<text class='plc-pole' x='80' y='214' text-anchor='middle' fill='" + ink + "' font-size='24'>" + (ac ? "N" : "−") + "</text>";
+    svg += "<text class='plc-pole' x='124' y='118' fill='" + ink + "' font-size='28' font-weight='800'>" + (ac ? "L" : "+") + "</text>";
+    svg += "<text class='plc-pole' x='124' y='214' fill='" + ink + "' font-size='28' font-weight='800'>" + (ac ? "N" : "−") + "</text>";
     svg += "</g>";
     const plusName = ac ? "L" : "L+";
     const minusName = ac ? "N" : "M";
     svg += plcLoopPath(powered, "M 80 128 V 96 H 620");
-    svg += plcLoopPath(powered, "M 80 192 V 236 H 620");
+    svg += plcLoopPath(powered, "M 80 192 V 216 H 620");
     svg += "<circle class='plc-pin-hit' data-plc-pin='CPU+' cx='640' cy='96' r='16' fill='var(--bg2)' stroke='" + stroke + "' stroke-width='3'/>";
     svg += "<circle class='plc-pin-hit' data-plc-pin='CPU+' cx='640' cy='96' r='22' fill='transparent'/>";
-    svg += "<text class='plc-label-term' x='668' y='103' fill='" + ink + "' font-size='22'>" + plusName + "</text>";
-    svg += "<circle class='plc-pin-hit' data-plc-pin='CPU-' cx='640' cy='236' r='16' fill='var(--bg2)' stroke='" + stroke + "' stroke-width='3'/>";
-    svg += "<circle class='plc-pin-hit' data-plc-pin='CPU-' cx='640' cy='236' r='22' fill='transparent'/>";
-    svg += "<text class='plc-label-term' x='668' y='243' fill='" + ink + "' font-size='22'>" + minusName + "</text>";
+    svg += "<text class='plc-label-term' x='668' y='84' fill='" + ink + "' font-size='22'>" + plusName + "</text>";
+    svg += "<text class='plc-pole' x='560' y='84' fill='" + ink + "' font-size='26' font-weight='800'>" + (ac ? "L" : "+") + "</text>";
+    svg += "<circle class='plc-pin-hit' data-plc-pin='CPU-' cx='640' cy='216' r='16' fill='var(--bg2)' stroke='" + stroke + "' stroke-width='3'/>";
+    svg += "<circle class='plc-pin-hit' data-plc-pin='CPU-' cx='640' cy='216' r='22' fill='transparent'/>";
+    svg += "<text class='plc-label-term' x='668' y='242' fill='" + ink + "' font-size='22'>" + minusName + "</text>";
+    svg += "<text class='plc-pole' x='560' y='242' fill='" + ink + "' font-size='26' font-weight='800'>" + (ac ? "N" : "−") + "</text>";
     if (ac) {
       svg += "<circle class='plc-pin-hit' data-plc-pin='CPUPE' cx='800' cy='166' r='16' fill='var(--bg2)' stroke='" + stroke + "' stroke-width='3'/>";
       svg += "<text class='plc-label-term' x='828' y='173' fill='" + ink + "' font-size='22'>PE</text>";
     }
     svg += "<circle class='plc-pin-hit' data-plc-pin='PS+' cx='80' cy='96' r='22' fill='transparent'/>";
-    svg += "<circle class='plc-pin-hit' data-plc-pin='PS-' cx='80' cy='236' r='22' fill='transparent'/>";
+    svg += "<circle class='plc-pin-hit' data-plc-pin='PS-' cx='80' cy='216' r='22' fill='transparent'/>";
     if (!cpu.connected) svg += "<text x='300' y='170' fill='var(--bad)' font-size='22'>" + t("plcOpen") + "</text>";
     svg += "</svg>";
     return svg;
@@ -10505,7 +10511,7 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     html += "<div class='plc-card-bar'>";
     html += "<button type='button' class='info-badge' id='plcCpuInfo' aria-label='" + t("plcExplain") + "'>i</button>";
     html += "<button type='button' id='plcCpuSupply'>" + plcWireState().cpu.supply + "</button>";
-    html += "<button type='button' id='plcCpuPower'>" + (plcWireState().cpu.connected ? t("on") : t("off")) + "</button>";
+    html += "<button type='button' id='plcCpuPower'>" + (plcWireState().cpu.connected ? t("plcSupplyOn") : t("plcSupplyOff")) + "</button>";
     html += "<button type='button' id='plcCpuPolarity'>" + t("plcPolarity") + "</button>";
     html += "</div>";
     html += renderPlcCpuSvg();
@@ -11086,8 +11092,8 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     return j ? { x: j.x, y: j.y } : null;
   }
   function plcOrtho(a, b) {
-    const mid = Math.round((a.x + b.x) / 2);
-    return "M " + a.x + " " + a.y + " H " + mid + " V " + b.y + " H " + b.x;
+    const gutter = 958;
+    return "M " + a.x + " " + a.y + " H " + gutter + " V " + b.y + " H " + b.x;
   }
   function plcDrawUserGraph() {
     const stage = $("plcWireStage");

@@ -32,7 +32,7 @@ async function boot(page) {
   page.on("pageerror", (e) => errors.push(String(e)));
   await page.setViewport({ width: 1024, height: 768, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
   await boot(page);
-  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.15.2", "version");
+  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.15.3", "version");
 
   await page.evaluate(() => {
     window.PLC.setLang("he");
@@ -191,7 +191,7 @@ async function boot(page) {
       }
     });
     const hits = [];
-    document.querySelectorAll(".plc-label-term").forEach((lab) => {
+    document.querySelectorAll(".plc-label-term, .plc-label-title, .plc-label-cap, .plc-pole").forEach((lab) => {
       const b = lab.getBBox();
       const box = { x: b.x - 1, y: b.y - 1, r: b.x + b.width + 1, btm: b.y + b.height + 1 };
       segs.forEach((s) => {
@@ -217,7 +217,13 @@ async function boot(page) {
   assert(names.every((n) => n.size >= 18), "device and terminal labels are at least 18px");
   assert(heBw.chips.every((h) => h >= 44), "card chips stay touch-sized " + heBw.chips.join(","));
   assert(heBw.cardW > heBw.viewW * 0.82, "cards use the available width " + heBw.cardW + "/" + heBw.viewW);
-  assert(heBw.hits.length === 0, "wires do not cross terminal labels " + heBw.hits.join(" | "));
+  assert(heBw.hits.length === 0, "wires do not cross terminal labels, titles, or polarity marks " + heBw.hits.join(" | "));
+  const poles = await page.evaluate(() => [...document.querySelectorAll(".plc-pole")].map((n) => ({
+    t: n.textContent,
+    size: Number(n.getAttribute("font-size") || 0),
+    screen: n.getBoundingClientRect().height
+  })));
+  assert(poles.length >= 4 && poles.every((p) => p.size >= 22 && p.screen >= 18), "supply polarity marks are large " + JSON.stringify(poles.slice(0, 6)));
   assert(heBw.supply >= 2 && heBw.loops >= 8, "supply symbol and loop wires are drawn");
   assert(heBw.assignSize >= 16, "unassigned terminal text is large");
 
