@@ -32,7 +32,7 @@ async function boot(page) {
   page.on("pageerror", (e) => errors.push(String(e)));
   await page.setViewport({ width: 1024, height: 768, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
   await boot(page);
-  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.15.0", "version");
+  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.15.1", "version");
 
   await page.evaluate(() => {
     window.PLC.setLang("he");
@@ -160,15 +160,65 @@ async function boot(page) {
     window.PLC.openPlcWire();
   });
   await new Promise((r) => setTimeout(r, 280));
-  await page.screenshot({ path: ART + "/plco_v1150_wiring_he_bw_1024x768.png" });
+  await page.screenshot({ path: ART + "/plco_v1151_wiring_he_bw_1024x768.png" });
   const heBw = await page.evaluate(() => {
     const svg = document.querySelector(".plc-card-svg");
     const text = svg ? [...svg.querySelectorAll("text")].map((n) => n.textContent).join(" ") : "";
     const fills = svg ? [...svg.querySelectorAll("[fill], [stroke]")].map((n) => (n.getAttribute("fill") || "") + (n.getAttribute("stroke") || "")).join(" ") : "";
-    return { text, green: /#3dff7a|#9dffb8|#1d6b38/i.test(fills), cards: document.querySelectorAll(".plc-card").length };
+    const labels = [...document.querySelectorAll(".plc-card-svg text")].map((n) => ({
+      t: n.textContent,
+      size: Number(n.getAttribute("font-size") || 0),
+      screen: n.getBoundingClientRect().height,
+      cls: n.getAttribute("class") || ""
+    }));
+    const chips = [...document.querySelectorAll(".plc-card-bar button")].map((b) => b.getBoundingClientRect().height);
+    const cardW = document.querySelector(".plc-card") ? document.querySelector(".plc-card").getBoundingClientRect().width : 0;
+    const viewW = document.getElementById("plcWireView").getBoundingClientRect().width;
+    const supply = document.querySelectorAll(".plc-supply-sym").length;
+    const loops = document.querySelectorAll(".plc-loop").length;
+    const assign = document.querySelector(".plc-assign");
+    const segs = [];
+    document.querySelectorAll(".plc-card-svg path.plc-wire").forEach((path) => {
+      const d = path.getAttribute("d") || "";
+      const tokens = d.replace(/,/g, " ").trim().split(/\s+/);
+      let x = 0, y = 0, k = 0;
+      while (k < tokens.length) {
+        const cmd = tokens[k++];
+        if (cmd === "M") { x = Number(tokens[k++]); y = Number(tokens[k++]); }
+        else if (cmd === "H") { const nx = Number(tokens[k++]); segs.push({ x1: x, y1: y, x2: nx, y2: y, svg: path.ownerSVGElement }); x = nx; }
+        else if (cmd === "V") { const ny = Number(tokens[k++]); segs.push({ x1: x, y1: y, x2: x, y2: ny, svg: path.ownerSVGElement }); y = ny; }
+      }
+    });
+    const hits = [];
+    document.querySelectorAll(".plc-label-term").forEach((lab) => {
+      const b = lab.getBBox();
+      const box = { x: b.x - 1, y: b.y - 1, r: b.x + b.width + 1, btm: b.y + b.height + 1 };
+      segs.forEach((s) => {
+        if (s.svg !== lab.ownerSVGElement) return;
+        const minX = Math.min(s.x1, s.x2), maxX = Math.max(s.x1, s.x2);
+        const minY = Math.min(s.y1, s.y2), maxY = Math.max(s.y1, s.y2);
+        const overlap = maxX >= box.x && minX <= box.r && maxY >= box.y && minY <= box.btm;
+        if (overlap) hits.push(lab.textContent + " crossed by wire");
+      });
+    });
+    return {
+      text, green: /#3dff7a|#9dffb8|#1d6b38/i.test(fills), cards: document.querySelectorAll(".plc-card").length,
+      labels, chips, cardW, viewW, supply, loops, hits,
+      assignFill: assign ? getComputedStyle(assign).fill : "",
+      assignSize: assign ? Number(assign.getAttribute("font-size") || 0) : 0
+    };
   });
   assert(heBw.cards === 2 && /Start|Stop|Motor|כניסת/.test(heBw.text), "Hebrew B&W wiring drawing " + heBw.text);
   assert(!heBw.green, "B&W wiring drawing has no CRT green");
+  const small = heBw.labels.filter((n) => n.size < 16 || n.screen < 15);
+  assert(small.length === 0, "wiring labels stay large " + JSON.stringify(small.slice(0, 6)));
+  const names = heBw.labels.filter((n) => /plc-label-dev|plc-label-term/.test(n.cls));
+  assert(names.every((n) => n.size >= 18), "device and terminal labels are at least 18px");
+  assert(heBw.chips.every((h) => h >= 44), "card chips stay touch-sized " + heBw.chips.join(","));
+  assert(heBw.cardW > heBw.viewW * 0.82, "cards use the available width " + heBw.cardW + "/" + heBw.viewW);
+  assert(heBw.hits.length === 0, "wires do not cross terminal labels " + heBw.hits.join(" | "));
+  assert(heBw.supply >= 2 && heBw.loops >= 8, "supply symbol and loop wires are drawn");
+  assert(heBw.assignSize >= 16, "unassigned terminal text is large");
 
   await page.evaluate(() => {
     window.PLC.setLang("en");
@@ -186,7 +236,14 @@ async function boot(page) {
     window.PLC.openPlcWire();
   });
   await new Promise((r) => setTimeout(r, 220));
-  await page.screenshot({ path: ART + "/plco_v1150_wiring_exam_he_bw_1024x768.png" });
+  await page.screenshot({ path: ART + "/plco_v1151_wiring_exam_he_bw_1024x768.png" });
+  const aHit = await page.$("[data-plc-act='I1']");
+  const aBox = await aHit.boundingBox();
+  await page.mouse.move(aBox.x + aBox.width / 2, aBox.y + 20);
+  await page.mouse.down();
+  await new Promise((r) => setTimeout(r, 80));
+  await page.screenshot({ path: ART + "/plco_v1151_wiring_exam_a_pressed_he_bw_1024x768.png" });
+  await page.mouse.up();
 
   if (errors.length) throw new Error(errors.join("\n"));
   console.log("V1150_OK");

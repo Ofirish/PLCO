@@ -40,7 +40,7 @@ async function elemCenter(page, needle) {
   page.on("pageerror", (e) => errors.push(String(e)));
   await page.setViewport({ width: 1024, height: 768, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
   await boot(page);
-  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.15.0", "version");
+  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.15.1", "version");
 
   await page.evaluate(() => {
     window.PLC.loadTemplate(2);

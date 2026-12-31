@@ -1476,21 +1476,21 @@ html.standalone .app, body.standalone .app {
   padding: 8px; border-bottom: 2px solid var(--line-dim);
 }
 .plc-wire-bar h2 { margin: 0; flex: 1; font-size: 1.25rem; }
-.plc-wire-tools button, .plc-wire-bar button, .plc-card-bar button { min-height: 48px; min-width: 48px; font-weight: 800; }
+.plc-wire-tools button, .plc-wire-bar button, .plc-card-bar button { min-height: 48px; min-width: 48px; font-size: 1.15rem; font-weight: 800; }
 .plc-wire-view {
   flex: 1; min-height: 0; overflow: hidden; position: relative;
   touch-action: none; direction: ltr; background: var(--bg);
 }
-.plc-wire-stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; transition: transform 0.28s ease; direction: ltr; }
+.plc-wire-stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; transition: transform 0.28s ease; direction: ltr; width: max-content; }
 .plc-wire-stage.no-anim { transition: none; }
-.plc-card { margin: 12px; }
+.plc-card { margin: 8px; width: 980px; }
 .plc-card-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
-.plc-card-svg { display: block; background: var(--bg); }
-.plc-card-svg text { font-family: inherit; }
+.plc-card-svg { display: block; width: 980px; height: auto; background: var(--bg); }
+.plc-card-svg text { font-family: inherit; font-weight: 800; }
 .plc-wire.hot, .plc-wire-stage .plc-wire.hot { stroke-dasharray: 10 8; animation: plcFlow 0.8s linear infinite; }
 @keyframes plcFlow { to { stroke-dashoffset: -36; } }
 .plc-wire-diag {
-  max-height: 28vh; overflow: auto; padding: 10px 12px;
+  max-height: 18vh; overflow: auto; padding: 8px 12px;
   border-top: 2px solid var(--line-dim); font-size: 1.05rem;
 }
 .plc-issue { margin: 0 0 8px; }
@@ -1525,7 +1525,7 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
 <div class="app">
   <header class="app-header">
     <h1 id="appTitle">PLCO</h1>
-    <button type="button" class="app-version" id="appVersion" title="בדוק עדכונים" aria-label="בדוק עדכונים">v1.15.0</button>
+    <button type="button" class="app-version" id="appVersion" title="בדוק עדכונים" aria-label="בדוק עדכונים">v1.15.1</button>
     <div class="header-actions" id="headerActions">
       <button type="button" id="btnRun" class="run-btn primary">Run</button>
       <button type="button" id="btnStep">Step</button>
@@ -1794,7 +1794,7 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
   /* Constants and helpers                                               */
   /* ------------------------------------------------------------------ */
   const STORAGE_KEY = "plco.design.v1";
-  const APP_VERSION = "v1.15.0";
+  const APP_VERSION = "v1.15.1";
   const HELP_HINT_KEY = "plco.helpHintSeen";
   const LIST_KEY = "plco.elemListOpen";
   const PALETTE_KEY = "plco.paletteOpen";
@@ -10062,95 +10062,127 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
   function drawPlcDevice(device, x, y, liveOn) {
     if (!device) return "";
     const ink = "var(--ink)";
-    const stroke = liveOn ? plcHotStroke() : plcWireDim();
+    const stroke = liveOn ? plcHotStroke() : plcWireStroke();
+    const fillOn = liveOn ? (state.theme === "bw" ? "#ffffff" : (LAMP_COLORS[device.color] || "var(--hot)")) : (state.theme === "bw" ? "#111111" : "var(--bg2)");
     let svg = "<g class='plc-dev" + (liveOn ? " on" : "") + "' data-plc-dev='" + device.tag + "'>";
     if (device.kind === "lamp") {
-      const fill = liveOn ? (state.theme === "bw" ? "#ffffff" : (LAMP_COLORS[device.color] || "#ffffff")) : (state.theme === "bw" ? "#222222" : "var(--bg2)");
-      svg += "<circle cx='" + (x + 28) + "' cy='" + (y + 22) + "' r='18' fill='" + fill + "' stroke='" + stroke + "' stroke-width='3'/>";
+      svg += "<circle class='plc-load' cx='" + (x + 32) + "' cy='" + (y + 26) + "' r='24' fill='" + fillOn + "' stroke='" + stroke + "' stroke-width='4'/>";
+      if (liveOn) svg += "<circle cx='" + (x + 32) + "' cy='" + (y + 26) + "' r='30' fill='none' stroke='" + stroke + "' stroke-width='2'/>";
     } else if (device.kind === "motor") {
-      svg += "<circle cx='" + (x + 28) + "' cy='" + (y + 22) + "' r='18' fill='none' stroke='" + stroke + "' stroke-width='3'/>";
-      svg += "<text x='" + (x + 28) + "' y='" + (y + 28) + "' text-anchor='middle' fill='" + ink + "' font-size='14'>M</text>";
+      svg += "<circle class='plc-load' cx='" + (x + 32) + "' cy='" + (y + 26) + "' r='24' fill='" + (liveOn ? fillOn : "none") + "' stroke='" + stroke + "' stroke-width='4'/>";
+      svg += "<text x='" + (x + 32) + "' y='" + (y + 33) + "' text-anchor='middle' fill='" + (liveOn && state.theme === "bw" ? "#000000" : ink) + "' font-size='20'>M</text>";
     } else if (device.kind === "coil") {
-      svg += "<rect x='" + (x + 8) + "' y='" + (y + 8) + "' width='40' height='28' rx='6' fill='none' stroke='" + stroke + "' stroke-width='3'/>";
-      svg += "<text x='" + (x + 28) + "' y='" + (y + 28) + "' text-anchor='middle' fill='" + ink + "' font-size='13'>K</text>";
+      svg += "<rect class='plc-load' x='" + (x + 6) + "' y='" + (y + 8) + "' width='52' height='36' rx='8' fill='" + (liveOn ? fillOn : "none") + "' stroke='" + stroke + "' stroke-width='4'/>";
+      svg += "<text x='" + (x + 32) + "' y='" + (y + 33) + "' text-anchor='middle' fill='" + (liveOn && state.theme === "bw" ? "#000000" : ink) + "' font-size='18'>K</text>";
     } else if (device.kind === "solenoid") {
-      svg += "<rect x='" + (x + 6) + "' y='" + (y + 10) + "' width='44' height='24' rx='4' fill='none' stroke='" + stroke + "' stroke-width='3'/>";
-      svg += "<text x='" + (x + 28) + "' y='" + (y + 27) + "' text-anchor='middle' fill='" + ink + "' font-size='12'>YV</text>";
+      svg += "<rect class='plc-load' x='" + (x + 4) + "' y='" + (y + 10) + "' width='56' height='32' rx='6' fill='" + (liveOn ? fillOn : "none") + "' stroke='" + stroke + "' stroke-width='4'/>";
+      svg += "<text x='" + (x + 32) + "' y='" + (y + 32) + "' text-anchor='middle' fill='" + (liveOn && state.theme === "bw" ? "#000000" : ink) + "' font-size='16'>YV</text>";
     } else if (device.kind === "buzzer") {
-      svg += "<polygon points='" + (x + 10) + "," + (y + 30) + " " + (x + 28) + "," + (y + 8) + " " + (x + 46) + "," + (y + 30) + "' fill='none' stroke='" + stroke + "' stroke-width='3'/>";
+      svg += "<polygon class='plc-load' points='" + (x + 8) + "," + (y + 40) + " " + (x + 32) + "," + (y + 8) + " " + (x + 56) + "," + (y + 40) + "' fill='" + (liveOn ? fillOn : "none") + "' stroke='" + stroke + "' stroke-width='4'/>";
     } else {
       const closed = plcDeviceClosed(device);
-      svg += "<line x1='" + (x + 6) + "' y1='" + (y + 22) + "' x2='" + (x + 18) + "' y2='" + (y + 22) + "' stroke='" + stroke + "' stroke-width='3'/>";
-      svg += "<line x1='" + (x + 38) + "' y1='" + (y + 22) + "' x2='" + (x + 50) + "' y2='" + (y + 22) + "' stroke='" + stroke + "' stroke-width='3'/>";
-      svg += "<circle cx='" + (x + 18) + "' cy='" + (y + 22) + "' r='3' fill='" + stroke + "'/>";
-      svg += "<circle cx='" + (x + 38) + "' cy='" + (y + 22) + "' r='3' fill='" + stroke + "'/>";
-      if (closed) svg += "<line x1='" + (x + 18) + "' y1='" + (y + 22) + "' x2='" + (x + 38) + "' y2='" + (y + 22) + "' stroke='" + stroke + "' stroke-width='3'/>";
-      else svg += "<line x1='" + (x + 18) + "' y1='" + (y + 22) + "' x2='" + (x + 36) + "' y2='" + (y + 10) + "' stroke='" + stroke + "' stroke-width='3'/>";
-      if (plcIsNcDevice(device.kind)) svg += "<line x1='" + (x + 16) + "' y1='" + (y + 12) + "' x2='" + (x + 40) + "' y2='" + (y + 12) + "' stroke='" + stroke + "' stroke-width='2'/>";
+      svg += "<line x1='" + (x + 4) + "' y1='" + (y + 26) + "' x2='" + (x + 18) + "' y2='" + (y + 26) + "' stroke='" + stroke + "' stroke-width='4'/>";
+      svg += "<line x1='" + (x + 46) + "' y1='" + (y + 26) + "' x2='" + (x + 60) + "' y2='" + (y + 26) + "' stroke='" + stroke + "' stroke-width='4'/>";
+      svg += "<circle cx='" + (x + 18) + "' cy='" + (y + 26) + "' r='4' fill='" + stroke + "'/>";
+      svg += "<circle cx='" + (x + 46) + "' cy='" + (y + 26) + "' r='4' fill='" + stroke + "'/>";
+      if (closed) svg += "<line x1='" + (x + 18) + "' y1='" + (y + 26) + "' x2='" + (x + 46) + "' y2='" + (y + 26) + "' stroke='" + stroke + "' stroke-width='4'/>";
+      else svg += "<line x1='" + (x + 18) + "' y1='" + (y + 26) + "' x2='" + (x + 44) + "' y2='" + (y + 10) + "' stroke='" + stroke + "' stroke-width='4'/>";
+      if (plcIsNcDevice(device.kind)) svg += "<line x1='" + (x + 16) + "' y1='" + (y + 12) + "' x2='" + (x + 48) + "' y2='" + (y + 12) + "' stroke='" + stroke + "' stroke-width='3'/>";
     }
-    svg += "<text x='" + (x + 58) + "' y='" + (y + 20) + "' fill='" + ink + "' font-size='16' font-weight='800'>" + device.tag + "</text>";
-    svg += "<text x='" + (x + 58) + "' y='" + (y + 38) + "' fill='" + ink + "' font-size='13'>" + plcDeviceTitle(device.kind) + "</text>";
+    svg += "<text class='plc-label-dev' x='" + (x + 32) + "' y='" + (y + 68) + "' text-anchor='middle' fill='" + ink + "' font-size='20'>" + device.tag + "</text>";
+    svg += "<text class='plc-label-cap' x='" + (x + 32) + "' y='" + (y + 88) + "' text-anchor='middle' fill='" + ink + "' font-size='16'>" + plcDeviceTitle(device.kind) + "</text>";
     svg += "</g>";
     return svg;
   }
 
+  function plcLoopPath(hot, d) {
+    return "<path class='plc-wire plc-loop" + (hot ? " hot" : "") + "' d='" + d + "' fill='none' stroke='" + (hot ? plcHotStroke() : plcWireStroke()) + "' stroke-width='4'/>";
+  }
+
   function renderPlcCardSvg(card, issues) {
     const meta = plcCardMeta(card.kind);
-    const rowH = 56;
-    const top = 78;
-    const height = top + card.points * rowH + 86;
-    const width = 920;
-    const termX = 250;
+    const rowH = 92;
+    const top = 84;
+    const height = top + card.points * rowH + 70;
+    const width = 980;
+    const screwX = 248;
+    const deviceX = 430;
+    const returnX = 900;
+    const plusBus = 128;
+    const minusBus = 158;
     const ink = "var(--ink)";
     const stroke = plcWireStroke();
     const dim = plcWireDim();
     const hot = plcHotStroke();
     const cardErr = plcCardHasError(card, issues);
+    const ac = plcSupplyPower(card.supply) === "ac";
+    const sinkIn = card.kind === "dcInSink";
+    const sourceIn = card.kind === "dcInSource";
+    const sinkOut = card.kind === "dcOutSink";
+    const sourceOut = card.kind === "dcOutSource";
     let svg = "<svg class='plc-card-svg' data-plc-card='" + card.id + "' width='" + width + "' height='" + height + "' viewBox='0 0 " + width + " " + height + "' role='img' aria-label='" + plcCardTitle(card.kind) + "'>";
     svg += "<rect x='8' y='8' width='" + (width - 16) + "' height='" + (height - 16) + "' rx='14' fill='var(--bg)' stroke='" + (cardErr ? "var(--bad)" : stroke) + "' stroke-width='3'/>";
-    svg += "<text x='24' y='38' fill='" + ink + "' font-size='22' font-weight='800'>" + plcCardTitle(card.kind) + "</text>";
-    svg += "<text x='24' y='62' fill='" + ink + "' font-size='16'>" + card.supply + " · " + card.points + " " + t("plcPoints") + "</text>";
-    const supplyMark = plcSupplyPower(card.supply) === "ac" ? "~" : (card.polarity === "reversed" ? "− / +" : "+ / −");
+    svg += "<text class='plc-label-title' x='24' y='40' fill='" + ink + "' font-size='24'>" + plcCardTitle(card.kind) + "</text>";
+    svg += "<text class='plc-label-cap' x='24' y='66' fill='" + ink + "' font-size='18'>" + card.supply + " · " + card.points + " " + t("plcPoints") + "</text>";
+    const supplyY = top + Math.round(card.points * rowH / 2);
     svg += "<g class='plc-supply' data-plc-supply='" + card.id + "'>";
-    svg += "<rect x='700' y='18' width='196' height='48' rx='10' fill='var(--bg2)' stroke='" + stroke + "' stroke-width='2'/>";
-    svg += "<text x='798' y='48' text-anchor='middle' fill='" + ink + "' font-size='18' font-weight='800'>" + card.supply + "  " + supplyMark + "</text>";
+    svg += "<circle class='plc-supply-sym' cx='64' cy='" + supplyY + "' r='30' fill='var(--bg2)' stroke='" + stroke + "' stroke-width='3'/>";
+    svg += "<text x='64' y='" + (supplyY + 7) + "' text-anchor='middle' fill='" + ink + "' font-size='18'>" + (ac ? "~" : "DC") + "</text>";
+    svg += "<text x='64' y='" + (supplyY - 38) + "' text-anchor='middle' fill='" + ink + "' font-size='18'>" + (ac ? "L" : (card.polarity === "reversed" ? "−" : "+")) + "</text>";
+    svg += "<text x='64' y='" + (supplyY + 52) + "' text-anchor='middle' fill='" + ink + "' font-size='18'>" + (ac ? "N" : (card.polarity === "reversed" ? "+" : "−")) + "</text>";
+    svg += "<text class='plc-label-cap' x='64' y='" + (height - 22) + "' text-anchor='middle' fill='" + ink + "' font-size='16'>" + card.supply + "</text>";
     svg += "</g>";
+    const busTop = top + 4;
+    const busBot = top + card.points * rowH + 36;
+    svg += plcLoopPath(false, "M 64 " + (supplyY - 30) + " V " + busTop + " H " + plusBus);
+    svg += plcLoopPath(false, "M 64 " + (supplyY + 30) + " V " + busBot + " H " + minusBus);
+    svg += plcLoopPath(false, "M " + plusBus + " " + busTop + " V " + busBot);
+    svg += plcLoopPath(false, "M " + minusBus + " " + busTop + " V " + busBot);
+    svg += plcLoopPath(false, "M " + plusBus + " " + busTop + " H " + returnX);
+    svg += plcLoopPath(false, "M " + minusBus + " " + busBot + " H " + returnX);
+    svg += plcLoopPath(false, "M " + returnX + " " + busTop + " V " + busBot);
+    svg += "<text x='" + plusBus + "' y='" + (busTop - 8) + "' text-anchor='middle' fill='" + ink + "' font-size='16'>" + (ac ? "L" : "+") + "</text>";
+    svg += "<text x='" + minusBus + "' y='" + (busTop - 8) + "' text-anchor='middle' fill='" + ink + "' font-size='16'>" + (ac ? "N" : "−") + "</text>";
     const comY = top + card.points * rowH + 18;
+    const deviceRail = (sinkIn || sinkOut || card.kind === "relayOut" || card.kind === "acIn" || card.kind === "acOut") ? plusBus : minusBus;
+    const comRail = (sinkIn || sourceOut || card.kind === "acIn" || card.kind === "acOut") ? minusBus : plusBus;
     if (meta.com !== "none") {
       const comLabel = meta.com === "minus" ? "COM −" : meta.com === "plus" ? "COM +" : meta.com === "plusV" ? "+V" : meta.com === "com" ? "COM" : "COM ~";
       svg += "<g class='plc-com' data-plc-com='" + card.id + "'>";
-      svg += "<circle cx='" + (termX + 28) + "' cy='" + comY + "' r='12' fill='" + (card.comConnected ? stroke : "var(--bg)") + "' stroke='" + stroke + "' stroke-width='3'/>";
-      svg += "<text x='" + (termX + 52) + "' y='" + (comY + 6) + "' fill='" + ink + "' font-size='18' font-weight='800'>" + comLabel + (card.comConnected ? "" : " · " + t("plcOpen")) + "</text>";
+      svg += "<circle cx='" + screwX + "' cy='" + comY + "' r='14' fill='" + (card.comConnected ? stroke : "var(--bg)") + "' stroke='" + stroke + "' stroke-width='3'/>";
+      svg += "<text class='plc-label-term' x='" + (screwX + 24) + "' y='" + (comY + 7) + "' fill='" + ink + "' font-size='20'>" + comLabel + (card.comConnected ? "" : " · " + t("plcOpen")) + "</text>";
+      if (card.comConnected) svg += plcLoopPath(false, "M " + (screwX - 14) + " " + comY + " H " + comRail);
       svg += "</g>";
     } else {
-      svg += "<text x='" + (termX - 8) + "' y='" + (comY + 6) + "' fill='" + ink + "' font-size='16' font-weight='800'>" + (state.lang === "he" ? "מגע יבש" : "Dry contact") + "</text>";
+      svg += "<text class='plc-label-term' x='" + screwX + "' y='" + (comY + 7) + "' fill='" + ink + "' font-size='18'>" + (state.lang === "he" ? "מגע יבש" : "Dry contact") + "</text>";
     }
     card.terminals.forEach((term, i) => {
       const y = top + i * rowH;
+      const wireY = y + 26;
       const issuesHere = plcTermHasError(card, term, issues);
       const tag = term.device && tagByName(term.device.tag);
       let live = false;
       if (meta.io === "in") live = !!(term.device && plcDeviceClosed(term.device) && card.comConnected && !issuesHere && !cardErr);
-      else live = !!(tag && plantOutputOn(tag) && card.comConnected && !issuesHere && !cardErr);
+      else live = !!(tag && plantOutputOn(tag) && (card.comConnected || meta.com === "none") && !issuesHere && !cardErr);
       const led = live ? hot : dim;
       svg += "<g class='plc-term' data-plc-term='" + term.addr + "' data-card='" + card.id + "'>";
-      svg += "<circle class='plc-led" + (live ? " on" : "") + "' cx='" + (termX - 22) + "' cy='" + (y + 22) + "' r='8' fill='" + (live ? hot : "var(--bg2)") + "' stroke='" + led + "' stroke-width='2'/>";
-      svg += "<circle cx='" + (termX + 28) + "' cy='" + (y + 22) + "' r='13' fill='var(--bg2)' stroke='" + (issuesHere ? "var(--bad)" : stroke) + "' stroke-width='3'/>";
-      svg += "<circle cx='" + (termX + 28) + "' cy='" + (y + 22) + "' r='4' fill='" + stroke + "'/>";
-      svg += "<text x='" + (termX + 50) + "' y='" + (y + 28) + "' fill='" + ink + "' font-size='18' font-weight='800'>" + term.addr + "</text>";
+      svg += "<circle class='plc-led" + (live ? " on" : "") + "' cx='" + (screwX - 78) + "' cy='" + wireY + "' r='9' fill='" + (live ? hot : "var(--bg2)") + "' stroke='" + led + "' stroke-width='2'/>";
+      svg += "<text class='plc-label-term' x='" + (screwX - 22) + "' y='" + (wireY + 7) + "' text-anchor='end' fill='" + ink + "' font-size='20'>" + term.addr + "</text>";
+      svg += "<circle cx='" + screwX + "' cy='" + wireY + "' r='14' fill='var(--bg2)' stroke='" + (issuesHere ? "var(--bad)" : stroke) + "' stroke-width='3'/>";
+      svg += "<circle cx='" + screwX + "' cy='" + wireY + "' r='4' fill='" + stroke + "'/>";
       if (term.device) {
-        const wireCls = live ? "plc-wire hot" : "plc-wire";
-        svg += "<path class='" + wireCls + "' d='M " + (termX + 42) + " " + (y + 22) + " H 430' fill='none' stroke='" + (live ? hot : dim) + "' stroke-width='4'/>";
-        svg += drawPlcDevice(term.device, 430, y, live);
-        svg += "<rect class='plc-hit' data-plc-act='" + term.addr + "' x='424' y='" + (y + 2) + "' width='200' height='48' fill='transparent'/>";
+        svg += plcLoopPath(live, "M " + (screwX + 14) + " " + wireY + " H " + deviceX);
+        svg += drawPlcDevice(term.device, deviceX, y, live);
+        svg += plcLoopPath(live, "M " + (deviceX + 64) + " " + wireY + " H " + returnX + " V " + (deviceRail === plusBus ? busTop : busBot) + " H " + deviceRail);
+        svg += "<rect class='plc-hit' data-plc-act='" + term.addr + "' x='" + (deviceX - 6) + "' y='" + (y + 2) + "' width='220' height='92' fill='transparent'/>";
       } else {
-        svg += "<text x='440' y='" + (y + 28) + "' fill='" + dim + "' font-size='16'>" + t("plcTapAssign") + "</text>";
+        svg += "<text class='plc-label-cap plc-assign' x='" + (screwX + 28) + "' y='" + (wireY + 7) + "' fill='" + ink + "' font-size='18'>" + t("plcTapAssign") + "</text>";
       }
-      if (issuesHere) svg += "<text x='860' y='" + (y + 28) + "' fill='var(--bad)' font-size='22' font-weight='800'>!</text>";
+      if (issuesHere) svg += "<text x='948' y='" + (wireY + 7) + "' fill='var(--bad)' font-size='24'>!</text>";
       svg += "</g>";
     });
     if (card.kind === "acOut") {
-      svg += "<text x='24' y='" + (height - 22) + "' fill='" + ink + "' font-size='14'>" + t("plcTriacNote") + "</text>";
+      svg += "<text class='plc-label-cap' x='200' y='" + (height - 22) + "' fill='" + ink + "' font-size='16'>" + t("plcTriacNote") + "</text>";
     }
     svg += "</svg>";
     return svg;
@@ -10176,16 +10208,16 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     const vp = $("plcWireView");
     const stage = $("plcWireStage");
     if (!vp || !stage) return;
-    const pad = 18;
+    const pad = 8;
     const vw = vp.clientWidth;
     const vh = vp.clientHeight;
     const bw = Math.max(stage.scrollWidth, 320);
     const bh = Math.max(stage.scrollHeight, 200);
     if (vw < 8 || vh < 8) return;
-    const s = Math.max(0.18, Math.min((vw - pad * 2) / bw, (vh - pad * 2) / bh, 1.6));
+    const s = Math.max(0.72, Math.min((vw - pad * 2) / bw, 1.08));
     plcWireView.scale = s;
     plcWireView.tx = (vw - bw * s) / 2;
-    plcWireView.ty = (vh - bh * s) / 2;
+    plcWireView.ty = bh * s <= vh - pad * 2 ? (vh - bh * s) / 2 : pad;
     applyPlcWireTransform(animate !== false);
   }
 
