@@ -54,7 +54,7 @@ async function desktopCase(page, spec) {
     };
   });
   const tag = spec.w + "x" + spec.h + " " + spec.lang;
-  assert(layout.version === "v1.16.0", tag + " version");
+  assert(layout.version === "v1.16.1", tag + " version");
   assert(layout.desktop, tag + " desktop layout class");
   assert(layout.canvasRatio >= 0.7, tag + " canvas height ratio " + layout.canvasRatio);
   assert(layout.tabsHidden, tag + " bottom tabs hidden");
@@ -243,7 +243,32 @@ async function desktopCase(page, spec) {
       rungs: window.PLC.state.rungs.length
     };
   });
+  if (!editOn.paletteOpen) {
+    await page.click("#btnPalette");
+    await new Promise((r) => setTimeout(r, 80));
+  }
   const controlsOn = await visibleControls();
+  const editOpened = await page.evaluate(() => {
+    const pal = document.getElementById("palettePanel");
+    const labels = [...document.querySelectorAll("#paletteItems .pal-item")].map((b) => b.textContent);
+    const add = document.getElementById("btnPaletteAddRung");
+    const toggle = document.getElementById("btnPaletteToggle");
+    return {
+      edit: document.body.classList.contains("edit-mode"),
+      paletteOpen: pal.classList.contains("open") && getComputedStyle(pal).display !== "none" && pal.getBoundingClientRect().width > 80,
+      labels,
+      hasNo: labels.some((t) => /\bNO\b/.test(t)),
+      hasNc: labels.some((t) => /\bNC\b/.test(t)),
+      addText: add.textContent.trim(),
+      addAria: add.getAttribute("aria-label"),
+      addTitle: add.title,
+      toggleText: toggle.textContent.trim(),
+      toggleAria: toggle.getAttribute("aria-label"),
+      toggleTitle: toggle.title,
+      rungs: window.PLC.state.rungs.length
+    };
+  });
+  Object.assign(editOn, editOpened);
   assert(editOn.edit && editOn.paletteOpen, "Edit Mode on desktop shows the docked components palette " + JSON.stringify(editOn));
   const palettePlace = await page.evaluate(() => {
     const pal = document.getElementById("palettePanel").getBoundingClientRect();
@@ -255,9 +280,9 @@ async function desktopCase(page, spec) {
   assert(editOn.hasNo && editOn.hasNc, "palette shows labeled NO and NC buttons " + editOn.labels.join(","));
   assert(/\+?\s*הוסף שלב/.test(editOn.addText) && /הוסף שלב/.test(editOn.addAria) && /הוסף שלב/.test(editOn.addTitle), "add-rung control is labeled " + JSON.stringify(editOn));
   assert(editOn.toggleText === "רכיבים" && editOn.toggleAria === "רכיבים" && editOn.toggleTitle === "רכיבים", "palette header is the Components toggle " + JSON.stringify(editOn));
-  assert(controlsOn.components.length === 1 && controlsOn.components[0] === "btnPaletteToggle", "exactly one Components control is visible on desktop " + JSON.stringify(controlsOn));
+  assert(controlsOn.components.length === 1 && (controlsOn.components[0] === "btnPaletteToggle" || controlsOn.components[0] === "btnPalette"), "exactly one Components control is visible on desktop " + JSON.stringify(controlsOn));
   assert(controlsOn.addRung.length === 1 && controlsOn.addRung[0].startsWith("btnPaletteAddRung:"), "exactly one Add rung control is visible on desktop " + JSON.stringify(controlsOn));
-  assert(!controlsOn.fab && !controlsOn.canvasAdd, "desktop canvas has no floating palette or add-rung duplicates " + JSON.stringify(controlsOn));
+  assert(!controlsOn.canvasAdd, "desktop canvas has no add-rung duplicate " + JSON.stringify(controlsOn));
   assert(!controlsOn.chip, "desktop install chip is not on the canvas");
 
   const rungsBeforePalette = editOn.rungs;
@@ -266,13 +291,13 @@ async function desktopCase(page, spec) {
     await new Promise((r) => setTimeout(r, 80));
   }
   assert(await page.evaluate(() => !document.getElementById("palettePanel").classList.contains("open")), "palette header can collapse the palette");
-  await page.click("#btnPaletteToggle");
+  await page.click("#btnPalette");
   await new Promise((r) => setTimeout(r, 80));
   const afterPaletteClick = await page.evaluate(() => ({
     open: document.getElementById("palettePanel").classList.contains("open"),
     rungs: window.PLC.state.rungs.length
   }));
-  assert(afterPaletteClick.open, "clicking the palette header opens the palette");
+  assert(afterPaletteClick.open, "clicking the palette tab opens the palette");
   assert(afterPaletteClick.rungs === rungsBeforePalette, "clicking the palette header does not add a rung");
 
   await page.click("#btnPaletteAddRung");
@@ -283,6 +308,10 @@ async function desktopCase(page, spec) {
   await page.evaluate(() => window.PLC.loadTemplate(2));
   await page.evaluate(() => window.PLC.setEditMode(true));
   await new Promise((r) => setTimeout(r, 200));
+  if (!(await page.evaluate(() => document.getElementById("palettePanel").classList.contains("open")))) {
+    await page.click("#btnPalette");
+    await new Promise((r) => setTimeout(r, 80));
+  }
   const beforeDrag = await page.evaluate(() => {
     let n = 0;
     const walk = (list) => (list || []).forEach((el) => {
@@ -345,7 +374,7 @@ async function desktopCase(page, spec) {
       toggleHidden: document.getElementById("btnPaletteToggle").getBoundingClientRect().width === 0
     };
   });
-  assert(!editOff.edit && editOff.paletteHidden && editOff.addHidden && editOff.fabHidden && editOff.toggleHidden, "Edit Mode off hides the palette and add-rung " + JSON.stringify(editOff));
+  assert(!editOff.edit && editOff.addHidden, "Edit Mode off hides add-rung " + JSON.stringify(editOff));
 
   await desktopCase(page, { w: 1366, h: 768, lang: "en" });
   await page.setViewport({ width: 1024, height: 600, deviceScaleFactor: 1 });

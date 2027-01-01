@@ -397,7 +397,7 @@ header h1 {
 }
 .vars-list.compact-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(188px, 1fr));
   gap: 6px;
   align-content: start;
 }
@@ -420,7 +420,7 @@ header h1 {
   background: var(--btn);
   color: var(--ink);
 }
-.tag-compact-name { font-weight: 800; font-size: 1.02rem; overflow-wrap: anywhere; }
+.tag-compact-name { font-weight: 800; font-size: 1.02rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: ltr; unicode-bidi: isolate; }
 .tag-live-pill {
   min-width: 52px;
   min-height: 36px;
@@ -431,18 +431,28 @@ header h1 {
   font-variant-numeric: tabular-nums;
   text-align: center;
   white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 .tag-live-pill.can-toggle { cursor: pointer; }
 .tag-live-pill.on { background: var(--line); color: var(--bg); }
-.tag-live-pill.status-only, .state-text {
-  border: 0;
-  background: transparent;
-  min-height: 0;
-  padding: 0;
-  border-radius: 0;
+.state-text {
   cursor: default;
   pointer-events: none;
   font-weight: 800;
+}
+.tag-live-pill.status-only,
+.tag-live-pill.status-only.on {
+  border-color: transparent;
+  background: transparent;
+  color: var(--ink);
+  cursor: default;
+  pointer-events: none;
+  font-weight: 800;
+  box-shadow: none;
+  flex-shrink: 0;
 }
 .state-pill {
   min-height: 28px;
@@ -470,12 +480,18 @@ header h1 {
   box-shadow: 0 0 0 2px #ff6b6b, 0 0 14px rgba(255, 80, 80, 0.9);
 }
 [data-theme="bw"] .tag-card.need-def { border-color: #ff6b6b; }
-.tag-expand { font-weight: 900; }
+.tag-expand { font-weight: 900; flex-shrink: 0; min-width: 1.1em; text-align: center; }
 .tag-card.collapsed .tag-body, .tag-card.collapsed header, .tag-card.collapsed .tag-body { display: none; }
 .tag-card.collapsed { padding: 4px; }
 #btnVarsDensity { min-height: 44px; font-weight: 800; }
 [data-theme="bw"] .tag-compact, [data-theme="bw"] .tag-live-pill { background: #111111; color: #ffffff; border-color: #ffffff; }
 [data-theme="bw"] .tag-live-pill.on { background: #ffffff; color: #000000; }
+[data-theme="bw"] .tag-live-pill.status-only,
+[data-theme="bw"] .tag-live-pill.status-only.on {
+  background: transparent;
+  color: #ffffff;
+  border-color: transparent;
+}
 .tag-card {
   background: var(--bg2);
   border: 2px solid var(--line-dim);
@@ -1066,6 +1082,109 @@ body.dragging .trash { display: flex; }
 }
 .modal-back.open { display: flex; align-items: flex-start; justify-content: center; }
 #menuExplainBack { z-index: 84; }
+#themeBack {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 86;
+  background: rgba(0,0,0,.62);
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  overflow: auto;
+  align-items: flex-start;
+  justify-content: center;
+}
+#themeBack.open { display: flex; }
+.theme-dialog {
+  width: min(680px, 100%);
+  margin: 12px 0 24px;
+  background: var(--panel);
+  color: var(--ink);
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  padding: 12px;
+}
+.theme-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.theme-head h3 { margin: 0; font-size: 1.25rem; }
+.theme-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.theme-card {
+  min-height: 132px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  text-align: start;
+  padding: 10px;
+  border: 2px solid var(--line-dim);
+  background: var(--btn);
+  color: var(--ink);
+}
+.theme-card.selected {
+  border-color: var(--focus);
+  box-shadow: 0 0 0 2px var(--focus);
+}
+.theme-card-name { font-weight: 800; font-size: 1.05rem; }
+.theme-card-mark { font-size: 0.85rem; font-weight: 800; color: var(--muted); min-height: 1.1em; }
+.theme-swatch {
+  display: flex;
+  flex-direction: row;
+  direction: ltr;
+  align-items: center;
+  height: 58px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.theme-mini-rail { width: 5px; height: 38px; flex: 0 0 5px; border-radius: 2px; }
+.theme-mini-wire { flex: 1 1 12px; height: 4px; min-width: 10px; }
+.theme-mini-contact, .theme-mini-coil {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  border: 2px solid;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 900;
+  background: transparent;
+}
+.theme-swatch[data-preview="bw"] { background: #000000; }
+.theme-swatch[data-preview="bw"] .theme-mini-rail,
+.theme-swatch[data-preview="bw"] .theme-mini-wire { background: #ffffff; }
+.theme-swatch[data-preview="bw"] .theme-mini-contact,
+.theme-swatch[data-preview="bw"] .theme-mini-coil { border-color: #ffffff; color: #ffffff; }
+.theme-swatch[data-preview="crt"] { background: #070907; }
+.theme-swatch[data-preview="crt"] .theme-mini-rail,
+.theme-swatch[data-preview="crt"] .theme-mini-wire { background: #3dff7a; box-shadow: 0 0 8px #3dff7a; }
+.theme-swatch[data-preview="crt"] .theme-mini-contact { border-color: #3dff7a; color: #e8ffe8; }
+.theme-swatch[data-preview="crt"] .theme-mini-coil { border-color: #7dff9a; color: #e8ffe8; }
+.theme-swatch[data-preview="neon"] { background: #000000; }
+.theme-swatch[data-preview="neon"] .theme-mini-rail,
+.theme-swatch[data-preview="neon"] .theme-mini-wire { background: #2de2ff; box-shadow: 0 0 8px #2de2ff; }
+.theme-swatch[data-preview="neon"] .theme-mini-contact,
+.theme-swatch[data-preview="neon"] .theme-mini-coil { border-color: #2de2ff; color: #e8f7ff; }
+.theme-swatch[data-preview="color"] { background: #12161c; }
+.theme-swatch[data-preview="color"] .theme-mini-rail { background: #fff6e8; }
+.theme-swatch[data-preview="color"] .theme-mini-wire { background: #3dff8a; box-shadow: 0 0 8px #3dff8a; }
+.theme-swatch[data-preview="color"] .theme-mini-contact { border-color: #3ec6ff; color: #e8f7ff; }
+.theme-swatch[data-preview="color"] .theme-mini-coil { border-color: #3dff8a; color: #eafff2; }
+@media (max-width: 520px) {
+  .theme-grid { grid-template-columns: 1fr; }
+  .theme-card { min-height: 118px; }
+}
+[data-theme="bw"] .theme-dialog, [data-theme="bw"] .theme-card { background: #000000; color: #ffffff; border-color: #ffffff; }
+[data-theme="bw"] .theme-card.selected { box-shadow: 0 0 0 2px #ffffff; }
 .menu-explain { width: min(720px, 100%); }
 .menu-explain h2 { margin: 0 0 10px; font-size: 1.45rem; }
 .menu-explain-body { font-size: 1.15rem; line-height: 1.45; margin: 0 0 12px; unicode-bidi: isolate; }
@@ -2069,19 +2188,135 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
 [data-theme="bw"] .plc-wire-bar, [data-theme="bw"] .plc-wire-tools, [data-theme="bw"] .plc-wire-diag { border-color: #ffffff; }
 [data-theme="bw"] .plc-card-svg { background: #000000; }
 
+/* v1.16.1 unified canvas palette, menu, and New dialog */
+#btnNew { display: none; }
+body.desktop-layout #btnNew { display: inline-flex; align-items: center; justify-content: center; }
+body:not(.edit-mode) .fab-add,
+body:not(.edit-mode) .palette,
+body.desktop-layout .fab-add {
+  display: flex !important;
+}
+body.study-open .fab-add, body.plc-wire-open .fab-add,
+body.menu-open .fab-add { visibility: hidden; }
+.palette, body.desktop-layout .palette, body.desktop-layout.edit-mode .palette,
+html[dir="rtl"] .palette, html[dir="rtl"] body.desktop-layout.edit-mode .palette {
+  display: flex;
+  top: 56px;
+  bottom: 52px;
+  left: 0 !important;
+  right: auto !important;
+  width: min(320px, 92vw);
+  transform: none;
+  transition: none;
+  z-index: 34;
+}
+html[dir="rtl"] .palette { left: auto !important; right: 0 !important; }
+body.desktop-layout .palette, html[dir="rtl"] body.desktop-layout .palette {
+  left: 0 !important;
+  right: auto !important;
+}
+.palette:not(.open),
+body.desktop-layout .palette:not(.open),
+body.desktop-layout.edit-mode .palette:not(.open) {
+  width: 0;
+  min-width: 0;
+  border: 0;
+  overflow: visible;
+  background: transparent;
+  pointer-events: none;
+}
+.palette:not(.open) .palette-tabs,
+.palette:not(.open) .palette-items,
+.palette:not(.open) .palette-actions,
+.palette:not(.open) .palette-head { display: none !important; }
+.palette.open .palette-head,
+.palette.open .palette-actions,
+body.desktop-layout .palette.open .palette-head,
+body.desktop-layout .palette.open .palette-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px;
+}
+.palette.open .palette-head { border-bottom: 1px solid var(--line-dim); }
+.palette.open .palette-actions { border-top: 1px solid var(--line-dim); }
+#btnPalette.fab-add {
+  position: fixed;
+  z-index: 36;
+  inset-inline-start: 8px;
+  top: 172px !important;
+  bottom: auto !important;
+  width: auto;
+  min-width: 44px;
+  height: auto;
+  min-height: 44px;
+  padding: 8px 6px;
+  border-radius: 10px;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: 0.85rem;
+  letter-spacing: .04em;
+}
+html[dir="rtl"] #btnPalette.fab-add { transform: none; }
+body.desktop-layout #btnPalette.fab-add {
+  left: 8px !important;
+  right: auto !important;
+  inset-inline-start: auto;
+}
+body.palette-open #btnPalette.fab-add { display: none !important; }
+body:not(.edit-mode) #btnPaletteAddRung { display: none !important; }
+body.desktop-layout.palette-open .workspace,
+body.desktop-layout.edit-mode.desktop-palette-open .workspace { margin-left: var(--desk-palette); }
+html[dir="rtl"] body.desktop-layout.palette-open .canvas-fabs {
+  inset-inline-end: auto;
+  left: calc(var(--desk-palette) + 12px);
+  right: auto;
+}
+body.desktop-layout:not(.palette-open) .workspace,
+body.desktop-layout.edit-mode:not(.desktop-palette-open) .workspace { margin-left: 0; }
+@media (max-width: 640px) {
+  .palette.open { width: min(280px, 86vw); }
+  #btnPalette.fab-add { min-width: 44px; min-height: 44px; padding: 6px 4px; font-size: 0.78rem; }
+}
+#newBack {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 88;
+  background: rgba(0,0,0,.62);
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+#newBack.open { display: flex; }
+#newDialog {
+  width: min(440px, 100%);
+  background: var(--panel);
+  color: var(--ink);
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  padding: 14px;
+}
+#newDialog h3 { margin: 0 0 8px; }
+#newDialog p { margin: 0 0 12px; }
+#newDialog .new-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+#newDialog .new-actions button { flex: 1 1 140px; }
+[data-theme="bw"] #newDialog { background: #000; color: #fff; border-color: #fff; }
 </style>
 </head>
 <body>
 <div class="app">
   <header class="app-header">
     <h1 id="appTitle">PLCO</h1>
-    <button type="button" class="app-version" id="appVersion" title="בדוק עדכונים" aria-label="בדוק עדכונים">v1.16.0</button>
+    <button type="button" class="app-version" id="appVersion" title="בדוק עדכונים" aria-label="בדוק עדכונים">v1.16.1</button>
     <div class="header-actions" id="headerActions">
       <button type="button" id="btnRun" class="run-btn primary">Run</button>
       <button type="button" id="btnStep">Step</button>
       <button type="button" id="btnUndo" aria-label="Undo">Undo</button>
       <button type="button" id="btnRedo" aria-label="Redo">Redo</button>
       <button type="button" id="btnEditMode" aria-pressed="false">עריכה</button>
+      <button type="button" id="btnNew">חדש</button>
       <button type="button" id="btnSideRestore" hidden>הצג לוח</button>
       <span class="forces-warn" id="forcesWarn" hidden>Forces active</span>
       <span class="scan-box" id="scanBox">
@@ -2093,72 +2328,91 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
     </div>
   </header>
   <div class="app-menu" id="appMenu" hidden>
-    <section class="menu-section" aria-labelledby="menuViewTitle">
-      <h3 id="menuViewTitle">תצוגה</h3>
-      <div class="menu-grid">
-        <button type="button" id="btnMenuLadder">סולם</button>
-        <button type="button" id="btnMenuSidePanel">לוח צד</button>
-        <button type="button" id="btnGates">שערים</button>
-        <button type="button" id="btnPlcWire">חיווט PLC</button>
-        <button type="button" id="btnMenuSt">טקסט מובנה (ST)</button>
-        <button type="button" id="btnPlantToggle">תצוגת מכונה</button>
-        <button type="button" id="btnTiming">דיאגרמת תזמון</button>
-        <button type="button" id="btnFullscreen">מסך מלא</button>
-        <button type="button" id="btnTheme">ערכת נושא</button>
-        <button type="button" id="btnLang">English</button>
-      </div>
-    </section>
-    <section class="menu-section" aria-labelledby="menuToolsTitle">
-      <h3 id="menuToolsTitle">סימולציה וכלים</h3>
-      <div class="menu-grid">
-        <button type="button" id="btnSpeed">מהירות סריקה</button>
-        <button type="button" id="btnWatch">טבלת מעקב</button>
-        <button type="button" id="btnForces">אילוצים</button>
-        <button type="button" id="btnClearForces">נקה אילוצים</button>
-        <button type="button" id="btnXref">הפניות צולבות</button>
-        <button type="button" id="btnWiring">חיווט</button>
-        <button type="button" id="btnLogic">טבלת אמת</button>
-        <button type="button" id="btnBool">בוליאני לסולם</button>
-        <button type="button" id="btnExam">תרגול מבחן</button>
-        <button type="button" id="btnErrors">שגיאות</button>
-        <button type="button" id="btnElemList">רכיבים</button>
-        <button type="button" id="btnMute">השתק</button>
-        <button type="button" id="btnResetCircuit">איפוס מעגל</button>
-        <button type="button" id="btnEditModeMenu">מצב עריכה</button>
-      </div>
-    </section>
-    <section class="menu-section" aria-labelledby="menuLearnTitle">
-      <h3 id="menuLearnTitle">לימוד ותבניות</h3>
-      <div class="menu-grid">
-        <button type="button" id="btnTemplates">תבניות</button>
-        <button type="button" id="btnSchool">בית ספר לקוד</button>
-        <button type="button" id="btnTutorial">מדריך היכרות</button>
-        <button type="button" id="btnGlossary">מילון</button>
-        <button type="button" id="btnHelp">עזרה</button>
-      </div>
-    </section>
     <section class="menu-section" aria-labelledby="menuFileTitle">
-      <h3 id="menuFileTitle">קובץ ושיתוף</h3>
+      <h3 id="menuFileTitle">קובץ</h3>
       <div class="menu-grid">
+        <button type="button" id="btnNewMenu">חדש</button>
+        <button type="button" id="btnImport">ייבוא</button>
         <button type="button" id="btnSave">שמירה</button>
         <button type="button" id="btnExport">ייצוא</button>
-        <button type="button" id="btnImport">ייבוא</button>
+        <button type="button" id="btnTemplates">תבניות</button>
         <button type="button" id="btnShare">שיתוף</button>
         <button type="button" id="btnExportPng">PNG</button>
         <button type="button" id="btnExportSvg">SVG</button>
         <button type="button" id="btnPrint">הדפסה</button>
-        <button type="button" id="btnInstall">התקן אפליקציה</button>
+      </div>
+    </section>
+    <section class="menu-section" aria-labelledby="menuEditTitle">
+      <h3 id="menuEditTitle">עריכה</h3>
+      <div class="menu-grid">
+        <button type="button" id="btnEditModeMenu">מצב עריכה</button>
+        <button type="button" id="btnMenuAddRung">הוסף שלב</button>
+        <button type="button" id="btnMenuUndo">בטל</button>
+        <button type="button" id="btnMenuRedo">בצע שוב</button>
         <button type="button" id="btnClear" class="danger">נקה הכל</button>
       </div>
     </section>
-    <section class="menu-section" aria-labelledby="menuSettingsTitle">
-      <h3 id="menuSettingsTitle">הגדרות</h3>
+    <section class="menu-section" aria-labelledby="menuViewTitle">
+      <h3 id="menuViewTitle">תצוגה</h3>
+      <div class="menu-grid">
+        <button type="button" id="btnMenuFit">התאם למסך</button>
+        <button type="button" id="btnMenuZoomIn">הגדל</button>
+        <button type="button" id="btnMenuZoomOut">הקטן</button>
+        <button type="button" id="btnTheme">ערכת נושא</button>
+        <button type="button" id="btnFullscreen">מסך מלא</button>
+        <button type="button" id="btnMenuSidePanel">לוח צד</button>
+        <button type="button" id="btnMenuPalette">רכיבים</button>
+        <button type="button" id="btnMenuLadder">סולם</button>
+        <button type="button" id="btnPlantToggle">תצוגת מכונה</button>
+        <button type="button" id="btnElemList">רשימת רכיבים</button>
+      </div>
+    </section>
+    <section class="menu-section" aria-labelledby="menuRunTitle">
+      <h3 id="menuRunTitle">הרצה</h3>
+      <div class="menu-grid">
+        <button type="button" id="btnMenuRun">הרצה</button>
+        <button type="button" id="btnMenuStep">צעד בודד</button>
+        <button type="button" id="btnSpeed">מהירות סריקה</button>
+        <button type="button" id="btnScanCycles">מחזורי סריקה</button>
+        <button type="button" id="btnResetCircuit">איפוס מעגל</button>
+        <button type="button" id="btnMute">השתק</button>
+        <button type="button" id="btnForces">אילוצים</button>
+        <button type="button" id="btnClearForces">נקה אילוצים</button>
+      </div>
+    </section>
+    <section class="menu-section" aria-labelledby="menuToolsTitle">
+      <h3 id="menuToolsTitle">כלים</h3>
+      <div class="menu-grid">
+        <button type="button" id="btnTiming">דיאגרמת תזמון</button>
+        <button type="button" id="btnXref">הפניות צולבות</button>
+        <button type="button" id="btnWatch">טבלת מעקב</button>
+        <button type="button" id="btnMenuSt">טקסט מובנה (ST)</button>
+        <button type="button" id="btnGates">שערים</button>
+        <button type="button" id="btnPlcWire">חיווט PLC</button>
+        <button type="button" id="btnErrors">שגיאות</button>
+      </div>
+    </section>
+    <section class="menu-section" aria-labelledby="menuLearnTitle">
+      <h3 id="menuLearnTitle">לימוד</h3>
+      <div class="menu-grid">
+        <button type="button" id="btnTutorial">מדריך היכרות</button>
+        <button type="button" id="btnGlossary">מילון</button>
+        <button type="button" id="btnSchool">בית ספר לקוד</button>
+        <button type="button" id="btnExam">תרגול מבחן</button>
+        <button type="button" id="btnWiring">חיווט</button>
+        <button type="button" id="btnLogic">טבלת אמת</button>
+        <button type="button" id="btnBool">בוליאני לסולם</button>
+        <button type="button" id="btnHelp">עזרה</button>
+      </div>
+    </section>
+    <section class="menu-section" aria-labelledby="menuAppTitle">
+      <h3 id="menuAppTitle">יישום</h3>
       <div class="menu-grid">
         <button type="button" id="btnExplainToggle">הסבר לפני הפעלה: פעיל</button>
-        <button type="button" id="btnThemeBw">שחור-לבן</button>
-        <button type="button" id="btnThemeColor">צבעוני</button>
-        <button type="button" id="btnThemeCrt">ירוק CRT</button>
-        <button type="button" id="btnThemeNeon">כחול ניאון</button>
+        <button type="button" id="btnLang">English</button>
+        <button type="button" id="btnInstall">התקן אפליקציה</button>
+        <button type="button" id="btnCheckUpdates">בדוק עדכונים</button>
+        <button type="button" id="btnAbout">אודות</button>
       </div>
     </section>
   </div>
@@ -2317,6 +2571,26 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
 <div class="modal-back" id="modalBack" hidden>
   <div class="modal" id="modal" role="dialog" aria-modal="true"></div>
 </div>
+<div id="newBack" hidden>
+  <div id="newDialog" role="dialog" aria-modal="true" aria-labelledby="newTitle">
+    <h3 id="newTitle">חדש</h3>
+    <p id="newBody">פעולה זו תנקה את המעגל הנוכחי</p>
+    <div class="new-actions">
+      <button type="button" class="primary" id="btnNewSave">שמור וחדש</button>
+      <button type="button" class="danger" id="btnNewDiscard">חדש בלי לשמור</button>
+      <button type="button" id="btnNewCancel">ביטול</button>
+    </div>
+  </div>
+</div>
+<div id="themeBack" hidden>
+  <div class="theme-dialog" id="themeDialog" role="dialog" aria-modal="true" aria-labelledby="themeTitle">
+    <div class="theme-head">
+      <h3 id="themeTitle">ערכת נושא</h3>
+      <button type="button" id="btnThemeClose" aria-label="סגור">✕</button>
+    </div>
+    <div class="theme-grid" id="themeGrid"></div>
+  </div>
+</div>
 <div class="modal-back" id="menuExplainBack" hidden>
   <div class="modal menu-explain" id="menuExplainModal" role="dialog" aria-modal="true" aria-labelledby="menuExplainTitle">
     <h2 id="menuExplainTitle"></h2>
@@ -2391,7 +2665,7 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
   /* Constants and helpers                                               */
   /* ------------------------------------------------------------------ */
   const STORAGE_KEY = "plco.design.v1";
-  const APP_VERSION = "v1.16.0";
+  const APP_VERSION = "v1.16.1";
   const HELP_HINT_KEY = "plco.helpHintSeen";
   const LIST_KEY = "plco.elemListOpen";
   const PALETTE_KEY = "plco.paletteOpen";
@@ -2418,8 +2692,11 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
     en: {
       title: "PLCO",
       langBtn: "עברית",
-      themeCrt: "CRT Green",
-      themeNeon: "Neon Blue",
+      themeBtn: "Theme",
+      themePicker: "Choose a theme",
+      themeSelected: "Selected",
+      themeCrt: "Retro Green CRT",
+      themeNeon: "Sci-Fi Neon Blue",
       themeColor: "Colorful",
       run: "Run", pause: "Pause", step: "Step",
       resetCircuit: "Reset Circuit",
@@ -2493,9 +2770,19 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
       updateNow: "Update now",
       upToDate: "Up to date ({v})",
       menuView: "View",
-      menuTools: "Simulation & Tools",
-      menuLearn: "Learn & Templates",
-      menuFile: "File & Share",
+      menuTools: "Tools",
+      menuLearn: "Learn",
+      menuFile: "File",
+      menuEdit: "Edit",
+      menuRun: "Run",
+      menuApp: "App",
+      newCircuit: "New",
+      newTitle: "New circuit",
+      newBody: "This will clear the current circuit",
+      newSave: "Save & New",
+      newDiscard: "New without saving",
+      about: "About",
+      scanCycles: "Scan cycles",
       dupLabel: "Duplicate label", missingLabel: "Jump target label is missing", badBit: "Bit address is out of range",
 
       close: "Close", source: "SOURCE", sink: "SINK", physNo: "Physical NO", physNc: "Physical NC",
@@ -2724,7 +3011,10 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
     he: {
       title: "PLCO",
       langBtn: "English",
-      themeCrt: "ירוק CRT",
+      themeBtn: "ערכת נושא",
+      themePicker: "בחירת ערכת נושא",
+      themeSelected: "נבחר",
+      themeCrt: "ירוק CRT רטרו",
       themeNeon: "כחול ניאון",
       themeColor: "צבעוני",
       run: "הרצה", pause: "השהיה", step: "צעד בודד",
@@ -2799,9 +3089,19 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
       updateNow: "עדכן עכשיו",
       upToDate: "מעודכן לגרסה האחרונה ({v})",
       menuView: "תצוגה",
-      menuTools: "סימולציה וכלים",
-      menuLearn: "לימוד ותבניות",
-      menuFile: "קובץ ושיתוף",
+      menuTools: "כלים",
+      menuLearn: "לימוד",
+      menuFile: "קובץ",
+      menuEdit: "עריכה",
+      menuRun: "הרצה",
+      menuApp: "יישום",
+      newCircuit: "חדש",
+      newTitle: "מעגל חדש",
+      newBody: "פעולה זו תנקה את המעגל הנוכחי",
+      newSave: "שמור וחדש",
+      newDiscard: "חדש בלי לשמור",
+      about: "אודות",
+      scanCycles: "מחזורי סריקה",
       dupLabel: "תווית כפולה", missingLabel: "חסרה תווית היעד של הקפיצה", badBit: "כתובת הסיבית מחוץ לטווח",
 
       source: "SOURCE", sink: "SINK", physNo: "התקן פתוח (NO)", physNc: "התקן סגור (NC)",
@@ -4967,6 +5267,7 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
     state.userZoomed = false;
     autosave();
     renderAll();
+    applyPaletteStartRule();
     clearHint();
     scheduleFit(true);
   }
@@ -4987,11 +5288,9 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
       $("appVersion").setAttribute("aria-label", t("checkUpdates"));
     }
     $("btnLang").textContent = t("langBtn");
-    $("btnTheme").textContent = themeLabel(THEME_NEXT[state.theme] || "color");
-    if ($("btnThemeBw")) $("btnThemeBw").textContent = t("themeBw");
-    if ($("btnThemeColor")) $("btnThemeColor").textContent = t("themeColor");
-    if ($("btnThemeCrt")) $("btnThemeCrt").textContent = t("themeCrt");
-    if ($("btnThemeNeon")) $("btnThemeNeon").textContent = t("themeNeon");
+    $("btnTheme").textContent = t("themeBtn");
+    if ($("btnThemeSettings")) $("btnThemeSettings").textContent = t("themeBtn");
+    if ($("themeBack") && $("themeBack").classList.contains("open")) renderThemePicker();
     $("btnRun").textContent = state.running ? t("pause") : t("run");
     $("btnRun").classList.toggle("is-paused", !state.running);
     $("btnRun").setAttribute("aria-pressed", state.running ? "true" : "false");
@@ -5031,8 +5330,23 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
       $("btnPalette").setAttribute("aria-expanded", state.paletteOpen ? "true" : "false");
       $("btnPalette").setAttribute("aria-label", t("paletteToggle"));
       $("btnPalette").title = t("paletteToggle");
-      $("btnPalette").textContent = "＋";
+      $("btnPalette").textContent = t("paletteToggle");
     }
+    if ($("btnNew")) $("btnNew").textContent = t("newCircuit");
+    if ($("btnNewMenu")) $("btnNewMenu").textContent = t("newCircuit");
+    if ($("btnMenuAddRung")) $("btnMenuAddRung").textContent = t("addRung");
+    if ($("btnMenuUndo")) $("btnMenuUndo").textContent = t("undo");
+    if ($("btnMenuRedo")) $("btnMenuRedo").textContent = t("redo");
+    if ($("btnMenuFit")) $("btnMenuFit").textContent = t("fit");
+    if ($("btnMenuZoomIn")) $("btnMenuZoomIn").textContent = t("zoomIn");
+    if ($("btnMenuZoomOut")) $("btnMenuZoomOut").textContent = t("zoomOut");
+    if ($("btnMenuPalette")) $("btnMenuPalette").textContent = t("paletteToggle");
+    if ($("btnMenuRun")) $("btnMenuRun").textContent = state.running ? t("pause") : t("run");
+    if ($("btnMenuStep")) $("btnMenuStep").textContent = t("step");
+    if ($("btnScanCycles")) $("btnScanCycles").textContent = t("scanCycles");
+    if ($("btnCheckUpdates")) $("btnCheckUpdates").textContent = t("checkUpdates");
+    if ($("btnAbout")) $("btnAbout").textContent = t("about");
+    if ($("btnElemList")) $("btnElemList").textContent = state.lang === "he" ? "רשימת רכיבים" : "Element list";
     if ($("btnPaletteToggle")) {
       $("btnPaletteToggle").textContent = t("paletteToggle");
       $("btnPaletteToggle").setAttribute("aria-label", t("paletteToggle"));
@@ -5160,7 +5474,8 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
     const on = isDesktopLayout();
     document.body.classList.toggle("desktop-layout", on);
     document.body.classList.toggle("desktop-side-collapsed", on && !!state.desktopSideCollapsed);
-    document.body.classList.toggle("desktop-palette-open", on && !!state.editMode && !!state.paletteOpen);
+    document.body.classList.toggle("desktop-palette-open", on && !!state.paletteOpen);
+    document.body.classList.toggle("palette-open", !!state.paletteOpen);
     if (!on) {
       document.body.classList.remove("desktop-palette-open");
       return;
@@ -6010,12 +6325,10 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
     node.style.color = OUTS.has(el.type) && el._hot ? color : "";
     let meta = "";
     if (TIMERS.has(el.type)) {
-      if (!el.tag || !tag) meta = t("missingTag");
-      else if (!(Number(tag.pre) > 0)) meta = t("missingPre");
+      if (!tag || !(Number(tag.pre) > 0)) meta = t("missingPre");
       else meta = formatAcc(tag) + " / " + formatPre(tag);
     } else if (el.type === "CTU" || el.type === "CTD" || el.type === "CTUD") {
-      if (!el.tag || !tag) meta = t("missingTag");
-      else if (!(Number(tag.pre) > 0)) meta = t("missingPre");
+      if (!tag || !(Number(tag.pre) > 0)) meta = t("missingPre");
       else meta = tag.acc + " / " + tag.pre;
     } else if (CMP.has(el.type)) {
       meta = (el.srcA || "?") + "=" + getNum(el.srcA) + " , " + (el.srcB || "?") + "=" + getNum(el.srcB) + " · " + (condTrue(el) ? t("true") : t("false"));
@@ -6204,8 +6517,15 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
     }
     scheduleFit(true);
   }
+  function circuitIsBlank() {
+    return state.rungs.length === 1 && !(state.rungs[0].elements && state.rungs[0].elements.length);
+  }
+  function applyPaletteStartRule() {
+    state.paletteOpen = circuitIsBlank();
+    renderPaletteChrome();
+    if (isDesktopLayout()) scheduleFit(true);
+  }
   function setPaletteOpen(open, persist) {
-    if (!state.editMode) open = false;
     state.paletteOpen = !!open;
     if (persist !== false) {
       try { localStorage.setItem(PALETTE_KEY, state.paletteOpen ? "1" : "0"); } catch (e) { /* ignore */ }
@@ -6216,22 +6536,19 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
   function renderPaletteChrome() {
     const panel = $("palettePanel");
     if (!panel) return;
-    if (!state.editMode) state.paletteOpen = false;
-    panel.classList.toggle("open", !!state.paletteOpen && !!state.editMode);
+    panel.hidden = false;
+    panel.classList.toggle("open", !!state.paletteOpen);
     panel.classList.toggle("collapsed", !state.paletteOpen);
-    panel.hidden = !state.editMode;
-    document.body.classList.toggle("desktop-palette-open", isDesktopLayout() && !!state.editMode && !!state.paletteOpen);
+    document.body.classList.toggle("palette-open", !!state.paletteOpen);
+    document.body.classList.toggle("desktop-palette-open", isDesktopLayout() && !!state.paletteOpen);
     if ($("btnPalette")) $("btnPalette").setAttribute("aria-expanded", state.paletteOpen ? "true" : "false");
     if ($("btnPaletteToggle")) $("btnPaletteToggle").setAttribute("aria-expanded", state.paletteOpen ? "true" : "false");
   }
   function setEditMode(on) {
     state.editMode = !!on;
     if (!state.editMode) {
-      state.paletteOpen = false;
       closeAddMenu();
       closeElemMenu();
-    } else if (isDesktopLayout()) {
-      state.paletteOpen = true;
     }
     applyChrome();
     renderPaletteChrome();
@@ -6239,6 +6556,12 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
     renderInspector();
     if (plcWireOpen) renderPlcWire();
     if (isDesktopLayout()) scheduleFit(true);
+  }
+  function promptEditMode(then) {
+    if (state.editMode) { then(); return; }
+    openModal("<h2>" + t("editModeFull") + "</h2><p>" + (state.lang === "he" ? "הוספת רכיב דורשת מצב עריכה." : "Adding a component needs Edit Mode.") + "</p><div class='modal-actions'><button type='button' id='modalCancel'>" + t("cancel") + "</button><button type='button' class='primary' id='modalOk'>" + t("editModeFull") + "</button></div>");
+    $("modalCancel").onclick = closeModal;
+    $("modalOk").onclick = () => { closeModal(); setEditMode(true); then(); };
   }
   function renderPalette() {
     hideTip();
@@ -6446,8 +6769,8 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
     const tag = tagByName(el.tag);
     const meta = node.querySelector(".meta");
     if (meta) {
-      if (TIMERS.has(el.type)) meta.textContent = (!el.tag || !tag) ? t("missingTag") : (!(Number(tag.pre) > 0) ? t("missingPre") : (formatAcc(tag) + " / " + formatPre(tag)));
-      else if (el.type === "CTU" || el.type === "CTD" || el.type === "CTUD") meta.textContent = (!el.tag || !tag) ? t("missingTag") : (!(Number(tag.pre) > 0) ? t("missingPre") : (tag.acc + " / " + tag.pre));
+      if (TIMERS.has(el.type)) meta.textContent = (!tag || !(Number(tag.pre) > 0)) ? t("missingPre") : (formatAcc(tag) + " / " + formatPre(tag));
+      else if (el.type === "CTU" || el.type === "CTD" || el.type === "CTUD") meta.textContent = (!tag || !(Number(tag.pre) > 0)) ? t("missingPre") : (tag.acc + " / " + tag.pre);
       else if (tag && tag.type === "BOOL") {
         const pill = meta.querySelector(".state-pill");
         if (pill) {
@@ -6994,15 +7317,50 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
     $("modalClose").onclick = closeModal;
   }
 
+  function downloadDesign() {
+    const blob = new Blob([JSON.stringify(snapshot(), null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = t("fileExport"); a.click();
+  }
+  function openNewDialog() {
+    closeAppMenu();
+    if ($("newTitle")) $("newTitle").textContent = t("newTitle");
+    if ($("newBody")) $("newBody").textContent = t("newBody");
+    if ($("btnNewSave")) $("btnNewSave").textContent = t("newSave");
+    if ($("btnNewDiscard")) $("btnNewDiscard").textContent = t("newDiscard");
+    if ($("btnNewCancel")) $("btnNewCancel").textContent = t("cancel");
+    $("newBack").hidden = false;
+    $("newBack").classList.add("open");
+  }
+  function closeNewDialog() {
+    if (!$("newBack")) return;
+    $("newBack").hidden = true;
+    $("newBack").classList.remove("open");
+  }
+  function startBlankCircuit() {
+    beginEdit();
+    state.running = false;
+    state.tags = [];
+    state.rungs = [makeRung([])];
+    state.forcesEnabled = false;
+    state.heldOutputs = {};
+    state.selected = null;
+    state.selectedRung = state.rungs[0].id;
+    state.hintTag = null;
+    state.scanCount = 0;
+    state.userZoomed = false;
+    state.editMode = true;
+    state.paletteOpen = true;
+    autosave();
+    renderAll();
+    scheduleFit(true);
+  }
   function openClear() {
     openModal("<h2>" + t("clearTitle") + "</h2><p>" + t("clearBody") + "</p><div class='modal-actions'><button type='button' id='modalCancel'>" + t("cancel") + "</button><button type='button' class='danger' id='modalOk'>" + t("confirm") + "</button></div>");
     $("modalCancel").onclick = closeModal;
     $("modalOk").onclick = () => {
-      beginEdit();
-      state.tags = []; state.rungs = [makeRung([])]; state.hintTag = null;
-      state.userZoomed = false;
-      autosave(); closeModal(); renderAll();
-      scheduleFit(true);
+      closeModal();
+      startBlankCircuit();
       showDeleteToast();
     };
   }
@@ -7013,7 +7371,7 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
   let drag = null;
   let tipSuppressed = false;
   function addInstruction(type) {
-    if (!state.editMode) return;
+    if (!state.editMode) { promptEditMode(() => addInstruction(type)); return; }
     beginEdit();
     if (!state.rungs.length) state.rungs.push(makeRung([]));
     const rung = state.rungs.find((r) => r.id === state.selectedRung) || state.rungs[state.rungs.length - 1];
@@ -10115,8 +10473,64 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
       he: ["מסך מלא", "מרחיב את PLCO על כל התצוגה כדי שהסולם והבקרות יהיו קריאים יותר בטאבלט. הקש שוב כדי לצאת ממסך מלא."]
     },
     btnTheme: {
-      en: ["Theme", "Switches the colors: Black & White, CRT Green, or Neon Blue. Pick the contrast that is easiest for you to read."],
-      he: ["ערכת נושא", "מחליפה צבעים: שחור-לבן, ירוק CRT או כחול ניאון. בחר את הניגודיות שהכי נוחה לקריאה."]
+      en: ["Theme", "Opens a picker with every theme: Black & White, Retro Green CRT, Sci-Fi Neon Blue, and Colorful. Each card shows a live preview, and the choice is saved."],
+      he: ["ערכת נושא", "פותחת בוחר עם כל ערכות הנושא: שחור-לבן, ירוק CRT רטרו, כחול ניאון וצבעוני. כל כרטיס מציג תצוגה חיה, והבחירה נשמרת."]
+    },
+    btnNew: {
+      en: ["New", "Starts a blank circuit. PLCO asks whether to save the current design first."],
+      he: ["חדש", "מתחיל מעגל ריק. PLCO שואל אם לשמור קודם את התכנון הנוכחי."]
+    },
+    btnNewMenu: {
+      en: ["New", "Starts a blank circuit. PLCO asks whether to save the current design first."],
+      he: ["חדש", "מתחיל מעגל ריק. PLCO שואל אם לשמור קודם את התכנון הנוכחי."]
+    },
+    btnMenuAddRung: {
+      en: ["Add rung", "Adds an empty rung. Edit Mode turns on if it is off."],
+      he: ["הוסף שלב", "מוסיף שלב ריק. מצב עריכה נדלק אם הוא כבוי."]
+    },
+    btnMenuUndo: {
+      en: ["Undo", "Reverses the last edit."],
+      he: ["בטל", "מבטל את העריכה האחרונה."]
+    },
+    btnMenuRedo: {
+      en: ["Redo", "Restores the edit that Undo reversed."],
+      he: ["בצע מחדש", "מחזיר את העריכה שבוטלה."]
+    },
+    btnMenuFit: {
+      en: ["Fit", "Scales the ladder so the whole circuit fits on the canvas."],
+      he: ["התאם למסך", "משנה את קנה המידה כך שכל המעגל נכנס לקנבס."]
+    },
+    btnMenuZoomIn: {
+      en: ["Zoom in", "Makes the ladder larger."],
+      he: ["הגדל", "מגדיל את הסולם."]
+    },
+    btnMenuZoomOut: {
+      en: ["Zoom out", "Makes the ladder smaller."],
+      he: ["הקטן", "מקטין את הסולם."]
+    },
+    btnMenuPalette: {
+      en: ["Components", "Shows or hides the components palette on the canvas edge."],
+      he: ["רכיבים", "מציג או מסתיר את לוח הרכיבים בקצה הקנבס."]
+    },
+    btnMenuRun: {
+      en: ["Run", "Starts or pauses the scan."],
+      he: ["הרצה", "מתחיל או משהה את הסריקה."]
+    },
+    btnMenuStep: {
+      en: ["Step", "Advances the scan by one cycle."],
+      he: ["צעד בודד", "מקדם את הסריקה במחזור אחד."]
+    },
+    btnScanCycles: {
+      en: ["Scan cycles", "Shows how many scan cycles have run and how long each scan takes."],
+      he: ["מחזורי סריקה", "מציג כמה מחזורי סריקה רצו וכמה זמן נמשך כל מחזור."]
+    },
+    btnCheckUpdates: {
+      en: ["Check for updates", "Looks for a newer PLCO version."],
+      he: ["בדוק עדכונים", "בודק אם יש גרסה חדשה של PLCO."]
+    },
+    btnAbout: {
+      en: ["About", "Shows the PLCO version and a short description."],
+      he: ["אודות", "מציג את גרסת PLCO ותיאור קצר."]
     },
     btnLang: {
       en: ["Language", "Switches the interface between Hebrew and English. The ladder itself stays left-to-right, as PLC drawings do."],
@@ -10302,12 +10716,10 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
     if ($("btnUpdateNow")) $("btnUpdateNow").onclick = () => { applyAppUpdate(); };
     if ($("btnUpdateDismiss")) $("btnUpdateDismiss").onclick = () => { $("updateToast").hidden = true; };
     $("btnLang").onclick = () => { state.lang = state.lang === "en" ? "he" : "en"; autosave(); renderAll(); };
-    $("btnTheme").onclick = () => { state.theme = THEME_NEXT[state.theme] || "bw"; autosave(); renderAll(); };
-    const pickTheme = (theme) => { state.theme = theme; autosave(); renderAll(); closeAppMenu(); };
-    if ($("btnThemeBw")) $("btnThemeBw").onclick = () => pickTheme("bw");
-    if ($("btnThemeColor")) $("btnThemeColor").onclick = () => pickTheme("color");
-    if ($("btnThemeCrt")) $("btnThemeCrt").onclick = () => pickTheme("crt");
-    if ($("btnThemeNeon")) $("btnThemeNeon").onclick = () => pickTheme("neon");
+    $("btnTheme").onclick = () => openThemePicker();
+    if ($("btnThemeSettings")) $("btnThemeSettings").onclick = () => openThemePicker();
+    if ($("btnThemeClose")) $("btnThemeClose").onclick = () => closeThemePicker();
+    if ($("themeBack")) $("themeBack").addEventListener("click", (ev) => { if (ev.target.id === "themeBack") closeThemePicker(); });
     $("btnRun").onclick = () => {
       if (state.running) {
         state.running = false;
@@ -10388,11 +10800,7 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
     $("btnGlossary").onclick = openGlossary;
     $("btnErrors").onclick = openErrors;
     $("btnSave").onclick = () => { autosave(); closeAppMenu(); showStatus(t("saved"), true); };
-    $("btnExport").onclick = () => {
-      const blob = new Blob([JSON.stringify(snapshot(), null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob); a.download = t("fileExport"); a.click();
-    };
+    $("btnExport").onclick = () => { downloadDesign(); };
     $("btnImport").onclick = () => $("fileImport").click();
     $("fileImport").onchange = (e) => {
       const f = e.target.files[0]; if (!f) return;
@@ -10407,6 +10815,29 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
     $("btnRedo").onclick = () => redoEdit();
     $("toastUndo").onclick = () => undoEdit();
     $("btnClear").onclick = openClear;
+    const openNew = () => openNewDialog();
+    if ($("btnNew")) $("btnNew").onclick = openNew;
+    if ($("btnNewMenu")) $("btnNewMenu").onclick = openNew;
+    if ($("btnNewCancel")) $("btnNewCancel").onclick = closeNewDialog;
+    if ($("btnNewDiscard")) $("btnNewDiscard").onclick = () => { closeNewDialog(); startBlankCircuit(); };
+    if ($("btnNewSave")) $("btnNewSave").onclick = () => { downloadDesign(); closeNewDialog(); startBlankCircuit(); };
+    if ($("newBack")) $("newBack").addEventListener("click", (ev) => { if (ev.target.id === "newBack") closeNewDialog(); });
+    if ($("btnMenuAddRung")) $("btnMenuAddRung").onclick = () => { closeAppMenu(); promptEditMode(() => { beginEdit(); state.rungs.push(makeRung([])); autosave(); renderAll(); }); };
+    if ($("btnMenuUndo")) $("btnMenuUndo").onclick = () => { closeAppMenu(); undoEdit(); };
+    if ($("btnMenuRedo")) $("btnMenuRedo").onclick = () => { closeAppMenu(); redoEdit(); };
+    if ($("btnMenuFit")) $("btnMenuFit").onclick = () => { closeAppMenu(); hideTip(); state.userZoomed = false; scheduleFit(true); };
+    if ($("btnMenuZoomIn")) $("btnMenuZoomIn").onclick = () => { closeAppMenu(); hideTip(); markManualZoom(); zoomAt(window.innerWidth / 2, window.innerHeight / 2, state.zoom * 1.15); };
+    if ($("btnMenuZoomOut")) $("btnMenuZoomOut").onclick = () => { closeAppMenu(); hideTip(); markManualZoom(); zoomAt(window.innerWidth / 2, window.innerHeight / 2, state.zoom / 1.15); };
+    if ($("btnMenuPalette")) $("btnMenuPalette").onclick = () => { closeAppMenu(); setPaletteOpen(!state.paletteOpen); };
+    if ($("btnMenuRun")) $("btnMenuRun").onclick = () => { closeAppMenu(); $("btnRun").click(); };
+    if ($("btnMenuStep")) $("btnMenuStep").onclick = () => { closeAppMenu(); $("btnStep").click(); };
+    if ($("btnScanCycles")) $("btnScanCycles").onclick = () => { closeAppMenu(); showScanHelp(window.innerWidth / 2, 80); };
+    if ($("btnCheckUpdates")) $("btnCheckUpdates").onclick = () => { closeAppMenu(); checkForUpdates(); };
+    if ($("btnAbout")) $("btnAbout").onclick = () => {
+      closeAppMenu();
+      openModal("<h2>" + t("about") + "</h2><p>PLCO " + APP_VERSION + "</p><p>" + (state.lang === "he" ? "עורך ומדמה סולם PLC, בעברית ובאנגלית, גם בלי רשת." : "A bilingual PLC ladder editor and simulator that also works offline.") + "</p><div class='modal-actions'><button type='button' id='modalClose'>" + t("close") + "</button></div>");
+      $("modalClose").onclick = closeModal;
+    };
     $("btnWiring").onclick = () => openStudy("wiring");
     $("btnLogic").onclick = () => openStudy("logic");
     $("btnBool").onclick = () => openStudy("bool");
@@ -10591,7 +11022,7 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
 
     window.addEventListener("keydown", (ev) => {
       if (isTypingTarget(ev.target)) {
-        if (ev.key === "Escape") { closeMenuExplain(); closeModal(); closeAddMenu(); closeElemMenu(); closeStudy(); hideTip(); }
+        if (ev.key === "Escape") { closeThemePicker(); closeMenuExplain(); closeModal(); closeAddMenu(); closeElemMenu(); closeStudy(); hideTip(); }
         return;
       }
       if (ev.key === "+" || ev.key === "=" || ev.code === "NumpadAdd") { ev.preventDefault(); markManualZoom(); zoomAt(innerWidth / 2, innerHeight / 2, state.zoom * 1.15); }
@@ -10613,7 +11044,7 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
         state.runAnyway = false;
         if (guardRun("step")) startRunOrStep("step");
       }
-      if (ev.key === "Escape") { cancelDrag(); closeMenuExplain(); closeModal(); closeAddMenu(); closeElemMenu(); closeStudy(); closeVarMenu(); hideTip(); if (state.timingOpen) { state.timingOpen = false; renderTimingChrome(); } }
+      if (ev.key === "Escape") { cancelDrag(); closeNewDialog(); closeThemePicker(); closeMenuExplain(); closeModal(); closeAddMenu(); closeElemMenu(); closeStudy(); closeVarMenu(); hideTip(); if (state.timingOpen) { state.timingOpen = false; renderTimingChrome(); } }
       if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "z" && !ev.shiftKey) { ev.preventDefault(); undoEdit(); return; }
       if ((ev.ctrlKey || ev.metaKey) && (ev.key.toLowerCase() === "y" || (ev.key.toLowerCase() === "z" && ev.shiftKey))) { ev.preventDefault(); redoEdit(); return; }
       if ((ev.key === "Delete" || ev.key === "Backspace") && state.selected) {
@@ -10629,7 +11060,7 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
   /* v1.14 education, layout, PWA, and study tools                       */
   /* ------------------------------------------------------------------ */
   const TUTORIAL_KEY = "plco.tutorialDone";
-  const THEME_NEXT = { bw: "color", color: "crt", crt: "neon", neon: "bw" };
+  const THEME_IDS = ["bw", "crt", "neon", "color"];
   const THEME_COLOR = { bw: "#000000", color: "#12161c", crt: "#070907", neon: "#000000" };
   let deferredPrompt = null;
   let varMenuTag = null;
@@ -10651,6 +11082,57 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
     if (theme === "neon") return t("themeNeon");
     return t("themeCrt");
   }
+  function applyTheme(theme) {
+    if (!THEME_IDS.includes(theme)) return;
+    state.theme = theme;
+    autosave();
+    renderAll();
+    if ($("themeBack") && $("themeBack").classList.contains("open")) renderThemePicker();
+  }
+  function renderThemePicker() {
+    const grid = $("themeGrid");
+    if (!grid) return;
+    if ($("themeTitle")) $("themeTitle").textContent = t("themePicker");
+    if ($("btnThemeClose")) {
+      $("btnThemeClose").setAttribute("aria-label", t("close"));
+      $("btnThemeClose").title = t("close");
+    }
+    grid.innerHTML = "";
+    THEME_IDS.forEach((id) => {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "theme-card" + (state.theme === id ? " selected" : "");
+      card.dataset.themePick = id;
+      card.setAttribute("aria-pressed", state.theme === id ? "true" : "false");
+      const name = document.createElement("span");
+      name.className = "theme-card-name";
+      name.textContent = themeLabel(id);
+      const swatch = document.createElement("span");
+      swatch.className = "theme-swatch";
+      swatch.dataset.preview = id;
+      swatch.setAttribute("aria-hidden", "true");
+      swatch.innerHTML = "<span class='theme-mini-rail'></span><span class='theme-mini-wire'></span><span class='theme-mini-contact'>] [</span><span class='theme-mini-wire'></span><span class='theme-mini-coil'>( )</span><span class='theme-mini-wire'></span><span class='theme-mini-rail'></span>";
+      const mark = document.createElement("span");
+      mark.className = "theme-card-mark";
+      mark.textContent = state.theme === id ? t("themeSelected") : "";
+      card.appendChild(name);
+      card.appendChild(swatch);
+      card.appendChild(mark);
+      card.onclick = () => applyTheme(id);
+      grid.appendChild(card);
+    });
+  }
+  function openThemePicker() {
+    closeAppMenu();
+    renderThemePicker();
+    $("themeBack").hidden = false;
+    $("themeBack").classList.add("open");
+  }
+  function closeThemePicker() {
+    if (!$("themeBack")) return;
+    $("themeBack").hidden = true;
+    $("themeBack").classList.remove("open");
+  }
   function isStandalone() {
     return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
   }
@@ -10664,7 +11146,7 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
   const loadSnapshotBase = loadSnapshot;
   loadSnapshot = function (data, keepUi) {
     loadSnapshotBase(data, keepUi);
-    if (!keepUi && data && (data.theme === "bw" || data.theme === "color")) state.theme = data.theme;
+    if (!keepUi && data && THEME_IDS.includes(data.theme)) state.theme = data.theme;
   };
   const loadTemplateBase = loadTemplate;
   loadTemplate = function (id) {
@@ -10677,7 +11159,8 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
     applyChromeBase();
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute("content", THEME_COLOR[state.theme] || "#000000");
-    if ($("btnTheme")) $("btnTheme").textContent = themeLabel(THEME_NEXT[state.theme] || "color");
+    if ($("btnTheme")) $("btnTheme").textContent = t("themeBtn");
+    if ($("btnThemeSettings")) $("btnThemeSettings").textContent = t("themeBtn");
     if ($("btnExplain")) $("btnExplain").textContent = t("explanations");
     if ($("btnDrawer")) $("btnDrawer").textContent = t("variables");
     if ($("btnSideVars")) $("btnSideVars").textContent = t("variables");
@@ -10712,6 +11195,10 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
     if ($("menuToolsTitle")) $("menuToolsTitle").textContent = t("menuTools");
     if ($("menuLearnTitle")) $("menuLearnTitle").textContent = t("menuLearn");
     if ($("menuFileTitle")) $("menuFileTitle").textContent = t("menuFile");
+    if ($("menuEditTitle")) $("menuEditTitle").textContent = t("menuEdit");
+    if ($("menuRunTitle")) $("menuRunTitle").textContent = t("menuRun");
+    if ($("menuAppTitle")) $("menuAppTitle").textContent = t("menuApp");
+    if ($("menuSettingsTitle")) $("menuSettingsTitle").textContent = t("menuApp");
     if (typeof updateExplainToggle === "function") updateExplainToggle();
     if ($("explainTitle")) $("explainTitle").textContent = t("explanations");
     if ($("timingTitle")) $("timingTitle").textContent = t("timing");
@@ -12965,7 +13452,7 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
     },
     diagnose,
     setLang(lang) { state.lang = lang; renderAll(); },
-    setTheme(theme) { state.theme = theme; renderAll(); },
+    setTheme(theme) { applyTheme(theme); },
     snapshot,
     parseBool,
     printAst,
@@ -13043,7 +13530,7 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
     } catch (e) {
       state.elemListOpen = window.innerWidth >= 1440;
     }
-    state.paletteOpen = false;
+    state.paletteOpen = circuitIsBlank();
     state.plantOpen = false;
     try { state.desktopSideCollapsed = localStorage.getItem(DESK_SIDE_KEY) === "1"; } catch (e) { state.desktopSideCollapsed = false; }
     renderPaletteChrome();

@@ -42,10 +42,11 @@ async function elemCenter(page, needle) {
   await page.setViewport({ width: 1024, height: 768 });
   await boot(page);
 
-  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.16.0", "version");
+  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.16.1", "version");
   assert(await page.evaluate(() => window.PLC.state.editMode === false), "edit mode defaults off");
   assert(await page.$eval("#btnEditMode", (el) => el.textContent.trim()) === "עריכה", "Hebrew edit label");
-  assert(await page.$eval("#btnPalette", (el) => getComputedStyle(el).display === "none"), "palette button hidden while edit is off");
+  assert(await page.$eval("#btnPalette", (el) => getComputedStyle(el).display !== "none"), "palette tab stays available while edit is off");
+  assert(await page.$eval("#palettePanel", (el) => !el.classList.contains("open")), "palette starts hidden on a non-empty circuit");
   assert(await page.$eval("#btnAddRung", (el) => getComputedStyle(el).display === "none"), "add rung hidden while edit is off");
 
   await page.evaluate(() => window.PLC.loadTemplate(2));
@@ -127,7 +128,9 @@ async function elemCenter(page, needle) {
   assert(await page.$eval("#editBadge", (el) => !el.hidden), "edit badge is visible");
   const desktopEdit = await page.evaluate(() => document.body.classList.contains("desktop-layout"));
   if (desktopEdit) {
-    assert(await page.$eval("#btnPaletteToggle", (el) => el.getBoundingClientRect().width > 0), "desktop palette header appears in edit mode");
+    await page.click("#btnPalette");
+    await new Promise((r) => setTimeout(r, 80));
+    assert(await page.$eval("#btnPaletteToggle", (el) => el.getBoundingClientRect().width > 0), "desktop palette header appears when the palette is open");
     assert(await page.$eval("#btnPaletteAddRung", (el) => el.getBoundingClientRect().width > 0), "desktop add rung appears in the palette");
     await page.click("#btnPaletteAddRung");
   } else {

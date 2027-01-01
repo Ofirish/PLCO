@@ -57,7 +57,7 @@ function headerCheck(expectedEn) {
   page.on("pageerror", (e) => errors.push(String(e)));
 
   await boot(page);
-  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.16.0", "version");
+  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.16.1", "version");
   await page.evaluate(() => {
     window.PLC.setLang("he");
     window.PLC.setTheme("bw");
@@ -79,6 +79,10 @@ function headerCheck(expectedEn) {
 
   await page.evaluate(() => window.PLC.setEditMode(true));
   await new Promise((r) => setTimeout(r, 180));
+  if (!(await page.evaluate(() => document.getElementById("palettePanel").classList.contains("open")))) {
+    await page.click("#btnPalette");
+    await new Promise((r) => setTimeout(r, 80));
+  }
 
   const tabs = ["contacts", "oneshot", "timers", "counters", "compare", "math", "program", "advanced"];
   for (const tab of tabs) {

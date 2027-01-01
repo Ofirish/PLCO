@@ -133,7 +133,7 @@ async function dragNo(page, target) {
   page.on("pageerror", (e) => errors.push(String(e)));
 
   await boot(page, { w: 1366, h: 768 });
-  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.16.0", "version");
+  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.16.1", "version");
   await page.evaluate(() => {
     window.PLC.setLang("he");
     window.PLC.setTheme("bw");
@@ -161,6 +161,10 @@ async function dragNo(page, target) {
 
   await page.evaluate(() => window.PLC.setEditMode(true));
   await new Promise((r) => setTimeout(r, 200));
+  if (!(await page.evaluate(() => document.getElementById("palettePanel").classList.contains("open")))) {
+    await page.click("#btnPalette");
+    await new Promise((r) => setTimeout(r, 80));
+  }
   await page.evaluate(() => {
     const tab = [...document.querySelectorAll("#paletteTabs button")].find((b) => /טיימרים|Timers/.test(b.textContent));
     if (tab) tab.click();
@@ -231,6 +235,10 @@ async function dragNo(page, target) {
         window.PLC.setEditMode(true);
       });
       await new Promise((r) => setTimeout(r, 160));
+      if (!(await page.evaluate(() => document.getElementById("palettePanel").classList.contains("open")))) {
+        await page.click("#btnPalette");
+        await new Promise((r) => setTimeout(r, 80));
+      }
       const result = await dragNo(page, target);
       assert(result.indicator, tag + " shows an insertion indicator while dragging to " + target.kind);
       assert(result.after.count === result.before + 1, tag + " drop on " + target.kind + " adds one element, before " + result.before + " after " + result.after.count + " " + result.after.types);
@@ -245,6 +253,10 @@ async function dragNo(page, target) {
     window.PLC.setEditMode(true);
   });
   await new Promise((r) => setTimeout(r, 220));
+  if (!(await page.evaluate(() => document.getElementById("palettePanel").classList.contains("open")))) {
+    await page.click("#btnPalette");
+    await new Promise((r) => setTimeout(r, 80));
+  }
   const rung2 = await dragNo(page, { rung: 1, kind: "middle" });
   assert(rung2.after.count === rung2.before + 1, "drop onto rung 2 adds the element, before " + rung2.before + " after " + rung2.after.count);
 

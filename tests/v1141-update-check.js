@@ -47,7 +47,7 @@ async function waitToast(page, needle) {
     };
   });
   assert(badge.tag === "BUTTON" && badge.type === "button", "version badge is a button " + JSON.stringify(badge));
-  assert(badge.text === "v1.16.0", "badge shows v1.16.0");
+  assert(badge.text === "v1.16.1", "badge shows v1.16.1");
   assert(badge.label === "בדוק עדכונים" && badge.title === "בדוק עדכונים", "Hebrew update label");
 
   const checkingHe = await page.evaluate(() => {
@@ -66,7 +66,7 @@ async function waitToast(page, needle) {
     return document.getElementById("updateToastText").textContent;
   });
   assert(checkingEn.includes("Checking for updates"), "English checking status, got " + checkingEn);
-  await waitToast(page, "Up to date (v1.16.0)");
+  await waitToast(page, "Up to date (v1.16.1)");
 
   await page.evaluate(() => {
     const orig = window.fetch.bind(window);
@@ -107,7 +107,7 @@ async function waitToast(page, needle) {
   await waitToast(page, "Offline — cannot check for updates");
 
   const sw = require("fs").readFileSync(require("path").join(__dirname, "..", "sw.js"), "utf8");
-  assert(sw.includes('plco-v1.16.0') && sw.includes("SKIP_WAITING"), "service worker version and skip waiting");
+  assert(sw.includes('plco-v1.16.1') && sw.includes("SKIP_WAITING"), "service worker version and skip waiting");
 
   if (errors.length) throw new Error(errors.join("\n"));
   console.log("V1141_OK");

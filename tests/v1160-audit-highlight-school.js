@@ -39,7 +39,7 @@ async function boot(page, spec) {
   page.on("pageerror", (e) => errors.push(String(e)));
 
   await boot(page, { w: 1366, h: 768 });
-  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.16.0", "version");
+  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.16.1", "version");
   await page.evaluate(() => {
     window.PLC.setLang("he");
     window.PLC.setTheme("bw");

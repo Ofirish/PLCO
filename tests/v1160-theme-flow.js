@@ -60,10 +60,10 @@ function flowAnimations() {
       theme: document.documentElement.dataset.theme,
       input: input ? getComputedStyle(input).borderTopColor : "",
       output: output ? getComputedStyle(output).borderTopColor : "",
-      settings: !!document.getElementById("btnThemeColor")
+      settings: !!document.getElementById("btnTheme")
     };
   });
-  assert(theme.theme === "color" && theme.settings, "Colorful theme is active and listed in settings");
+  assert(theme.theme === "color" && theme.settings, "Colorful theme is active and Theme is listed in the menu");
   assert(theme.input !== theme.output, "Colorful theme gives inputs and outputs different colours: " + JSON.stringify(theme));
 
   const paused = await page.evaluate(flowAnimations);

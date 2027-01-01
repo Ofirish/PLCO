@@ -43,7 +43,7 @@ async function shownTags(page) {
   page.on("pageerror", (e) => errors.push(String(e)));
 
   await boot(page, { w: 1366, h: 768 });
-  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.16.0", "version");
+  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.16.1", "version");
   await page.evaluate(() => {
     window.PLC.setLang("he");
     window.PLC.setTheme("bw");
@@ -246,11 +246,17 @@ async function shownTags(page) {
   const shotPanel = await page.evaluate(() => ({
     tags: [...document.querySelectorAll("#varsList .tag-card")].map((c) => c.dataset.tag).filter(Boolean),
     untagged: [...document.querySelectorAll("#varsList .tag-card.untagged")].map((c) => c.innerText),
-    ctu: [...document.querySelectorAll("#world .elem")].map((n) => n.innerText).find((t) => t.includes("CTU")) || ""
+    ctu: [...document.querySelectorAll("#world .elem")].map((n) => n.innerText).find((t) => t.includes("CTU")) || "",
+    ctuTag: ([...document.querySelectorAll("#world .elem")].find((n) => n.innerText.includes("CTU")) || {}).querySelector?.(".tag")?.textContent || "",
+    ctuMeta: ([...document.querySelectorAll("#world .elem")].find((n) => n.innerText.includes("CTU")) || {}).querySelector?.(".meta")?.textContent || ""
   }));
   ["Start", "Stop", "Motor"].forEach((name) => assert(shotPanel.tags.includes(name), "screenshot circuit panel shows " + name));
   assert(shotPanel.untagged.some((t) => /CTU/.test(t) && /חסר תג/.test(t)), "untagged CTU appears in the side panel: " + shotPanel.untagged.join(" | "));
   assert(/חסר תג/.test(shotPanel.ctu), "untagged CTU canvas placeholder: " + shotPanel.ctu);
+  const plain = (text) => String(text || "").replace(/[\u2066\u2067\u2068\u2069\u200E\u200F\u202A-\u202E]/g, "");
+  assert(plain(shotPanel.ctuTag) === "חסר תג", "untagged CTU tag line shows missing tag once: " + shotPanel.ctuTag);
+  assert(plain(shotPanel.ctuMeta) === "חסר PRE", "untagged CTU meta shows PRE state: " + shotPanel.ctuMeta);
+  assert((shotPanel.ctu.match(/חסר תג/g) || []).length === 1, "untagged CTU shows missing tag only once: " + shotPanel.ctu);
   await page.screenshot({ path: ART + "/plco_v11512_untagged_panel_1366x768_he_bw.png" });
 
   await page.click("#btnRun");
