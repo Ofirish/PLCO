@@ -39,7 +39,7 @@ function rgb(value) {
     window.PLC.setTheme("bw");
     window.PLC.loadTemplate(2);
   });
-  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.15.8", "version");
+  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.15.9", "version");
 
   await page.evaluate(() => window.PLC.setEditMode(true));
   await new Promise((r) => setTimeout(r, 120));
@@ -110,6 +110,7 @@ function rgb(value) {
 
   const chip = await page.evaluate(() => {
     document.getElementById("timingClose").click();
+    const desktop = document.body.classList.contains("desktop-layout");
     const chip = document.getElementById("installChip");
     chip.hidden = false;
     const cr = chip.getBoundingClientRect();
@@ -117,15 +118,32 @@ function rgb(value) {
     const overlap = !(cr.right < insert.left || cr.left > insert.right || cr.bottom < insert.top || cr.top > insert.bottom);
     const menuZ = Number(getComputedStyle(document.getElementById("appMenu")).zIndex);
     const chipZ = Number(getComputedStyle(chip).zIndex);
-    return { overlap, chipZ, menuZ, cx: cr.left + cr.width / 2, mid: window.innerWidth / 2 };
+    const menuInstall = document.getElementById("btnInstall");
+    return {
+      desktop,
+      overlap,
+      chipZ,
+      menuZ,
+      chipDisplay: getComputedStyle(chip).display,
+      menuInstall: !!(menuInstall && menuInstall.textContent.trim()),
+      cx: cr.left + cr.width / 2,
+      mid: window.innerWidth / 2
+    };
   });
-  assert(!chip.overlap, "install chip does not overlap the insert-rung button");
-  assert(chip.chipZ < chip.menuZ, "install chip sits below the menu");
-  assert(Math.abs(chip.cx - chip.mid) < 80, "install chip is centered");
+  if (chip.desktop) {
+    assert(chip.chipDisplay === "none", "desktop install chip stays off the canvas");
+    assert(chip.menuInstall, "desktop install stays in the menu");
+  } else {
+    assert(!chip.overlap, "install chip does not overlap the insert-rung button");
+    assert(chip.chipZ < chip.menuZ, "install chip sits below the menu");
+    assert(Math.abs(chip.cx - chip.mid) < 80, "install chip is centered");
+  }
   await page.click("#btnMenu");
   await new Promise((r) => setTimeout(r, 150));
-  assert(await page.$eval("#installChip", (el) => el.hidden), "install chip hides while the menu is open");
+  if (!chip.desktop) assert(await page.$eval("#installChip", (el) => el.hidden), "install chip hides while the menu is open");
   await page.evaluate(() => { document.getElementById("installChip").hidden = true; });
+  await page.keyboard.press("Escape");
+  await page.evaluate(() => { const menu = document.getElementById("appMenu"); menu.hidden = true; menu.classList.remove("open"); });
   await page.screenshot({ path: ART + "/plco_v1143_menu_1024x768.png" });
 
   if (errors.length) throw new Error(errors.join("\n"));

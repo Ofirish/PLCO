@@ -1648,19 +1648,13 @@ body.desktop-layout .vars-toolbar input, body.desktop-layout .vars-toolbar selec
   font-size: 13px;
 }
 body.desktop-layout { --desk-palette: 236px; }
-body.desktop-layout .fab-add {
-  position: absolute;
-  inset-inline-start: 12px;
-  inset-inline-end: auto;
-  bottom: 12px;
-  left: auto;
-  right: auto;
+body.desktop-layout .fab-add,
+body.desktop-layout #btnAddRung,
+body.desktop-layout .install-chip {
+  display: none !important;
 }
-body.desktop-layout.edit-mode #btnPalette,
-body.desktop-layout.edit-mode #btnAddRung,
-body.desktop-layout.edit-mode #btnDeskPalette,
-body.desktop-layout.edit-mode #btnDeskAddRung,
-body.desktop-layout.edit-mode #btnPaletteAddRung {
+body.desktop-layout.edit-mode #btnPaletteAddRung,
+body.desktop-layout.edit-mode #btnPaletteToggle {
   width: auto;
   min-width: 88px;
   height: 36px;
@@ -1670,17 +1664,7 @@ body.desktop-layout.edit-mode #btnPaletteAddRung {
   font-size: 13px;
   white-space: nowrap;
 }
-.desk-edit-tools { display: none; }
-body.desktop-layout.edit-mode .desk-edit-tools {
-  display: flex;
-  position: absolute;
-  z-index: 8;
-  top: 8px;
-  inset-inline-end: 8px;
-  gap: 6px;
-  flex-wrap: wrap;
-  max-width: calc(100% - 16px);
-}
+.desk-edit-tools { display: none !important; }
 body.desktop-layout.edit-mode #editBadge { inset-inline-end: auto; inset-inline-start: 50%; transform: translateX(-50%); }
 body.desktop-layout.edit-mode .palette,
 body.desktop-layout.edit-mode .palette.open,
@@ -1713,8 +1697,16 @@ body.desktop-layout #btnFit {
   border-radius: 8px;
   padding: 0 8px;
 }
-body.desktop-layout.edit-mode .palette:not(.open) { display: none; }
+body.desktop-layout.edit-mode .palette:not(.open) {
+  display: flex;
+  width: auto;
+  min-width: 0;
+}
+body.desktop-layout.edit-mode .palette:not(.open) .palette-tabs,
+body.desktop-layout.edit-mode .palette:not(.open) .palette-items,
+body.desktop-layout.edit-mode .palette:not(.open) .palette-actions { display: none; }
 body.desktop-layout.edit-mode.desktop-palette-open .workspace { margin-left: var(--desk-palette); }
+body.desktop-layout.edit-mode:not(.desktop-palette-open) .workspace { margin-left: 96px; }
 body.desktop-layout .palette-head,
 body.desktop-layout .palette-actions { display: flex; }
 .palette-head, .palette-actions { display: none; }
@@ -1731,7 +1723,8 @@ body.desktop-layout.edit-mode .palette-actions {
   border-bottom: 0;
   border-top: 1px solid var(--line-dim);
 }
-body.desktop-layout.edit-mode .palette-head strong { font-size: 14px; }
+body.desktop-layout.edit-mode .palette-head { padding: 8px; }
+body.desktop-layout.edit-mode #btnPaletteToggle { width: 100%; font-weight: 800; }
 #btnSideRestore[hidden], .side-restore-tab[hidden] { display: none !important; }
 .side-restore-tab { display: none; }
 body.desktop-layout.desktop-side-collapsed .side-restore-tab:not([hidden]) {
@@ -1768,7 +1761,7 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
 <div class="app">
   <header class="app-header">
     <h1 id="appTitle">PLCO</h1>
-    <button type="button" class="app-version" id="appVersion" title="בדוק עדכונים" aria-label="בדוק עדכונים">v1.15.8</button>
+    <button type="button" class="app-version" id="appVersion" title="בדוק עדכונים" aria-label="בדוק עדכונים">v1.15.9</button>
     <div class="header-actions" id="headerActions">
       <button type="button" id="btnRun" class="run-btn primary">Run</button>
       <button type="button" id="btnStep">Step</button>
@@ -1853,7 +1846,7 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
   </div>
   <div class="status-banner" id="statusBanner" role="status"></div>
   <div class="palette" id="palettePanel">
-    <div class="palette-head"><strong id="paletteTitle">רכיבים</strong></div>
+    <div class="palette-head"><button type="button" id="btnPaletteToggle" aria-expanded="false">רכיבים</button></div>
     <div class="palette-tabs" id="paletteTabs"></div>
     <div class="palette-items" id="paletteItems"></div>
     <div class="palette-actions">
@@ -1878,10 +1871,6 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
         </div>
         <div class="world" id="world"></div>
         <div id="editBadge" hidden>מצב עריכה</div>
-        <div class="desk-edit-tools" id="deskEditTools" hidden>
-          <button type="button" id="btnDeskPalette">רכיבים</button>
-          <button type="button" id="btnDeskAddRung">+ הוסף שלב</button>
-        </div>
         <button type="button" class="fab-add" id="btnPalette" aria-label="Components" title="Components">＋</button>
         <div class="canvas-fabs">
           <button type="button" id="btnZoomIn" aria-label="Zoom in">+</button>
@@ -2060,7 +2049,7 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
   /* Constants and helpers                                               */
   /* ------------------------------------------------------------------ */
   const STORAGE_KEY = "plco.design.v1";
-  const APP_VERSION = "v1.15.8";
+  const APP_VERSION = "v1.15.9";
   const HELP_HINT_KEY = "plco.helpHintSeen";
   const LIST_KEY = "plco.elemListOpen";
   const PALETTE_KEY = "plco.paletteOpen";
@@ -4568,16 +4557,14 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
       $("btnPalette").setAttribute("aria-expanded", state.paletteOpen ? "true" : "false");
       $("btnPalette").setAttribute("aria-label", t("paletteToggle"));
       $("btnPalette").title = t("paletteToggle");
-      $("btnPalette").textContent = isDesktopLayout() ? t("paletteToggle") : "＋";
+      $("btnPalette").textContent = "＋";
     }
-    if ($("btnDeskPalette")) {
-      $("btnDeskPalette").textContent = t("paletteToggle");
-      $("btnDeskPalette").setAttribute("aria-label", t("paletteToggle"));
-      $("btnDeskPalette").title = t("paletteToggle");
-      $("btnDeskPalette").setAttribute("aria-expanded", state.paletteOpen ? "true" : "false");
+    if ($("btnPaletteToggle")) {
+      $("btnPaletteToggle").textContent = t("paletteToggle");
+      $("btnPaletteToggle").setAttribute("aria-label", t("paletteToggle"));
+      $("btnPaletteToggle").title = t("paletteToggle");
+      $("btnPaletteToggle").setAttribute("aria-expanded", state.paletteOpen ? "true" : "false");
     }
-    if ($("deskEditTools")) $("deskEditTools").hidden = !(isDesktopLayout() && state.editMode);
-    if ($("paletteTitle")) $("paletteTitle").textContent = t("paletteToggle");
     if ($("btnSideRestore")) {
       $("btnSideRestore").hidden = !(isDesktopLayout() && state.desktopSideCollapsed);
       $("btnSideRestore").textContent = t("showPanel");
@@ -4631,12 +4618,7 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
     $("btnFit").setAttribute("aria-label", t("fit"));
     $("btnAddRung").setAttribute("aria-label", t("addRung"));
     $("btnAddRung").title = t("addRung");
-    $("btnAddRung").textContent = isDesktopLayout() ? t("addRung") : "+";
-    if ($("btnDeskAddRung")) {
-      $("btnDeskAddRung").textContent = t("addRung");
-      $("btnDeskAddRung").setAttribute("aria-label", t("addRung"));
-      $("btnDeskAddRung").title = t("addRung");
-    }
+    $("btnAddRung").textContent = "+";
     if ($("btnPaletteAddRung")) {
       $("btnPaletteAddRung").textContent = t("addRung");
       $("btnPaletteAddRung").setAttribute("aria-label", t("addRung"));
@@ -5299,8 +5281,7 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
     panel.hidden = !state.editMode;
     document.body.classList.toggle("desktop-palette-open", isDesktopLayout() && !!state.editMode && !!state.paletteOpen);
     if ($("btnPalette")) $("btnPalette").setAttribute("aria-expanded", state.paletteOpen ? "true" : "false");
-    if ($("btnDeskPalette")) $("btnDeskPalette").setAttribute("aria-expanded", state.paletteOpen ? "true" : "false");
-    if ($("deskEditTools")) $("deskEditTools").hidden = !(isDesktopLayout() && state.editMode);
+    if ($("btnPaletteToggle")) $("btnPaletteToggle").setAttribute("aria-expanded", state.paletteOpen ? "true" : "false");
   }
   function setEditMode(on) {
     state.editMode = !!on;
@@ -9216,7 +9197,7 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
     $("btnElemList").onclick = () => { setElemListOpen(!state.elemListOpen); closeAppMenu(); };
     if ($("btnElemListClose")) $("btnElemListClose").onclick = () => setElemListOpen(false);
     $("btnPalette").onclick = () => setPaletteOpen(!state.paletteOpen);
-    if ($("btnDeskPalette")) $("btnDeskPalette").onclick = () => setPaletteOpen(!state.paletteOpen);
+    if ($("btnPaletteToggle")) $("btnPaletteToggle").onclick = () => setPaletteOpen(!state.paletteOpen);
     $("btnGlossary").onclick = openGlossary;
     $("btnErrors").onclick = openErrors;
     $("btnSave").onclick = () => { autosave(); $("statusBanner").textContent = t("saved"); };
@@ -9282,7 +9263,6 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
     };
     const addRungNow = () => { if (!state.editMode) return; beginEdit(); state.rungs.push(makeRung([])); autosave(); renderAll(); };
     $("btnAddRung").onclick = addRungNow;
-    if ($("btnDeskAddRung")) $("btnDeskAddRung").onclick = addRungNow;
     if ($("btnPaletteAddRung")) $("btnPaletteAddRung").onclick = addRungNow;
     $("btnInsertRung").onclick = () => {
       if (!state.editMode) return;
@@ -10225,7 +10205,7 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
   function renderInstallChip() {
     const chip = $("installChip");
     if (!chip) return;
-    chip.hidden = !deferredPrompt || isStandalone() || installChipBlocked();
+    chip.hidden = isDesktopLayout() || !deferredPrompt || isStandalone() || installChipBlocked();
   }
 
   function openXref() {

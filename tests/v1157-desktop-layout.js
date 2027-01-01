@@ -54,7 +54,7 @@ async function desktopCase(page, spec) {
     };
   });
   const tag = spec.w + "x" + spec.h + " " + spec.lang;
-  assert(layout.version === "v1.15.8", tag + " version");
+  assert(layout.version === "v1.15.9", tag + " version");
   assert(layout.desktop, tag + " desktop layout class");
   assert(layout.canvasRatio >= 0.7, tag + " canvas height ratio " + layout.canvasRatio);
   assert(layout.tabsHidden, tag + " bottom tabs hidden");
@@ -138,7 +138,7 @@ async function desktopCase(page, spec) {
   assert(!/mono|consolas|courier/i.test(scanStyle.font), "scan label is not monospace, got " + scanStyle.font);
   assert(/mono|consolas|courier/i.test(scanStyle.countFont), "scan counter stays monospace, got " + scanStyle.countFont);
   assert(scanStyle.fill >= 0.72, "desktop fit fills most of the canvas width, fill " + scanStyle.fill);
-  await page.screenshot({ path: ART + "/plco_v1158_desktop_1366x768_he_bw.png" });
+  await page.screenshot({ path: ART + "/plco_v1159_desktop_1366x768_he_bw.png" });
   await page.click('#varsList .tag-card[data-tag="Start"] .tag-compact-name');
   await new Promise((r) => setTimeout(r, 80));
   await page.screenshot({ path: ART + "/plco_v1157_desktop_expanded_1366x768_he_bw.png" });
@@ -207,12 +207,27 @@ async function desktopCase(page, spec) {
 
   await page.click("#btnEditMode");
   await new Promise((r) => setTimeout(r, 200));
+  const visibleControls = () => page.evaluate(() => {
+    const shown = (el) => {
+      if (!el || el.hidden) return false;
+      const cs = getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      return cs.display !== "none" && cs.visibility !== "hidden" && r.width > 1 && r.height > 1;
+    };
+    const nodes = [...document.querySelectorAll("button")].filter(shown);
+    return {
+      components: nodes.filter((el) => el.textContent.trim() === "רכיבים" || el.textContent.trim() === "Components").map((el) => el.id),
+      addRung: nodes.filter((el) => /\+?\s*(הוסף שלב|Add Rung|Add rung)/.test(el.textContent.trim()) || el.id === "btnAddRung" || el.id === "btnPaletteAddRung").map((el) => el.id + ":" + el.textContent.trim()),
+      chip: shown(document.getElementById("installChip")),
+      fab: shown(document.getElementById("btnPalette")),
+      canvasAdd: shown(document.getElementById("btnAddRung"))
+    };
+  });
   const editOn = await page.evaluate(() => {
     const pal = document.getElementById("palettePanel");
     const labels = [...document.querySelectorAll("#paletteItems .pal-item")].map((b) => b.textContent);
-    const add = document.getElementById("btnAddRung");
-    const fab = document.getElementById("btnPalette");
-    const deskAdd = document.getElementById("btnDeskAddRung");
+    const add = document.getElementById("btnPaletteAddRung");
+    const toggle = document.getElementById("btnPaletteToggle");
     return {
       edit: document.body.classList.contains("edit-mode"),
       paletteOpen: pal.classList.contains("open") && getComputedStyle(pal).display !== "none" && pal.getBoundingClientRect().width > 80,
@@ -222,13 +237,13 @@ async function desktopCase(page, spec) {
       addText: add.textContent.trim(),
       addAria: add.getAttribute("aria-label"),
       addTitle: add.title,
-      fabText: fab.textContent.trim(),
-      fabAria: fab.getAttribute("aria-label"),
-      fabTitle: fab.title,
-      deskAdd: deskAdd && !document.getElementById("deskEditTools").hidden && deskAdd.textContent.trim(),
+      toggleText: toggle.textContent.trim(),
+      toggleAria: toggle.getAttribute("aria-label"),
+      toggleTitle: toggle.title,
       rungs: window.PLC.state.rungs.length
     };
   });
+  const controlsOn = await visibleControls();
   assert(editOn.edit && editOn.paletteOpen, "Edit Mode on desktop shows the docked components palette " + JSON.stringify(editOn));
   const palettePlace = await page.evaluate(() => {
     const pal = document.getElementById("palettePanel").getBoundingClientRect();
@@ -236,28 +251,31 @@ async function desktopCase(page, spec) {
     return { palLeft: pal.left, palRight: pal.right, dockLeft: dock.left, overlap: pal.right > dock.left + 2 && pal.left < dock.right - 2 };
   });
   assert(palettePlace.palLeft <= 2 && !palettePlace.overlap, "desktop palette docks on the left and does not cover the side panel " + JSON.stringify(palettePlace));
-  await page.screenshot({ path: ART + "/plco_v1158_desktop_edit_palette_1366x768_he_bw.png" });
+  await page.screenshot({ path: ART + "/plco_v1159_desktop_edit_palette_1366x768_he_bw.png" });
   assert(editOn.hasNo && editOn.hasNc, "palette shows labeled NO and NC buttons " + editOn.labels.join(","));
   assert(/\+?\s*הוסף שלב/.test(editOn.addText) && /הוסף שלב/.test(editOn.addAria) && /הוסף שלב/.test(editOn.addTitle), "add-rung control is labeled " + JSON.stringify(editOn));
-  assert(editOn.fabText === "רכיבים" && editOn.fabAria === "רכיבים" && editOn.fabTitle === "רכיבים", "palette fab is labeled Components, not add-rung " + JSON.stringify(editOn));
-  assert(editOn.deskAdd && /הוסף שלב/.test(editOn.deskAdd), "desktop Add rung control is labeled");
+  assert(editOn.toggleText === "רכיבים" && editOn.toggleAria === "רכיבים" && editOn.toggleTitle === "רכיבים", "palette header is the Components toggle " + JSON.stringify(editOn));
+  assert(controlsOn.components.length === 1 && controlsOn.components[0] === "btnPaletteToggle", "exactly one Components control is visible on desktop " + JSON.stringify(controlsOn));
+  assert(controlsOn.addRung.length === 1 && controlsOn.addRung[0].startsWith("btnPaletteAddRung:"), "exactly one Add rung control is visible on desktop " + JSON.stringify(controlsOn));
+  assert(!controlsOn.fab && !controlsOn.canvasAdd, "desktop canvas has no floating palette or add-rung duplicates " + JSON.stringify(controlsOn));
+  assert(!controlsOn.chip, "desktop install chip is not on the canvas");
 
   const rungsBeforePalette = editOn.rungs;
   if (await page.evaluate(() => document.getElementById("palettePanel").classList.contains("open"))) {
-    await page.click("#btnPalette");
+    await page.click("#btnPaletteToggle");
     await new Promise((r) => setTimeout(r, 80));
   }
-  assert(await page.evaluate(() => !document.getElementById("palettePanel").classList.contains("open")), "palette control can hide the palette");
-  await page.click("#btnPalette");
+  assert(await page.evaluate(() => !document.getElementById("palettePanel").classList.contains("open")), "palette header can collapse the palette");
+  await page.click("#btnPaletteToggle");
   await new Promise((r) => setTimeout(r, 80));
   const afterPaletteClick = await page.evaluate(() => ({
     open: document.getElementById("palettePanel").classList.contains("open"),
     rungs: window.PLC.state.rungs.length
   }));
-  assert(afterPaletteClick.open, "clicking the palette control opens the palette");
-  assert(afterPaletteClick.rungs === rungsBeforePalette, "clicking the palette control does not add a rung");
+  assert(afterPaletteClick.open, "clicking the palette header opens the palette");
+  assert(afterPaletteClick.rungs === rungsBeforePalette, "clicking the palette header does not add a rung");
 
-  await page.click("#btnAddRung");
+  await page.click("#btnPaletteAddRung");
   await new Promise((r) => setTimeout(r, 80));
   const afterAdd = await page.evaluate(() => window.PLC.state.rungs.length);
   assert(afterAdd === rungsBeforePalette + 1, "add-rung control adds exactly one rung, got " + afterAdd);
@@ -293,11 +311,11 @@ async function desktopCase(page, spec) {
     return {
       collapsed: document.body.classList.contains("desktop-side-collapsed"),
       palette: pal.classList.contains("open") && pal.getBoundingClientRect().width > 80,
-      add: document.getElementById("btnDeskAddRung").getBoundingClientRect().width > 0
+      add: document.getElementById("btnPaletteAddRung").getBoundingClientRect().width > 0
     };
   });
   assert(collapsedEdit.collapsed && collapsedEdit.palette && collapsedEdit.add, "palette stays reachable when the side panel is collapsed " + JSON.stringify(collapsedEdit));
-  await page.screenshot({ path: ART + "/plco_v1158_desktop_edit_palette_collapsed_1366x768_he_bw.png" });
+  await page.screenshot({ path: ART + "/plco_v1159_desktop_edit_palette_collapsed_1366x768_he_bw.png" });
 
   await page.click("#btnEditMode");
   await new Promise((r) => setTimeout(r, 120));
@@ -306,12 +324,12 @@ async function desktopCase(page, spec) {
     return {
       edit: document.body.classList.contains("edit-mode"),
       paletteHidden: pal.hidden || getComputedStyle(pal).display === "none" || !pal.classList.contains("open"),
-      addHidden: getComputedStyle(document.getElementById("btnAddRung")).display === "none",
+      addHidden: document.getElementById("btnPaletteAddRung").getBoundingClientRect().width === 0,
       fabHidden: getComputedStyle(document.getElementById("btnPalette")).display === "none",
-      toolsHidden: document.getElementById("deskEditTools").hidden
+      toggleHidden: document.getElementById("btnPaletteToggle").getBoundingClientRect().width === 0
     };
   });
-  assert(!editOff.edit && editOff.paletteHidden && editOff.addHidden && editOff.fabHidden && editOff.toolsHidden, "Edit Mode off hides the palette and add-rung " + JSON.stringify(editOff));
+  assert(!editOff.edit && editOff.paletteHidden && editOff.addHidden && editOff.fabHidden && editOff.toggleHidden, "Edit Mode off hides the palette and add-rung " + JSON.stringify(editOff));
 
   await desktopCase(page, { w: 1366, h: 768, lang: "en" });
   await page.setViewport({ width: 1024, height: 600, deviceScaleFactor: 1 });

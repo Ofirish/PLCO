@@ -36,7 +36,7 @@ function isBlue(rgb) {
   await page.reload({ waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => window.PLC && document.getElementById("appVersion"));
 
-  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.15.8", "version");
+  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.15.9", "version");
   const html = fs.readFileSync(require("path").join(__dirname, "..", "index.html"), "utf8");
   assert(!html.includes("outline: 4px solid #7ec8ff") && !html.includes("@keyframes hint"), "idle-hint blue frame CSS is gone");
 

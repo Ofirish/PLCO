@@ -72,7 +72,7 @@ async function openRack(page, cards) {
   for (const spec of cases) {
     await page.setViewport({ width: spec.w, height: spec.h, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
     await boot(page);
-    assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.15.8", "version");
+    assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.15.9", "version");
     await openRack(page, spec.cards);
     let shot = await measure(page);
     const tag = spec.w + "x" + spec.h + " cards=" + spec.cards.length;
