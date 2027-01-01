@@ -200,11 +200,13 @@ async function boot(page) {
         { elements: [{ type: "OTE", tag: "Out" }] },
         { elements: [{ type: "OTE", tag: "Out" }] },
         { elements: [{ type: "NO", tag: "Missing" }, { type: "OTE", tag: "Out" }] },
+        { elements: [{ type: "NO", tag: "" }, { type: "OTE", tag: "Out" }] },
         { elements: [{ type: "DIV", srcA: "1", srcB: "0", dest: "Out" }] }
       ]
     );
     const codes = P.diagnose().map((e) => e.code);
     check(codes.includes("doubleCoil"), "double coil diagnosed");
+    check(P.state.tags.some((tg) => tg.name === "Missing"), "undeclared referenced tag is declared for the variables list");
     check(codes.includes("unassigned") || codes.includes("missingTag"), "missing tag diagnosed");
     check(codes.includes("divZero"), "unguarded DIV by zero diagnosed");
 

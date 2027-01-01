@@ -57,7 +57,7 @@ function headerCheck(expectedEn) {
   page.on("pageerror", (e) => errors.push(String(e)));
 
   await boot(page);
-  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.15.11", "version");
+  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.15.12", "version");
   await page.evaluate(() => {
     window.PLC.setLang("he");
     window.PLC.setTheme("bw");

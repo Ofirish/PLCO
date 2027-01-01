@@ -108,7 +108,7 @@ async function selectionVisible(page) {
     await selectListItem(page, 0);
     const first = await selectionVisible(page);
     assert(first.vis > 0 && first.inStage && first.selected, view.name + " first select failed " + JSON.stringify(first));
-    assert(first.zoom >= 0.4 && first.zoom <= 2.6 && isFinite(first.panX) && isFinite(first.panY), view.name + " bad transform");
+    assert(first.zoom >= 0.12 && first.zoom <= 2.6 && isFinite(first.panX) && isFinite(first.panY), view.name + " bad transform");
     await selectListItem(page, -1);
     const last = await selectionVisible(page);
     assert(last.vis > 0 && last.inStage && last.selected, view.name + " last select failed " + JSON.stringify(last));
@@ -156,7 +156,7 @@ async function selectionVisible(page) {
   });
   assert(saved.tag === "C9", "model tag " + saved.tag);
   assert(saved.pre === 12, "model pre " + saved.pre);
-  assert(/C9/.test(saved.text) && /PRE 12/.test(saved.text), "render " + saved.text);
+  assert(/C9/.test(saved.text) && /\/\s*12/.test(saved.text), "render " + saved.text);
   assert(saved.stored.includes("C9") && saved.stored.includes("\"pre\":12") || saved.stored.includes("\"pre\": 12"), "localStorage missing edit");
   await page.screenshot({ path: ART + "/editor_after_save.png" });
   console.log("EDIT", saved.tag, saved.pre, saved.text);

@@ -54,7 +54,7 @@ async function desktopCase(page, spec) {
     };
   });
   const tag = spec.w + "x" + spec.h + " " + spec.lang;
-  assert(layout.version === "v1.15.11", tag + " version");
+  assert(layout.version === "v1.15.12", tag + " version");
   assert(layout.desktop, tag + " desktop layout class");
   assert(layout.canvasRatio >= 0.7, tag + " canvas height ratio " + layout.canvasRatio);
   assert(layout.tabsHidden, tag + " bottom tabs hidden");

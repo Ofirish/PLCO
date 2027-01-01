@@ -309,6 +309,36 @@ header h1 {
   border-bottom: 1px solid var(--line-dim);
   overflow-x: auto;
 }
+.vars-toolbar {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  overflow-x: hidden;
+  min-width: 0;
+  max-width: 100%;
+}
+.vars-toolbar-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  width: 100%;
+}
+.vars-toolbar h2 {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vars-add-row { flex-wrap: wrap; }
+#newTagName { flex: 1 1 96px; min-width: 0; width: auto; }
+#newTagType { flex: 0 1 auto; min-width: 0; max-width: 46%; }
+#btnAddTag, #btnVarsDensity { flex: 0 0 auto; white-space: nowrap; }
+.tag-card.untagged { border-color: var(--warn); }
+.tag-card.untagged .untagged-fix { width: 100%; font-weight: 800; }
 .vars-list {
   overflow: auto;
   padding: 6px;
@@ -1617,6 +1647,95 @@ body.desktop-layout .vars-list.compact-grid {
   grid-template-columns: 1fr;
   gap: 4px;
 }
+body.desktop-layout .vars-list { overflow-y: auto; }
+.elem.problem-mark { outline: 3px solid var(--warn); outline-offset: 2px; }
+.elem.problem-mark::after {
+  content: "!";
+  position: absolute;
+  top: -8px;
+  inset-inline-end: -8px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--warn);
+  color: #000;
+  font-size: 12px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.elem { position: relative; }
+#problemsPanel, #problemsStrip {
+  background: var(--panel);
+  color: var(--ink);
+  border: 2px solid var(--line);
+  z-index: 34;
+}
+#problemsPanel {
+  display: none;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+}
+#problemsPanel.open { display: flex; }
+#problemsStrip {
+  display: none;
+  position: absolute;
+  z-index: 9;
+  top: 48px;
+  inset-inline: 8px;
+  max-height: 34%;
+  overflow: auto;
+  border-radius: 10px;
+  padding: 8px;
+}
+#problemsStrip.open { display: block; }
+.problem-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px; border-bottom: 1px solid var(--line-dim); font-weight: 800; }
+.problem-list { overflow: auto; padding: 6px; display: flex; flex-direction: column; gap: 6px; }
+.problem-row { display: grid; grid-template-columns: auto 1fr auto; gap: 6px; align-items: start; border: 1px solid var(--line-dim); border-radius: 8px; padding: 6px; font-size: 13px; }
+.problem-row .sev-error { color: var(--bad); font-weight: 900; }
+.problem-row .sev-warn { color: var(--warn); font-weight: 900; }
+.problem-row .sev-info { color: var(--muted); font-weight: 900; }
+.problem-actions { display: flex; gap: 6px; flex-wrap: wrap; padding: 6px 8px; }
+#fixBack {
+  position: fixed; inset: 0; z-index: 70;
+  background: rgba(0,0,0,.45);
+  display: none; align-items: center; justify-content: center;
+}
+#fixBack.open { display: flex; }
+#fixDialog {
+  width: min(420px, calc(100vw - 24px));
+  background: var(--panel); color: var(--ink);
+  border: 2px solid var(--line); border-radius: 12px;
+  padding: 12px;
+}
+#fixDialog h3 { margin: 0 0 8px; }
+#fixDialog label { display: flex; flex-direction: column; gap: 4px; margin: 8px 0; }
+#fixDialog input, #fixDialog select { min-height: 40px; }
+#fixDialog .fix-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.problem-badge {
+  min-width: 18px; height: 18px; border-radius: 9px;
+  background: var(--bad); color: #fff; font-size: 11px; font-weight: 900;
+  display: inline-flex; align-items: center; justify-content: center; padding: 0 4px;
+}
+[data-theme="bw"] #problemsPanel, [data-theme="bw"] #problemsStrip, [data-theme="bw"] #fixDialog {
+  background: #000; color: #fff; border-color: #fff;
+}
+[data-theme="bw"] .elem.problem-mark { outline-color: #fff; }
+[data-theme="bw"] .elem.problem-mark::after { background: #fff; color: #000; }
+body.desktop-layout #problemsPanel.open ~ .vars-toolbar,
+body.desktop-layout.problems-open .vars-toolbar,
+body.desktop-layout.problems-open .vars-list { display: none; }
+@media (max-width: 1023px), (pointer: coarse) {
+  #problemsPanel.open {
+    display: flex;
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    max-height: 46vh;
+    border-radius: 14px 14px 0 0;
+  }
+}
 body.desktop-layout .tag-card { min-width: 0; padding: 2px; margin: 0; }
 body.desktop-layout .tag-compact {
   min-height: 36px;
@@ -1639,8 +1758,26 @@ body.desktop-layout .side-tools {
   gap: 4px;
   padding: 6px;
   border-bottom: 1px solid var(--line-dim);
+  overflow-x: hidden;
+  min-width: 0;
 }
-body.desktop-layout .side-tools button { min-height: 32px; font-size: 13px; padding: 2px 8px; }
+body.desktop-layout .side-tools button {
+  min-height: 32px;
+  font-size: 13px;
+  padding: 2px 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+}
+body.desktop-layout .vars-panel,
+body.desktop-layout .controls-dock,
+body.desktop-layout .vars-toolbar,
+body.desktop-layout .vars-list {
+  overflow-x: hidden;
+  max-width: 100%;
+  min-width: 0;
+}
 body.desktop-layout .side-resize {
   display: block;
   position: absolute;
@@ -1660,7 +1797,7 @@ body.desktop-layout .canvas-fabs button, body.desktop-layout .fab-add {
   height: 36px;
   font-size: 1.05rem;
 }
-body.desktop-layout .vars-toolbar { gap: 4px; padding: 6px; }
+body.desktop-layout .vars-toolbar { gap: 6px; padding: 6px; }
 body.desktop-layout .vars-toolbar input, body.desktop-layout .vars-toolbar select, body.desktop-layout .vars-toolbar button {
   min-height: 32px;
   font-size: 13px;
@@ -1779,7 +1916,7 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
 <div class="app">
   <header class="app-header">
     <h1 id="appTitle">PLCO</h1>
-    <button type="button" class="app-version" id="appVersion" title="בדוק עדכונים" aria-label="בדוק עדכונים">v1.15.11</button>
+    <button type="button" class="app-version" id="appVersion" title="בדוק עדכונים" aria-label="בדוק עדכונים">v1.15.12</button>
     <div class="header-actions" id="headerActions">
       <button type="button" id="btnRun" class="run-btn primary">Run</button>
       <button type="button" id="btnStep">Step</button>
@@ -1888,6 +2025,7 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
           <button type="button" id="btnViewSt">ST</button>
         </div>
         <div class="world" id="world"></div>
+        <div id="problemsStrip" hidden></div>
         <div id="editBadge" hidden>מצב עריכה</div>
         <button type="button" class="fab-add" id="btnPalette" aria-label="Components" title="Components">＋</button>
         <div class="canvas-fabs">
@@ -1925,31 +2063,52 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
       <div class="side-tools" id="sideTools">
         <button type="button" id="btnSideVars">משתנים</button>
         <button type="button" id="btnSideExplain">הסברים</button>
+        <button type="button" id="btnSideProblems">בעיות <span class="problem-badge" id="problemBadge" hidden>0</span></button>
         <button type="button" id="btnVarsGroup">כל התגים</button>
         <button type="button" id="btnSideCollapse">הסתר לוח</button>
       </div>
+      <div id="problemsPanel">
+        <div class="problem-head"><span id="problemsTitle">בעיות</span><button type="button" id="problemsClose">סגירה</button></div>
+        <div class="problem-list" id="problemsList"></div>
+        <div class="problem-actions" id="problemsActions"></div>
+      </div>
       <div class="vars-toolbar">
-        <h2 id="varsTitle">Variables</h2>
-        <select id="newTagType" aria-label="Tag type">
-          <option value="BOOL">BOOL</option>
-          <option value="INT">INT</option>
-          <option value="REAL">REAL</option>
-          <option value="TIMER">TIMER</option>
-          <option value="COUNTER">COUNTER</option>
-          <option value="DINT">DINT</option>
-          <option value="ARRAY">ARRAY</option>
-          <option value="CONTROL">CONTROL</option>
-          <option value="PID">PID</option>
-        </select>
-        <input id="newTagName" type="text" maxlength="24" placeholder="Tag name">
-        <button type="button" id="btnAddTag">Add</button>
-        <button type="button" id="btnVarsDensity">מצומצם</button>
+        <div class="vars-toolbar-row">
+          <h2 id="varsTitle">Variables</h2>
+          <button type="button" id="btnVarsDensity">מצומצם</button>
+        </div>
+        <div class="vars-toolbar-row vars-add-row">
+          <input id="newTagName" type="text" maxlength="24" placeholder="Tag name">
+          <select id="newTagType" aria-label="Tag type">
+            <option value="BOOL">BOOL</option>
+            <option value="INT">INT</option>
+            <option value="REAL">REAL</option>
+            <option value="TIMER">TIMER</option>
+            <option value="COUNTER">COUNTER</option>
+            <option value="DINT">DINT</option>
+            <option value="ARRAY">ARRAY</option>
+            <option value="CONTROL">CONTROL</option>
+            <option value="PID">PID</option>
+          </select>
+          <button type="button" id="btnAddTag">Add</button>
+        </div>
       </div>
       <div class="vars-list" id="varsList"></div>
     </aside>
   </section>
 </div>
 <div class="trash" id="trashZone">Trash</div>
+<div id="fixBack" hidden>
+  <div id="fixDialog" role="dialog" aria-modal="true" aria-labelledby="fixTitle">
+    <h3 id="fixTitle">תיקון</h3>
+    <div id="fixBody"></div>
+    <div class="fix-actions">
+      <button type="button" class="primary" id="fixSaveRun">שמור והרץ</button>
+      <button type="button" id="fixSave">שמור</button>
+      <button type="button" id="fixCancel">ביטול</button>
+    </div>
+  </div>
+</div>
 <section class="study-sheet" id="studyPanel" hidden>
   <div class="study-bar">
     <h2 id="studyTitle">Study</h2>
@@ -2067,7 +2226,7 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
   /* Constants and helpers                                               */
   /* ------------------------------------------------------------------ */
   const STORAGE_KEY = "plco.design.v1";
-  const APP_VERSION = "v1.15.11";
+  const APP_VERSION = "v1.15.12";
   const HELP_HINT_KEY = "plco.helpHintSeen";
   const LIST_KEY = "plco.elemListOpen";
   const PALETTE_KEY = "plco.paletteOpen";
@@ -2137,6 +2296,7 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
       addLeg: "Add OR leg",
       true: "TRUE", false: "FALSE",
       noTag: "— tag —",
+      missingPre: "Missing PRE",
       insertAfter: "Insert after selected rung",
       diagnosticsOk: "Scan healthy",
       diagnosticsBad: "Program errors",
@@ -2421,6 +2581,7 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
       saved: "נשמר במכשיר.",
       unassigned: "תג לא משויך",
       missingTag: "חסר תג",
+      missingPre: "חסר PRE",
       missingDest: "לפקודת החשבון חסר יעד Dest",
       divZero: "חלוקה באפס: המחלק ב־DIV הוא 0 ואין הגנת NEQ ≠ 0",
       doubleCoil: "אותו תג נכתב בשני סלילי יציאה",
@@ -4609,6 +4770,7 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
     autosave();
     renderAll();
     clearHint();
+    scheduleFit(true);
   }
 
   /* ------------------------------------------------------------------ */
@@ -4790,7 +4952,7 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
     applyDesktopLayout();
     applyChrome();
     renderVars();
-    fitView(true);
+    scheduleFit(true);
   }
   function applyDesktopLayout() {
     const on = isDesktopLayout();
@@ -4839,7 +5001,341 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
     state.xref = name || "";
     applyXref();
   }
+  function tagBaseName(raw) {
+    const s = String(raw || "").trim();
+    if (!s || isNumLit(s)) return "";
+    return s.split(".")[0];
+  }
+  function inferReferencedType(name, uses) {
+    if (uses.pid) return "PID";
+    if (uses.control) return "CONTROL";
+    if (uses.array) return "ARRAY";
+    if (uses.timer) return "TIMER";
+    if (uses.counter) return "COUNTER";
+    if (uses.real) return "REAL";
+    if (uses.numeric) return "INT";
+    return "BOOL";
+  }
+  function syncCircuitTags() {
+    const uses = new Map();
+    const note = (raw, kind) => {
+      const base = tagBaseName(raw);
+      if (!base || !validTagName(base)) return;
+      const slot = uses.get(base) || { timer: false, counter: false, numeric: false, real: false, control: false, array: false, pid: false, bit: false };
+      if (kind) slot[kind] = true;
+      if (String(raw).includes(".") && /\.\d+$/.test(String(raw))) slot.bit = true;
+      if (String(raw).includes(".") && /\.\d+$/.test(String(raw))) slot.numeric = true;
+      uses.set(base, slot);
+    };
+    state.rungs.forEach((rung) => {
+      walkElems(rung.elements, (el) => {
+        if (el.type === "JMP" || el.type === "LBL" || el.type === "MCR" || el.type === "BRANCH") return;
+        if (TIMERS.has(el.type)) note(el.tag, "timer");
+        else if (el.type === "CTU" || el.type === "CTD" || el.type === "CTUD") note(el.tag, "counter");
+        else if (el.type === "RES") note(el.tag, /^T/i.test(tagBaseName(el.tag)) ? "timer" : "counter");
+        else if (["OSR", "OSF", "BSL", "BSR", "SQO", "FFL", "FFU"].includes(el.type)) note(el.tag, "control");
+        else if (el.type === "PID") note(el.tag, "pid");
+        else note(el.tag, null);
+        if (el.type === "RES" && el.tag) {
+          const existing = tagByName(tagBaseName(el.tag));
+          if (existing && existing.type === "TIMER") note(el.tag, "timer");
+          else if (existing && existing.type === "COUNTER") note(el.tag, "counter");
+        }
+        ["srcA", "srcB", "srcC", "dest"].forEach((key) => {
+          const raw = el[key];
+          if (!raw || isNumLit(raw)) return;
+          const numeric = CMP.has(el.type) || MATH.has(el.type) || el.type === "LIM" || el.type === "MEQ" || key === "dest";
+          note(raw, numeric ? (String(raw).includes(".") && !/\.(ACC|PRE|DN|EN|TT|CU|CD)$/i.test(raw) ? "numeric" : "numeric") : null);
+          if (String(raw).includes(".")) {
+            const mem = String(raw).split(".")[1] || "";
+            if (/^(ACC|PRE)$/i.test(mem)) note(raw, "timer");
+          }
+        });
+        if (["BSL", "BSR", "SQO", "FFL", "FFU"].includes(el.type)) note(el.srcA, "array");
+      });
+    });
+    try {
+      const wire = typeof plcWireState === "function" ? plcWireState() : null;
+      (wire && wire.cards || []).forEach((card) => {
+        (card.terminals || []).forEach((term) => {
+          if (term.device && term.device.tag) note(term.device.tag, null);
+        });
+      });
+    } catch (e) { /* wiring optional */ }
+    uses.forEach((slot, name) => {
+      if (tagByName(name)) return;
+      ensureTag(name, inferReferencedType(name, slot));
+    });
+  }
+  let cachedProblems = [];
+  let pendingRunAfterFix = false;
+  function problemText(p) {
+    return state.lang === "he" ? p.he : p.en;
+  }
+  function collectProblems() {
+    syncCircuitTags();
+    const out = [];
+    const add = (severity, code, rung, el, he, en, fix) => {
+      out.push({ id: code + ":" + (el && el.id || "") + ":" + (rung || 0) + ":" + out.length, severity, code, rung: rung || 0, elemId: el && el.id || "", type: el && el.type || "", he, en, fix: fix || null });
+    };
+    const labels = {};
+    const coils = {};
+    const written = new Set();
+    let mcr = 0;
+    state.rungs.forEach((rung, ri) => {
+      const n = ri + 1;
+      if (!rung.elements.length) add("warn", "emptyRung", n, null, "שלב " + n + " ריק. הוסף רכיבים או מחק את השלב.", "Rung " + n + " is empty. Add parts or delete the rung.", { kind: "rung" });
+      let hasOut = false;
+      walkElems(rung.elements, (el) => {
+        if (el.type === "BRANCH") {
+          if (!el.legs.length || el.legs.every((leg) => !leg.length)) add("error", "emptyBranch", n, el, "ענף OR ריק. הוסף מגע בכל ענף מקבילי.", "The OR branch is empty. Put a contact on each parallel leg.", { kind: "branch" });
+          el.legs.forEach((leg, li) => {
+            if (!leg.length) add("error", "emptyBranch", n, el, "ענף OR מספר " + (li + 1) + " ריק. הוסף מגע בענף הזה.", "OR leg " + (li + 1) + " is empty. Add a contact on that leg.", { kind: "branch" });
+          });
+          return;
+        }
+        if (["OTE", "SET", "RST", "TON", "TOF", "RTO", "CTU", "CTD", "CTUD", "RES", "ADD", "SUB", "MUL", "DIV", "MOD", "MOV", "NEG", "CLR", "AND", "OR", "XOR", "JSR"].includes(el.type) || MATH.has(el.type)) hasOut = true;
+        if (el.type === "LBL" && el.tag) labels[el.tag] = n;
+        if (el.type === "MCR") mcr += 1;
+        const needsTag = ["NO", "NC", "OTE", "SET", "RST", "TON", "TOF", "RTO", "CTU", "CTD", "CTUD", "RES", "ONS", "OSR", "OSF", "PID"].includes(el.type);
+        if (needsTag && !String(el.tag || "").trim()) {
+          add("error", "missingTag", n, el, "לרכיב " + el.type + " אין תג. בחר תג כדי שהמעגל יעבוד.", "The " + el.type + " element has no tag. Choose a tag so the circuit can run.", { kind: "tag", field: "tag" });
+        }
+        if (el.type === "OTE" || el.type === "SET" || el.type === "RST") {
+          if (el.tag) written.add(tagBaseName(el.tag));
+          const slot = coils[el.tag] || (coils[el.tag] = { ote: 0, set: 0, rst: 0 });
+          if (el.type === "OTE") slot.ote += 1;
+          if (el.type === "SET") slot.set += 1;
+          if (el.type === "RST") slot.rst += 1;
+        }
+        if (TIMERS.has(el.type) && el.tag) written.add(tagBaseName(el.tag));
+        if ((el.type === "CTU" || el.type === "CTD" || el.type === "CTUD") && el.tag) written.add(tagBaseName(el.tag));
+        if (MATH.has(el.type) && el.dest) written.add(tagBaseName(el.dest));
+      });
+      if (rung.elements.length && !hasOut) add("warn", "noOutput", n, null, "בשלב " + n + " אין יציאה. הוסף סליל, טיימר או פעולת חשבון.", "Rung " + n + " has no output. Add a coil, timer, or math instruction.", { kind: "rung" });
+    });
+    state.rungs.forEach((rung, ri) => {
+      const n = ri + 1;
+      walkElems(rung.elements, (el) => {
+        if (TIMERS.has(el.type)) {
+          const tag = el.tag ? tagByName(tagBaseName(el.tag)) : null;
+          if (el.tag && tag && tag.type !== "TIMER") add("error", "badType", n, el, "התג " + tag.name + " אינו טיימר. בחר תג TIMER.", "Tag " + tag.name + " is not a timer. Choose a TIMER tag.", { kind: "tag", field: "tag" });
+          if (!el.tag || (tag && (!(Number(tag.pre) > 0)))) add("error", "timerPre", n, el, "לטיימר " + (el.tag || el.type) + " חסר PRE חיובי. קבע זמן גדול מאפס.", "Timer " + (el.tag || el.type) + " needs a PRE greater than zero. Set a positive time.", { kind: el.tag ? "pre" : "tag", tag: el.tag || "", field: "tag" });
+        }
+        if (el.type === "CTU" || el.type === "CTD" || el.type === "CTUD") {
+          const tag = el.tag ? tagByName(tagBaseName(el.tag)) : null;
+          if (el.tag && tag && tag.type !== "COUNTER") add("error", "badType", n, el, "התג " + tag.name + " אינו מונה. בחר תג COUNTER.", "Tag " + tag.name + " is not a counter. Choose a COUNTER tag.", { kind: "tag", field: "tag" });
+          if (!el.tag || (tag && (!(Number(tag.pre) > 0)))) add("error", "counterPre", n, el, "למונה " + (el.tag || el.type) + " חסר PRE גדול מאפס. קבע ערך יעד.", "Counter " + (el.tag || el.type) + " needs a PRE greater than zero. Set a target count.", { kind: el.tag ? "pre" : "tag", tag: el.tag || "", field: "tag" });
+        }
+        if ((CMP.has(el.type) || el.type === "LIM" || el.type === "MEQ")) {
+          if (!el.srcA || el.srcB === "" || el.srcB == null) add("error", "missingOperand", n, el, "לרכיב " + el.type + " חסר אופרנד. מלא את שני המקורות.", "The " + el.type + " element is missing an operand. Fill both sources.", { kind: "operand" });
+        }
+        if (MATH.has(el.type)) {
+          if (!el.srcA || (el.type !== "MOV" && el.type !== "NEG" && el.type !== "CLR" && (el.srcB === "" || el.srcB == null))) add("error", "missingOperand", n, el, "לפקודת " + el.type + " חסר אופרנד. מלא את המקורות.", "The " + el.type + " instruction is missing an operand. Fill the sources.", { kind: "operand" });
+          if (!el.dest) add("error", "missingDest", n, el, "לפקודת " + el.type + " חסר יעד. בחר תג יעד.", "The " + el.type + " instruction has no destination. Choose a destination tag.", { kind: "operand", field: "dest" });
+          else if (isNumLit(el.dest)) add("error", "constDest", n, el, "יעד " + el.type + " הוא קבוע. בחר תג שאפשר לכתוב אליו.", "The " + el.type + " destination is a constant. Choose a tag that can be written.", { kind: "operand", field: "dest" });
+        }
+        if ((el.type === "DIV" || el.type === "MOD") && isNumLit(el.srcB) && Number(el.srcB) === 0) {
+          add("error", "divZero", n, el, "חלוקה או שארית עם קבוע 0. שנה את המחלק או הוסף הגנה.", "DIV or MOD uses the constant 0. Change the divisor or add a guard.", { kind: "operand", field: "srcB" });
+        }
+        if (el.type === "RES") {
+          const tag = el.tag && tagByName(tagBaseName(el.tag));
+          if (!el.tag || !tag || (tag.type !== "TIMER" && tag.type !== "COUNTER")) add("error", "badRes", n, el, "RES חייב לאפס טיימר או מונה קיים. בחר תג TIMER או COUNTER.", "RES must reset an existing timer or counter. Choose a TIMER or COUNTER tag.", { kind: "tag", field: "tag" });
+        }
+        if (el.type === "JMP" && (!el.tag || labels[el.tag] == null)) add("error", "missingLabel", n, el, "ל־JMP אין LBL תואם. הוסף תווית עם אותו שם.", "JMP has no matching LBL. Add a label with the same name.", { kind: "tag", field: "tag" });
+        if ((el.type === "NO" || el.type === "NC") && el.tag) {
+          const tag = tagByName(tagBaseName(el.tag));
+          if (tag && tag.type !== "BOOL" && !String(el.tag).includes(".")) add("error", "badType", n, el, "המגע " + el.tag + " אינו BOOL. בחר תג בוליאני.", "Contact " + el.tag + " is not BOOL. Choose a Boolean tag.", { kind: "tag", field: "tag" });
+          const base = tagBaseName(el.tag);
+          const inputish = tag && (tag.control === "switch" || tag.control === "momentary" || tag.control === "button");
+          if (tag && tag.type === "BOOL" && !written.has(base) && !inputish && !isOutputTag(tag)) {
+            add("info", "unreadInput", n, el, "המגע " + base + " לא נכתב בתוכנית ואינו מוגדר ככניסה. בדוק שזה אמור להיות אות כניסה.", "Contact " + base + " is never written and is not set up as an input. Check that it should be an input signal.", { kind: "tag", field: "tag" });
+          }
+        }
+      });
+    });
+    Object.keys(coils).forEach((name) => {
+      if (!name) return;
+      if (coils[name].ote > 1) add("warn", "doubleCoil", 0, null, "התג " + name + " נכתב ביותר מסליל OTE אחד. השאר סליל אחד כדי שהיציאה תהיה צפויה.", "Tag " + name + " is driven by more than one OTE coil. Keep one coil so the output is predictable.", { kind: "coil", tag: name });
+      if (coils[name].set && !coils[name].rst) add("warn", "latchForever", 0, null, "יש SET ל־" + name + " בלי RST. הוסף RST כדי שאפשר יהיה לשחרר את הסיבית.", "SET on " + name + " has no RST. Add RST so the bit can be released.", { kind: "coil", tag: name });
+    });
+    if (mcr % 2 === 1) add("error", "mcrOpen", 0, null, "אזור MCR לא נסגר. הוסף MCR סוגר אחרי האזור.", "An MCR zone is not closed. Add a closing MCR after the zone.", { kind: "rung" });
+    return out;
+  }
+  function problemElemIds() {
+    const ids = new Set();
+    cachedProblems.forEach((p) => { if (p.elemId) ids.add(p.elemId); });
+    return ids;
+  }
+  function renderProblemLists() {
+    const list = $("problemsList");
+    const strip = $("problemsStrip");
+    const rows = cachedProblems.map((p) => {
+      const icon = p.severity === "error" ? "⛔" : p.severity === "warn" ? "⚠" : "ℹ";
+      const where = (p.rung ? ((state.lang === "he" ? "שלב " : "Rung ") + p.rung) : "") + (p.type ? " · " + p.type : "");
+      return "<div class='problem-row' data-pid='" + p.id + "'><span class='sev-" + p.severity + "'>" + icon + "</span><div><strong>" + where + "</strong><div>" + problemText(p) + "</div></div><button type='button' class='problem-fix' data-pid='" + p.id + "'>" + (state.lang === "he" ? "תקן" : "Fix") + "</button></div>";
+    }).join("") || ("<p>" + (state.lang === "he" ? "אין בעיות. אפשר להריץ." : "No problems. The circuit can run.") + "</p>");
+    if (list) list.innerHTML = rows;
+    if (strip) {
+      strip.innerHTML = "<div class='problem-head'><span>" + (state.lang === "he" ? "בעיות" : "Problems") + "</span><button type='button' id='problemsStripClose'>" + (state.lang === "he" ? "סגירה" : "Close") + "</button></div><div class='problem-list'>" + rows + "</div><div class='problem-actions' id='problemsStripActions'></div>";
+    }
+    const bind = (root) => {
+      if (!root) return;
+      root.querySelectorAll(".problem-fix").forEach((b) => { b.onclick = () => openFixDialog(b.dataset.pid); });
+    };
+    bind(list);
+    bind(strip);
+    const errors = cachedProblems.filter((p) => p.severity === "error").length;
+    const warns = cachedProblems.filter((p) => p.severity === "warn").length;
+    const actions = [];
+    if (!errors && warns) actions.push("<button type='button' class='btnRunAnyway'>" + (state.lang === "he" ? "הרץ בכל זאת" : "Run anyway") + "</button>");
+    if ($("problemsActions")) $("problemsActions").innerHTML = actions.join("");
+    if ($("problemsStripActions")) $("problemsStripActions").innerHTML = actions.join("");
+    const anyway = () => { state.runAnyway = true; hideProblems(); startRunOrStep(pendingRunAfterFix ? "run" : "step"); };
+    document.querySelectorAll(".btnRunAnyway").forEach((b) => { b.onclick = anyway; });
+    if ($("problemsStripClose")) $("problemsStripClose").onclick = hideProblems;
+    const badge = $("problemBadge");
+    if (badge) {
+      badge.hidden = !cachedProblems.length;
+      badge.textContent = String(cachedProblems.length);
+    }
+    if ($("problemsTitle")) $("problemsTitle").textContent = state.lang === "he" ? "בעיות" : "Problems";
+    if ($("btnSideProblems")) $("btnSideProblems").childNodes[0].textContent = (state.lang === "he" ? "בעיות " : "Problems ");
+  }
+  function showProblems() {
+    cachedProblems = collectProblems();
+    renderProblemLists();
+    const desktop = isDesktopLayout();
+    document.body.classList.toggle("problems-open", desktop);
+    if ($("problemsPanel")) $("problemsPanel").classList.add("open");
+    if (!desktop && $("problemsPanel") && $("problemsPanel").parentElement !== document.body) document.body.appendChild($("problemsPanel"));
+    if ($("problemsStrip")) {
+      $("problemsStrip").hidden = desktop && !state.desktopSideCollapsed;
+      $("problemsStrip").classList.toggle("open", !desktop || !!state.desktopSideCollapsed);
+    }
+    if (desktop) {
+      state.desktopSideCollapsed = false;
+      applyDesktopLayout();
+    }
+  }
+  function hideProblems() {
+    document.body.classList.remove("problems-open");
+    if ($("problemsPanel")) $("problemsPanel").classList.remove("open");
+    if ($("problemsStrip")) { $("problemsStrip").classList.remove("open"); $("problemsStrip").hidden = true; }
+  }
+  function startRunOrStep(mode) {
+    if (mode === "step") { scanOnce(SCAN_MS); renderLive(); return; }
+    state.running = true;
+    applyChrome();
+    renderLive();
+  }
+  function guardRun(mode) {
+    cachedProblems = collectProblems();
+    renderProblemLists();
+    renderLadder();
+    const errors = cachedProblems.some((p) => p.severity === "error");
+    const warns = cachedProblems.some((p) => p.severity === "warn");
+    if (errors || (warns && !state.runAnyway)) {
+      pendingRunAfterFix = mode === "run";
+      showProblems();
+      return false;
+    }
+    return true;
+  }
+  function openFixDialog(pid) {
+    const p = cachedProblems.find((x) => x.id === pid);
+    if (!p) return;
+    if (p.elemId) focusElement(p.elemId);
+    const found = p.elemId ? findElem(p.elemId) : null;
+    const el = found && found.el;
+    const body = $("fixBody");
+    $("fixTitle").textContent = state.lang === "he" ? "תיקון" : "Fix";
+    let html = "<p>" + problemText(p) + "</p>";
+    const fix = p.fix || {};
+    if (fix.kind === "pre") {
+      const tag = tagByName(fix.tag);
+      const timer = tag && tag.type === "TIMER";
+      const shown = timer && tag.unit === "s" ? Math.max(1, (Number(tag.pre) || 0) / 1000 || 1) : Math.max(1, Number(tag && tag.pre) || 1);
+      html += "<label>" + (state.lang === "he" ? "ערך PRE" : "PRE value") + "<input id='fixPre' type='number' min='1' step='1' value='" + shown + "'></label>";
+      if (timer) html += "<label>" + (state.lang === "he" ? "יחידה" : "Unit") + "<select id='fixUnit'><option value='s'" + (tag.unit === "s" ? " selected" : "") + ">s</option><option value='ms'" + (tag.unit === "ms" ? " selected" : "") + ">ms</option></select></label>";
+    } else if (fix.kind === "tag" && el) {
+      const field = fix.field || "tag";
+      const current = el[field] || "";
+      const suggestion = current || (TIMERS.has(el.type) ? nextFreeTag("T") : (el.type === "CTU" || el.type === "CTD" || el.type === "CTUD" ? nextFreeTag("C") : "Tag1"));
+      html += "<label>" + (state.lang === "he" ? "שם תג" : "Tag name") + "<input id='fixTag' list='tagChoices' value='" + String(suggestion).replace(/'/g, "") + "'></label>";
+      if (TIMERS.has(el.type) || el.type === "CTU" || el.type === "CTD" || el.type === "CTUD") {
+        const timer = TIMERS.has(el.type);
+        html += "<label>" + (state.lang === "he" ? "ערך PRE" : "PRE value") + "<input id='fixPre' type='number' min='1' step='1' value='" + (timer ? 3 : 5) + "'></label>";
+        if (timer) html += "<label>" + (state.lang === "he" ? "יחידה" : "Unit") + "<select id='fixUnit'><option value='s' selected>s</option><option value='ms'>ms</option></select></label>";
+      }
+    } else if (fix.kind === "operand" && el) {
+      ["srcA", "srcB", "dest"].forEach((field) => {
+        if (field === "srcB" && (el.type === "MOV" || el.type === "NEG" || el.type === "CLR")) return;
+        if (field === "dest" && !MATH.has(el.type)) return;
+        const val = el[field] || (field === "dest" ? "Dest1" : "0");
+        html += "<label>" + field + "<input id='fix_" + field + "' list='tagChoices' value='" + String(val).replace(/'/g, "") + "'></label>";
+      });
+    } else {
+      html += "<p>" + (state.lang === "he" ? "בחר את הרכיב בסולם ועדכן את השדה החסר." : "Select the element on the ladder and update the missing field.") + "</p>";
+    }
+    body.innerHTML = html;
+    $("fixSave").textContent = state.lang === "he" ? "שמור" : "Save";
+    $("fixSaveRun").textContent = state.lang === "he" ? "שמור והרץ" : "Save & run";
+    $("fixCancel").textContent = state.lang === "he" ? "ביטול" : "Cancel";
+    $("fixBack").hidden = false;
+    $("fixBack").classList.add("open");
+    const touch = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+    if (!touch) {
+      const first = body.querySelector("input, select");
+      if (first) first.focus();
+    }
+    const apply = (andRun) => {
+      beginEdit();
+      if (fix.kind === "pre") {
+        const tag = tagByName(fix.tag);
+        const n = Number($("fixPre") && $("fixPre").value);
+        if (tag && isFinite(n) && n > 0) {
+          if ($("fixUnit")) tag.unit = $("fixUnit").value;
+          tag.pre = tag.type === "TIMER" && tag.unit === "s" ? Math.round(n * 1000) : n;
+        }
+      } else if (fix.kind === "tag" && el) {
+        const next = ($("fixTag") && $("fixTag").value || "").trim();
+        if (next) {
+          el[fix.field || "tag"] = next;
+          const tag = ensureTag(next.split(".")[0], tagTypeForElem(el));
+          const n = Number($("fixPre") && $("fixPre").value);
+          if (tag && $("fixPre") && isFinite(n) && n > 0) {
+            if ($("fixUnit")) tag.unit = $("fixUnit").value;
+            tag.pre = tag.type === "TIMER" && tag.unit === "s" ? Math.round(n * 1000) : n;
+          }
+        }
+      } else if (fix.kind === "operand" && el) {
+        ["srcA", "srcB", "dest"].forEach((field) => {
+          const inp = $("fix_" + field);
+          if (!inp) return;
+          el[field] = inp.value.trim();
+          if (el[field] && !isNumLit(el[field])) ensureTag(el[field].split(".")[0], field === "dest" ? "INT" : "INT");
+        });
+      }
+      autosave();
+      closeFixDialog();
+      renderAll();
+      cachedProblems = collectProblems();
+      renderProblemLists();
+      if (andRun && !cachedProblems.some((x) => x.severity === "error")) {
+        hideProblems();
+        startRunOrStep(pendingRunAfterFix ? "run" : "step");
+      } else if (cachedProblems.length) showProblems();
+    };
+    $("fixSave").onclick = () => apply(false);
+    $("fixSaveRun").onclick = () => apply(true);
+    $("fixCancel").onclick = closeFixDialog;
+  }
+  function closeFixDialog() {
+    if ($("fixBack")) { $("fixBack").classList.remove("open"); $("fixBack").hidden = true; }
+  }
   function renderVars() {
+    syncCircuitTags();
     const box = $("varsList");
     box.innerHTML = "";
     box.classList.toggle("compact-grid", !!state.varsCompact);
@@ -5038,8 +5534,8 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
         const kids = document.createElement("div");
         kids.className = "child-tags";
         kids.textContent = tag.type === "TIMER"
-          ? (tag.name + ".EN .TT .DN .ACC .PRE")
-          : (tag.name + ".CU .CD .DN .ACC .PRE");
+          ? ("PRE " + formatPre(tag) + " · ACC " + formatAcc(tag) + " · DN " + (tag.dn ? 1 : 0) + " · TT " + (tag.tt ? 1 : 0) + " · EN " + (tag.en ? 1 : 0))
+          : ("PRE " + tag.pre + " · ACC " + tag.acc + " · DN " + (tag.dn ? 1 : 0) + " · CU " + (tag.cu ? 1 : 0) + " · CD " + (tag.cd ? 1 : 0));
         card.appendChild(kids);
       }
       const compact = document.createElement("button");
@@ -5101,6 +5597,31 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
         if (hit) focusElement(hit.id);
       });
       box.appendChild(card);
+    });
+    const needsTag = ["NO", "NC", "OTE", "SET", "RST", "TON", "TOF", "RTO", "CTU", "CTD", "CTUD", "RES", "ONS", "OSR", "OSF", "PID"];
+    state.rungs.forEach((rung, ri) => {
+      walkElems(rung.elements, (el) => {
+        if (!needsTag.includes(el.type) || String(el.tag || "").trim()) return;
+        const card = document.createElement("div");
+        card.className = "tag-card untagged";
+        card.dataset.untagged = el.id;
+        card.dataset.rung = String(ri + 1);
+        const title = document.createElement("div");
+        title.className = "tag-compact-name";
+        title.textContent = el.type + " · " + t("missingTag");
+        const where = document.createElement("div");
+        where.className = "tag-type";
+        where.textContent = (state.lang === "he" ? "שלב " : "Rung ") + (ri + 1);
+        const fixBtn = document.createElement("button");
+        fixBtn.type = "button";
+        fixBtn.className = "untagged-fix";
+        fixBtn.textContent = state.lang === "he" ? "תקן" : "Fix";
+        fixBtn.onclick = () => openFixForElem(el.id);
+        card.appendChild(title);
+        card.appendChild(where);
+        card.appendChild(fixBtn);
+        box.appendChild(card);
+      });
     });
   }
 
@@ -5226,18 +5747,20 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
     const color = state.theme === "bw" ? "#ffffff" : (tag && tag.color ? LAMP_COLORS[tag.color] : "var(--hot)");
     node.style.color = OUTS.has(el.type) && el._hot ? color : "";
     let meta = "";
-    if (TIMERS.has(el.type) && tag) {
-      meta = "PRE " + formatPre(tag) + " · ACC " + formatAcc(tag);
-    } else if ((el.type === "CTU" || el.type === "CTD") && tag) {
-      meta = "PRE " + tag.pre + " · ACC " + tag.acc;
+    if (TIMERS.has(el.type)) {
+      if (!el.tag || !tag) meta = t("missingTag");
+      else if (!(Number(tag.pre) > 0)) meta = t("missingPre");
+      else meta = formatAcc(tag) + " / " + formatPre(tag);
+    } else if (el.type === "CTU" || el.type === "CTD" || el.type === "CTUD") {
+      if (!el.tag || !tag) meta = t("missingTag");
+      else if (!(Number(tag.pre) > 0)) meta = t("missingPre");
+      else meta = tag.acc + " / " + tag.pre;
     } else if (CMP.has(el.type)) {
       meta = (el.srcA || "?") + "=" + getNum(el.srcA) + " , " + (el.srcB || "?") + "=" + getNum(el.srcB) + " · " + (condTrue(el) ? t("true") : t("false"));
     } else if (MATH.has(el.type)) {
       meta = getNum(el.srcA) + " , " + (el.type === "MOV" || el.type === "NEG" || el.type === "CLR" ? "" : getNum(el.srcB) + " → ") + (el.dest || "?") + "=" + getNum(el.dest);
     } else if (el.type === "LIM" || el.type === "MEQ") {
       meta = getNum(el.srcA) + " / " + getNum(el.srcB) + " / " + getNum(el.srcC) + " · " + (condTrue(el) ? t("true") : t("false"));
-    } else if (el.type === "CTUD" && tag) {
-      meta = "PRE " + tag.pre + " · ACC " + tag.acc;
     } else if (["BSL", "BSR", "SQO", "FFL", "FFU"].includes(el.type)) {
       const file = tagByName(el.srcA);
       meta = (file && file.data ? file.data.slice(0, 8).join(",") : "") + " · POS " + ((tag && tag.pos) || 0);
@@ -5246,7 +5769,7 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
     }
     node.innerHTML = "<div class='sym'></div><div class='tag'></div><div class='meta'></div>";
     node.querySelector(".sym").textContent = symbolOf(el.type);
-    node.querySelector(".tag").textContent = el.tag || el.dest || t("noTag");
+    node.querySelector(".tag").textContent = el.tag || el.dest || ((TIMERS.has(el.type) || el.type === "CTU" || el.type === "CTD" || el.type === "CTUD") ? t("missingTag") : t("noTag"));
     if (!meta && tag && tag.type === "BOOL") meta = tag.value ? t("on") : t("off");
     node.querySelector(".meta").textContent = meta;
     if (tag && tag.type === "BOOL") {
@@ -5260,20 +5783,25 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
       fb.textContent = "F";
       node.appendChild(fb);
     }
-    if (TIMERS.has(el.type) && tag) {
+    if (TIMERS.has(el.type)) {
       const badges = document.createElement("div");
-      badges.innerHTML = "<span class='badge" + (tag.en ? " on" : "") + "'>EN</span> <span class='badge" + (tag.tt ? " on" : "") + "'>TT</span> <span class='badge" + (tag.dn ? " on" : "") + "'>DN</span>";
+      badges.innerHTML = "<span class='badge" + (tag && tag.en ? " on" : "") + "'>EN</span> <span class='badge" + (tag && tag.tt ? " on" : "") + "'>TT</span> <span class='badge" + (tag && tag.dn ? " on" : "") + "'>DN</span>";
       node.appendChild(badges);
       const bar = document.createElement("div");
       bar.className = "bar";
       const sp = document.createElement("span");
-      sp.style.width = (tag.pre ? clamp(tag.acc / tag.pre, 0, 1) * 100 : 0) + "%";
+      sp.style.width = (tag && tag.pre ? clamp(tag.acc / tag.pre, 0, 1) * 100 : 0) + "%";
       bar.appendChild(sp); node.appendChild(bar);
     }
-    if ((el.type === "CTU" || el.type === "CTD") && tag) {
+    if (el.type === "CTU" || el.type === "CTD" || el.type === "CTUD") {
       const badges = document.createElement("div");
-      badges.innerHTML = "<span class='badge" + (tag.cu ? " on" : "") + "'>CU</span> <span class='badge" + (tag.cd ? " on" : "") + "'>CD</span> <span class='badge" + (tag.dn ? " on" : "") + "'>DN</span><span class='badge ov" + (tag.ov ? " on" : "") + "'" + (tag.ov ? "" : " hidden") + ">OV</span><span class='badge un" + (tag.un ? " on" : "") + "'" + (tag.un ? "" : " hidden") + ">UN</span>";
+      badges.innerHTML = "<span class='badge" + (tag && tag.cu ? " on" : "") + "'>CU</span> <span class='badge" + (tag && tag.cd ? " on" : "") + "'>CD</span> <span class='badge" + (tag && tag.dn ? " on" : "") + "'>DN</span><span class='badge ov" + (tag && tag.ov ? " on" : "") + "'" + (tag && tag.ov ? "" : " hidden") + ">OV</span><span class='badge un" + (tag && tag.un ? " on" : "") + "'" + (tag && tag.un ? "" : " hidden") + ">UN</span>";
       node.appendChild(badges);
+      const bar = document.createElement("div");
+      bar.className = "bar";
+      const sp = document.createElement("span");
+      sp.style.width = (tag && tag.pre ? clamp(tag.acc / tag.pre, 0, 1) * 100 : 0) + "%";
+      bar.appendChild(sp); node.appendChild(bar);
     }
     if ((el.type === "OTE" || el.type === "SET" || el.type === "RST") && tag && tag.type === "BOOL") {
       node.appendChild(makeDeviceEl(tag, true));
@@ -5284,6 +5812,7 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
     info.textContent = "i";
     info.addEventListener("click", (ev) => { ev.stopPropagation(); showTip(el, ev.clientX, ev.clientY, node); });
     node.appendChild(info);
+    if (problemElemIds().has(el.id)) node.classList.add("problem-mark");
     node.addEventListener("pointerenter", (ev) => { if (ev.pointerType === "mouse") scheduleTip(node, () => tipHtmlForElem(el)); });
     node.addEventListener("pointerleave", hideTip);
     node.querySelectorAll(".badge").forEach((badge) => {
@@ -5361,7 +5890,7 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
       world.appendChild(row);
     });
     applyTransform();
-    requestAnimationFrame(() => fitView());
+    scheduleFit(false);
   }
 
   function compactPaletteDefault() {
@@ -5385,6 +5914,7 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
       state.plantOpen = false;
       renderPlant();
     }
+    scheduleFit(true);
   }
   function setPaletteOpen(open, persist) {
     if (!state.editMode) open = false;
@@ -5393,6 +5923,7 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
       try { localStorage.setItem(PALETTE_KEY, state.paletteOpen ? "1" : "0"); } catch (e) { /* ignore */ }
     }
     renderPaletteChrome();
+    if (isDesktopLayout()) scheduleFit(true);
   }
   function renderPaletteChrome() {
     const panel = $("palettePanel");
@@ -5419,7 +5950,7 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
     renderLadder();
     renderInspector();
     if (plcWireOpen) renderPlcWire();
-    if (isDesktopLayout() && !state.userZoomed) fitView(true);
+    if (isDesktopLayout()) scheduleFit(true);
   }
   function renderPalette() {
     hideTip();
@@ -5626,8 +6157,8 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
     const tag = tagByName(el.tag);
     const meta = node.querySelector(".meta");
     if (meta) {
-      if (TIMERS.has(el.type) && tag) meta.textContent = "PRE " + formatPre(tag) + " · ACC " + formatAcc(tag);
-      else if ((el.type === "CTU" || el.type === "CTD") && tag) meta.textContent = "PRE " + tag.pre + " · ACC " + tag.acc;
+      if (TIMERS.has(el.type)) meta.textContent = (!el.tag || !tag) ? t("missingTag") : (!(Number(tag.pre) > 0) ? t("missingPre") : (formatAcc(tag) + " / " + formatPre(tag)));
+      else if (el.type === "CTU" || el.type === "CTD" || el.type === "CTUD") meta.textContent = (!el.tag || !tag) ? t("missingTag") : (!(Number(tag.pre) > 0) ? t("missingPre") : (tag.acc + " / " + tag.pre));
       else if (CMP.has(el.type)) meta.textContent = (el.srcA || "?") + "=" + getNum(el.srcA) + " , " + (el.srcB || "?") + "=" + getNum(el.srcB) + " · " + (condTrue(el) ? t("true") : t("false"));
       else if (MATH.has(el.type)) meta.textContent = getNum(el.srcA) + " , " + (el.type === "MOV" ? "" : getNum(el.srcB) + " → ") + (el.dest || "?") + "=" + getNum(el.dest);
     }
@@ -5639,15 +6170,17 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
       const bar = node.querySelector(".bar > span");
       if (bar) bar.style.width = (tag.pre ? clamp(tag.acc / tag.pre, 0, 1) * 100 : 0) + "%";
     }
-    if (tag && (el.type === "CTU" || el.type === "CTD")) {
+    if (el.type === "CTU" || el.type === "CTD" || el.type === "CTUD") {
       const badges = node.querySelectorAll(".badge");
-      if (badges[0]) badges[0].classList.toggle("on", !!tag.cu);
-      if (badges[1]) badges[1].classList.toggle("on", !!tag.cd);
-      if (badges[2]) badges[2].classList.toggle("on", !!tag.dn);
+      if (badges[0]) badges[0].classList.toggle("on", !!(tag && tag.cu));
+      if (badges[1]) badges[1].classList.toggle("on", !!(tag && tag.cd));
+      if (badges[2]) badges[2].classList.toggle("on", !!(tag && tag.dn));
       const ov = node.querySelector(".badge.ov");
       const un = node.querySelector(".badge.un");
-      if (ov) { ov.hidden = !tag.ov; ov.classList.toggle("on", !!tag.ov); }
-      if (un) { un.hidden = !tag.un; un.classList.toggle("on", !!tag.un); }
+      if (ov) { ov.hidden = !(tag && tag.ov); ov.classList.toggle("on", !!(tag && tag.ov)); }
+      if (un) { un.hidden = !(tag && tag.un); un.classList.toggle("on", !!(tag && tag.un)); }
+      const bar = node.querySelector(".bar > span");
+      if (bar) bar.style.width = (tag && tag.pre ? clamp(tag.acc / tag.pre, 0, 1) * 100 : 0) + "%";
     }
     if (tag && tag.type === "BOOL") {
       node.classList.toggle("bit-on", !!tag.value);
@@ -5838,6 +6371,8 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
     hideTip();
     applyChrome();
     renderVars();
+    cachedProblems = collectProblems();
+    renderProblemLists();
     renderPalette();
     renderLadder();
     renderElemList();
@@ -6158,7 +6693,9 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
     $("modalOk").onclick = () => {
       beginEdit();
       state.tags = []; state.rungs = [makeRung([])]; state.hintTag = null;
+      state.userZoomed = false;
       autosave(); closeModal(); renderAll();
+      scheduleFit(true);
       showDeleteToast();
     };
   }
@@ -6237,7 +6774,25 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
     }
     return toggleInputBoolTag(tag);
   }
+  function elemNeedsFix(el) {
+    if (!el) return false;
+    const timerOrCounter = TIMERS.has(el.type) || el.type === "CTU" || el.type === "CTD" || el.type === "CTUD";
+    if (!timerOrCounter && !["NO", "NC", "OTE", "SET", "RST", "RES"].includes(el.type) && !CMP.has(el.type) && !MATH.has(el.type)) return false;
+    cachedProblems = collectProblems();
+    return cachedProblems.some((p) => p.elemId === el.id && p.severity === "error");
+  }
+  function openFixForElem(elemId) {
+    cachedProblems = collectProblems();
+    renderProblemLists();
+    const p = cachedProblems.find((x) => x.elemId === elemId && x.fix) || cachedProblems.find((x) => x.elemId === elemId);
+    if (p) openFixDialog(p.id);
+  }
   function handleQuickTap(el, rungId, path) {
+    if (elemNeedsFix(el)) {
+      if (state.editMode) selectElement(el.id, rungId, path);
+      openFixForElem(el.id);
+      return;
+    }
     if (state.editMode) selectElement(el.id, rungId, path);
     if (toggleElemBool(el)) return;
     const raw = el.tag || el.dest;
@@ -6394,12 +6949,28 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
     list.splice(idx, 0, el);
   }
 
+  function nextFreeTag(prefix) {
+    let i = 1;
+    while (tagByName(prefix + i)) i += 1;
+    return prefix + i;
+  }
   function createPlaced(type) {
     if (type === "BRANCH") return { id: uid("br"), type: "BRANCH", legs: [[], []] };
     const el = makeElem(type);
     if (["NO", "NC", "ONS", "OTE", "SET", "RST"].includes(type)) el.tag = (state.tags.find((x) => x.type === "BOOL") || {}).name || "";
-    if (TIMERS.has(type)) el.tag = (state.tags.find((x) => x.type === "TIMER") || {}).name || "";
-    if (type === "CTU" || type === "CTD" || type === "CTUD") el.tag = (state.tags.find((x) => x.type === "COUNTER") || {}).name || "";
+    if (TIMERS.has(type)) {
+      const name = nextFreeTag("T");
+      const tag = ensureTag(name, "TIMER");
+      tag.pre = 3000;
+      tag.unit = "s";
+      el.tag = name;
+    }
+    if (type === "CTU" || type === "CTD" || type === "CTUD") {
+      const name = nextFreeTag("C");
+      const tag = ensureTag(name, "COUNTER");
+      tag.pre = 5;
+      el.tag = name;
+    }
     if (type === "RES") el.tag = (state.tags.find((x) => x.type === "TIMER" || x.type === "COUNTER") || {}).name || "";
     if (["OSR", "OSF", "BSL", "BSR", "SQO", "FFL", "FFU"].includes(type)) el.tag = (state.tags.find((x) => x.type === "CONTROL") || {}).name || "";
     if (type === "PID") el.tag = (state.tags.find((x) => x.type === "PID") || {}).name || "";
@@ -6466,22 +7037,82 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
     state.panY = y - wy * z;
     applyTransform();
   }
+  function canvasFitRect() {
+    const stage = $("stage");
+    const box = stage.getBoundingClientRect();
+    let left = box.left;
+    let top = box.top;
+    let right = box.right;
+    let bottom = box.bottom;
+    const fabs = document.querySelector(".canvas-fabs");
+    if (fabs && getComputedStyle(fabs).visibility !== "hidden" && getComputedStyle(fabs).display !== "none") {
+      const fr = fabs.getBoundingClientRect();
+      if (fr.width > 0 && fr.height > 0) {
+        if ((fr.left + fr.right) / 2 >= (box.left + box.right) / 2) right = Math.min(right, fr.left);
+        else left = Math.max(left, fr.right);
+      }
+    }
+    const views = $("viewSwitch");
+    if (views && getComputedStyle(views).display !== "none") {
+      const vr = views.getBoundingClientRect();
+      if (vr.height > 0 && vr.bottom > top && vr.top < bottom) top = Math.max(top, vr.bottom);
+    }
+    return { left, top, right, bottom, width: Math.max(1, right - left), height: Math.max(1, bottom - top) };
+  }
+  function ladderContentBounds() {
+    const world = $("world");
+    const nodes = world ? [...world.querySelectorAll(".rung, .elem, .branch")] : [];
+    if (!nodes.length) {
+      return { x: 0, y: 0, w: Math.max(world ? world.scrollWidth : 1, 1), h: Math.max(world ? world.scrollHeight : 1, 1) };
+    }
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    nodes.forEach((node) => {
+      let x = 0, y = 0, el = node;
+      while (el && el !== world) {
+        x += el.offsetLeft;
+        y += el.offsetTop;
+        el = el.offsetParent;
+        if (el && el !== world && !world.contains(el)) break;
+      }
+      minX = Math.min(minX, x);
+      minY = Math.min(minY, y);
+      maxX = Math.max(maxX, x + node.offsetWidth);
+      maxY = Math.max(maxY, y + node.offsetHeight);
+    });
+    if (!isFinite(minX)) return { x: 0, y: 0, w: 1, h: 1 };
+    return { x: minX, y: minY, w: Math.max(1, maxX - minX), h: Math.max(1, maxY - minY) };
+  }
   function fitView(force) {
     if (!force && state.userZoomed) return;
     const stage = $("stage");
     const world = $("world");
     if (!stage || !world) return;
-    const sw = stage.clientWidth || 1;
-    const ww = Math.max(world.scrollWidth, world.offsetWidth, 1);
-    if (isDesktopLayout()) {
-      state.zoom = clamp((sw - 28) / ww, 0.42, 1.85);
-    } else {
-      state.zoom = clamp((sw - 12) / ww, 0.35, 1.35);
-    }
-    state.panX = 8;
-    state.panY = 8;
+    const view = canvasFitRect();
+    const content = ladderContentBounds();
+    const margin = 16;
+    const availW = Math.max(40, view.width - margin * 2);
+    const availH = Math.max(40, view.height - margin * 2);
+    const zoom = clamp(Math.min(availW / content.w, availH / content.h), 0.12, 2.2);
+    const stageBox = stage.getBoundingClientRect();
+    const drawnW = content.w * zoom;
+    const drawnH = content.h * zoom;
+    state.zoom = zoom;
+    state.panX = (view.left - stageBox.left) + (view.width - drawnW) / 2 - content.x * zoom;
+    state.panY = (view.top - stageBox.top) + (view.height - drawnH) / 2 - content.y * zoom;
     state.userZoomed = false;
     applyTransform();
+  }
+  let fitTicket = 0;
+  function scheduleFit(force) {
+    if (force) state.userZoomed = false;
+    if (!force && state.userZoomed) return;
+    const ticket = ++fitTicket;
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        if (ticket !== fitTicket) return;
+        fitView(true);
+      });
+    });
   }
   function markManualZoom() { state.userZoomed = true; }
 
@@ -8824,7 +9455,9 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
       if (!data) return false;
       if (state.rungs.length && !confirm(t("shareOverwrite"))) return false;
       loadSnapshot(data);
+      state.userZoomed = false;
       renderAll();
+      scheduleFit(true);
       return true;
     } catch (e) {
       return false;
@@ -9346,12 +9979,22 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
     $("btnLang").onclick = () => { state.lang = state.lang === "en" ? "he" : "en"; autosave(); renderAll(); };
     $("btnTheme").onclick = () => { state.theme = THEME_NEXT[state.theme] || "bw"; autosave(); renderAll(); };
     $("btnRun").onclick = () => {
-      state.running = !state.running;
-      if (!state.running) holdScannedOutputs();
-      applyChrome();
-      renderLive();
+      if (state.running) {
+        state.running = false;
+        holdScannedOutputs();
+        applyChrome();
+        renderLive();
+        return;
+      }
+      state.runAnyway = false;
+      if (!guardRun("run")) return;
+      startRunOrStep("run");
     };
-    $("btnStep").onclick = () => { scanOnce(SCAN_MS); renderLive(); };
+    $("btnStep").onclick = () => {
+      state.runAnyway = false;
+      if (!guardRun("step")) return;
+      startRunOrStep("step");
+    };
     $("btnResetCircuit").onclick = () => { resetCircuitStats(); };
     $("btnResetCircuit").addEventListener("pointerenter", (ev) => {
       if (ev.pointerType !== "mouse") return;
@@ -9391,8 +10034,8 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
       window.visualViewport.addEventListener("resize", fitOverlayToViewport);
       window.visualViewport.addEventListener("scroll", fitOverlayToViewport);
     }
-    window.addEventListener("resize", () => { fitView(); fitOverlayToViewport(); if (studyMode === "gates") fitAllGateViews(true); });
-    window.addEventListener("orientationchange", () => setTimeout(() => { fitView(); if (studyMode === "gates") fitAllGateViews(true); }, 50));
+    window.addEventListener("resize", () => { scheduleFit(true); fitOverlayToViewport(); if (studyMode === "gates") fitAllGateViews(true); });
+    window.addEventListener("orientationchange", () => setTimeout(() => { scheduleFit(true); if (studyMode === "gates") fitAllGateViews(true); }, 50));
     $("btnHelpHintOpen").onclick = () => { dismissHelpHint(); openHelp(); };
     $("btnHelpHintOk").onclick = dismissHelpHint;
     $("scanInfo").onclick = (ev) => { ev.stopPropagation(); showScanHelp(ev.clientX, ev.clientY); };
@@ -9424,7 +10067,7 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
       const f = e.target.files[0]; if (!f) return;
       const rd = new FileReader();
       rd.onload = () => {
-        try { const data = JSON.parse(rd.result); beginEdit(); loadSnapshot(data); renderAll(); }
+        try { const data = JSON.parse(rd.result); beginEdit(); loadSnapshot(data); state.userZoomed = false; renderAll(); scheduleFit(true); }
         catch (err) { alert(t("importBad")); }
       };
       rd.readAsText(f);
@@ -9489,7 +10132,7 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
     if ($("btnEditModeMenu")) $("btnEditModeMenu").onclick = () => { closeAppMenu(); toggleEdit(); };
     $("btnZoomIn").onclick = () => { hideTip(); markManualZoom(); zoomAt(window.innerWidth / 2, window.innerHeight / 2, state.zoom * 1.15); };
     $("btnZoomOut").onclick = () => { hideTip(); markManualZoom(); zoomAt(window.innerWidth / 2, window.innerHeight / 2, state.zoom / 1.15); };
-    $("btnFit").onclick = () => { hideTip(); state.userZoomed = false; fitView(true); };
+    $("btnFit").onclick = () => { hideTip(); state.userZoomed = false; scheduleFit(true); };
     $("btnPlantToggle").onclick = () => {
       state.plantOpen = !state.plantOpen;
       if (state.plantOpen) setVarsOpen(false);
@@ -9611,15 +10254,23 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
       }
       if (ev.key === "+" || ev.key === "=" || ev.code === "NumpadAdd") { ev.preventDefault(); markManualZoom(); zoomAt(innerWidth / 2, innerHeight / 2, state.zoom * 1.15); }
       if (ev.key === "-" || ev.code === "NumpadSubtract") { ev.preventDefault(); markManualZoom(); zoomAt(innerWidth / 2, innerHeight / 2, state.zoom / 1.15); }
-      if (ev.key === "0") { state.userZoomed = false; fitView(true); }
+      if (ev.key === "0") { state.userZoomed = false; scheduleFit(true); }
       if (ev.key === " ") {
         ev.preventDefault();
-        state.running = !state.running;
-        if (!state.running) holdScannedOutputs();
-        applyChrome();
-        renderLive();
+        if (state.running) {
+          state.running = false;
+          holdScannedOutputs();
+          applyChrome();
+          renderLive();
+        } else {
+          state.runAnyway = false;
+          if (guardRun("run")) startRunOrStep("run");
+        }
       }
-      if (ev.key === ".") { scanOnce(SCAN_MS); renderLive(); }
+      if (ev.key === ".") {
+        state.runAnyway = false;
+        if (guardRun("step")) startRunOrStep("step");
+      }
       if (ev.key === "Escape") { cancelDrag(); closeMenuExplain(); closeModal(); closeAddMenu(); closeElemMenu(); closeStudy(); hideTip(); }
       if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "z" && !ev.shiftKey) { ev.preventDefault(); undoEdit(); return; }
       if ((ev.ctrlKey || ev.metaKey) && (ev.key.toLowerCase() === "y" || (ev.key.toLowerCase() === "z" && ev.shiftKey))) { ev.preventDefault(); redoEdit(); return; }
@@ -9687,6 +10338,12 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
     if ($("btnExplain")) $("btnExplain").textContent = t("explanations");
     if ($("btnDrawer")) $("btnDrawer").textContent = t("variables");
     if ($("btnSideVars")) $("btnSideVars").textContent = t("variables");
+    if ($("btnSideProblems")) {
+      const badge = $("problemBadge");
+      $("btnSideProblems").textContent = "";
+      $("btnSideProblems").appendChild(document.createTextNode(state.lang === "he" ? "בעיות " : "Problems "));
+      if (badge) $("btnSideProblems").appendChild(badge);
+    }
     if ($("btnMenuSidePanel")) $("btnMenuSidePanel").textContent = t("sidePanel");
     if ($("btnSideExplain")) $("btnSideExplain").textContent = t("explanations");
     if ($("btnVarsGroup")) $("btnVarsGroup").textContent = state.varsByRung ? t("varsByRung") : t("varsAllTags");
@@ -9740,6 +10397,7 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
       renderPlant();
       renderExplain();
     }
+    scheduleFit(true);
   }
 
   function elemReadsWrites(el, name) {
@@ -9971,6 +10629,7 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
     else if (view === "gates") openStudy("gates");
     else if (view === "st") openStudy("st");
     applyChrome();
+    if (view === "ladder") scheduleFit(true);
   }
 
   function usedInstructions() {
@@ -10481,8 +11140,10 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
 
   function bindV114() {
     if ($("btnExplain")) $("btnExplain").onclick = () => setExplainOpen(!state.explainOpen);
-    if ($("btnSideVars")) $("btnSideVars").onclick = () => { setExplainOpen(false); setDesktopSideCollapsed(false); };
+    if ($("btnSideVars")) $("btnSideVars").onclick = () => { hideProblems(); setExplainOpen(false); setDesktopSideCollapsed(false); };
     if ($("btnSideExplain")) $("btnSideExplain").onclick = () => setExplainOpen(true);
+    if ($("btnSideProblems")) $("btnSideProblems").onclick = () => { setDesktopSideCollapsed(false); showProblems(); };
+    if ($("problemsClose")) $("problemsClose").onclick = hideProblems;
     if ($("btnVarsGroup")) $("btnVarsGroup").onclick = () => { state.varsByRung = !state.varsByRung; applyChrome(); renderVars(); };
     if ($("btnSideCollapse")) $("btnSideCollapse").onclick = () => {
       setDesktopSideCollapsed(!state.desktopSideCollapsed);
@@ -10502,13 +11163,13 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
         const startX = ev.clientX;
         const startW = parseFloat(getComputedStyle(document.body).getPropertyValue("--desk-side")) || 320;
         const move = (e) => {
-          const next = Math.max(280, Math.min(360, startW + (startX - e.clientX)));
+          const next = Math.max(260, Math.min(480, startW + (startX - e.clientX)));
           document.body.style.setProperty("--desk-side", next + "px");
         };
         const up = () => {
           window.removeEventListener("pointermove", move);
           window.removeEventListener("pointerup", up);
-          fitView(true);
+          scheduleFit(true);
         };
         window.addEventListener("pointermove", move);
         window.addEventListener("pointerup", up);
@@ -10556,8 +11217,8 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
     window.addEventListener("beforeinstallprompt", (ev) => { ev.preventDefault(); deferredPrompt = ev; renderInstallChip(); });
     window.addEventListener("appinstalled", () => { deferredPrompt = null; renderInstallChip(); applyChrome(); });
     document.addEventListener("fullscreenchange", () => { state.fullscreen = !!(document.fullscreenElement || document.webkitFullscreenElement) || document.body.classList.contains("focus-mode"); applyChrome(); });
-    window.addEventListener("resize", () => { if ($("tutorial") && !$("tutorial").hidden) placeTutorialHole(); if (state.timingOpen) drawTiming(); if (studyMode === "gates") fitAllGateViews(true); if (plcWireOpen) fitPlcWireView(true); applyDesktopLayout(); if (!state.userZoomed) fitView(true); });
-    window.addEventListener("orientationchange", () => setTimeout(() => { if (plcWireOpen) fitPlcWireView(true); }, 80));
+    window.addEventListener("resize", () => { if ($("tutorial") && !$("tutorial").hidden) placeTutorialHole(); if (state.timingOpen) drawTiming(); if (studyMode === "gates") fitAllGateViews(true); if (plcWireOpen) fitPlcWireView(true); applyDesktopLayout(); scheduleFit(true); });
+    window.addEventListener("orientationchange", () => setTimeout(() => { if (plcWireOpen) fitPlcWireView(true); scheduleFit(true); }, 80));
     window.addEventListener("keydown", (ev) => {
       if (ev.key !== "Escape") return;
       closeVarMenu();
@@ -11929,7 +12590,7 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
   window.PLC = {
     state,
     loadTemplate,
-    restoreSnapshot(data) { loadSnapshot(data); state.running = false; renderAll(); },
+    restoreSnapshot(data) { loadSnapshot(data); state.running = false; state.userZoomed = false; renderAll(); scheduleFit(true); },
     undo: undoEdit,
     redo: redoEdit,
     historySize() { return undoStack.length; },
@@ -12012,7 +12673,9 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
     plcPlaceJunction,
     acronymLine,
     acronymEnglish,
-    paletteTypes
+    paletteTypes,
+    syncCircuitTags,
+    collectProblems
   };
 
   /* ------------------------------------------------------------------ */
@@ -12045,7 +12708,7 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
     updateUndoButtons();
     applyDesktopLayout();
     setVarsOpen(isDesktopLayout() ? !state.desktopSideCollapsed : window.innerWidth >= 1440);
-    fitView(true);
+    scheduleFit(true);
     renderElemList();
     applyChrome();
     renderPlant();
