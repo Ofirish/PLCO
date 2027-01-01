@@ -570,7 +570,9 @@ header h1 {
   border: 2px dashed transparent;
   flex: 0 0 22px;
 }
-.slot.over { border-color: var(--focus); background: rgba(154,208,255,.15); }
+.slot.over { border-color: var(--focus); background: rgba(154,208,255,.15); box-shadow: 0 0 0 2px var(--focus); }
+[data-theme="bw"] .slot.over { border-color: #ffffff; background: #ffffff; box-shadow: 0 0 0 3px #ffffff; }
+body.desktop-layout .slot { width: 28px; flex-basis: 24px; min-height: 72px; }
 .elem {
   min-width: 108px;
   min-height: 84px;
@@ -946,17 +948,24 @@ body.dragging .trash { display: flex; }
 .tooltip {
   display: none;
   position: fixed;
-  z-index: 30;
+  z-index: 60;
   max-width: min(360px, calc(100vw - 24px));
-  background: #081018;
-  color: #f4fbff;
-  border: 2px solid var(--focus);
+  background: var(--panel);
+  color: var(--ink);
+  border: 2px solid var(--line);
   border-radius: 12px;
   padding: 10px 12px;
   box-shadow: var(--shadow);
   pointer-events: none;
+  font-size: 14px;
+  line-height: 1.35;
 }
 .tooltip.show { display: block; }
+.tooltip strong { display: block; margin-bottom: 4px; }
+.tooltip .tip-live { font-weight: 800; margin: 4px 0; }
+[data-theme="bw"] .tooltip { background: #000000; color: #ffffff; border-color: #ffffff; }
+[data-theme="neon"] .tooltip { background: #070b14; color: #e8f7ff; border-color: #2de2ff; }
+[data-theme="crt"] .tooltip, html:not([data-theme]) .tooltip { background: #101410; color: #e8ffe8; border-color: #3dff7a; }
 .inspector {
   display: none;
   gap: 8px;
@@ -1761,7 +1770,7 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
 <div class="app">
   <header class="app-header">
     <h1 id="appTitle">PLCO</h1>
-    <button type="button" class="app-version" id="appVersion" title="בדוק עדכונים" aria-label="בדוק עדכונים">v1.15.9</button>
+    <button type="button" class="app-version" id="appVersion" title="בדוק עדכונים" aria-label="בדוק עדכונים">v1.15.10</button>
     <div class="header-actions" id="headerActions">
       <button type="button" id="btnRun" class="run-btn primary">Run</button>
       <button type="button" id="btnStep">Step</button>
@@ -2049,7 +2058,7 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
   /* Constants and helpers                                               */
   /* ------------------------------------------------------------------ */
   const STORAGE_KEY = "plco.design.v1";
-  const APP_VERSION = "v1.15.9";
+  const APP_VERSION = "v1.15.10";
   const HELP_HINT_KEY = "plco.helpHintSeen";
   const LIST_KEY = "plco.elemListOpen";
   const PALETTE_KEY = "plco.paletteOpen";
@@ -2731,6 +2740,74 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
     BRANCH: { en: ["Parallel OR branch", "Power passes if any parallel leg is true."], he: ["ענף OR מקבילי", "המתח עובר אם לפחות ענף מקבילי אחד מתקיים."] }
   };
 
+  const ACRONYM = {
+    NO: { en: "Normally Open", he: "מגע פתוח במנוחה" },
+    NC: { en: "Normally Closed", he: "מגע סגור במנוחה" },
+    OTE: { en: "Output Energize", he: "הפעלת יציאה" },
+    OTL: { en: "Output Latch", he: "נעילת יציאה" },
+    OTU: { en: "Output Unlatch", he: "שחרור נעילת יציאה" },
+    SET: { en: "Set", he: "נעילה" },
+    RST: { en: "Reset", he: "שחרור" },
+    ONS: { en: "One-Shot", he: "פעימה חד־פעמית" },
+    OSR: { en: "One-Shot Rising", he: "פעימת עלייה" },
+    OSF: { en: "One-Shot Falling", he: "פעימת ירידה" },
+    TON: { en: "Timer On-Delay", he: "טיימר השהיית הפעלה" },
+    TOF: { en: "Timer Off-Delay", he: "טיימר השהיית כיבוי" },
+    RTO: { en: "Retentive Timer On", he: "טיימר צובר בהשהיית הפעלה" },
+    CTU: { en: "Count Up", he: "ספירה למעלה" },
+    CTD: { en: "Count Down", he: "ספירה למטה" },
+    CTUD: { en: "Count Up/Down", he: "ספירה למעלה ולמטה" },
+    RES: { en: "Reset (timer/counter)", he: "איפוס טיימר או מונה" },
+    EQU: { en: "Equal", he: "שווה" },
+    NEQ: { en: "Not Equal", he: "לא שווה" },
+    GRT: { en: "Greater Than", he: "גדול מ" },
+    GEQ: { en: "Greater Than or Equal", he: "גדול או שווה" },
+    LES: { en: "Less Than", he: "קטן מ" },
+    LEQ: { en: "Less Than or Equal", he: "קטן או שווה" },
+    LIM: { en: "Limit Test", he: "בדיקת גבול" },
+    MEQ: { en: "Masked Equal", he: "שוויון עם מסכה" },
+    ADD: { en: "Add", he: "חיבור" },
+    SUB: { en: "Subtract", he: "חיסור" },
+    MUL: { en: "Multiply", he: "כפל" },
+    DIV: { en: "Divide", he: "חילוק" },
+    MOD: { en: "Modulo", he: "שארית חלוקה" },
+    NEG: { en: "Negate", he: "שלילת ערך" },
+    MOV: { en: "Move", he: "העברת ערך" },
+    CLR: { en: "Clear", he: "איפוס ערך" },
+    AND: { en: "Bitwise AND", he: "וגם סיביות" },
+    OR: { en: "Bitwise OR", he: "או סיביות" },
+    XOR: { en: "Bitwise XOR", he: "או בלעדי של סיביות" },
+    BSL: { en: "Bit Shift Left", he: "הזזת סיביות שמאלה" },
+    BSR: { en: "Bit Shift Right", he: "הזזת סיביות ימינה" },
+    SQO: { en: "Sequencer Output", he: "יציאת סיקוונסר" },
+    FIFO: { en: "First In First Out", he: "ראשון נכנס ראשון יוצא" },
+    FFL: { en: "FIFO Load", he: "טעינה לתור FIFO" },
+    FFU: { en: "FIFO Unload", he: "פריקה מתור FIFO" },
+    PID: { en: "Proportional-Integral-Derivative", he: "בקר יחסי־אינטגרלי־דיפרנציאלי" },
+    JMP: { en: "Jump", he: "קפיצה" },
+    LBL: { en: "Label", he: "תווית" },
+    MCR: { en: "Master Control Reset", he: "איפוס בקרת מאסטר" },
+    BRANCH: { en: "parallel branch", he: "ענף מקבילי", label: "OR" },
+    COM: { en: "Common", he: "משותף" },
+    "L+": { en: "positive DC supply", he: "הזנת זרם ישר חיובית" },
+    M: { en: "DC supply return", he: "חזרת הזנת זרם ישר" },
+    PNP: { en: "PNP transistor type", he: "סוג טרנזיסטור PNP" },
+    NPN: { en: "NPN transistor type", he: "סוג טרנזיסטור NPN" },
+    DC: { en: "Direct Current", he: "זרם ישר" },
+    AC: { en: "Alternating Current", he: "זרם חילופין" },
+    TRIAC: { en: "Triode for Alternating Current", he: "מתג זרם חילופין" },
+    CPU: { en: "Central Processing Unit", he: "יחידת עיבוד מרכזית" },
+    "I/O": { en: "Input/Output", he: "כניסות ויציאות" },
+    PRE: { en: "Preset", he: "ערך קבוע מראש" },
+    ACC: { en: "Accumulated", he: "ערך שנצבר" },
+    DN: { en: "Done", he: "סיום" },
+    TT: { en: "Timer Timing", he: "הטיימר סופר" },
+    EN: { en: "Enable", he: "אפשר" },
+    CU: { en: "Count Up enable", he: "ספירה למעלה פעילה" },
+    CD: { en: "Count Down enable", he: "ספירה למטה פעילה" }
+  };
+  const GLOSS_ACRONYMS = ["OTL", "OTU", "FIFO", "COM", "L+", "M", "PNP", "NPN", "DC", "AC", "TRIAC", "CPU", "I/O", "PRE", "ACC", "DN", "TT", "EN"];
+
   const GLOSS_USE = {
     NO: { en: "Start buttons, seal-in contacts, sensor inputs.", he: "לחצני התנעה, מגעי החזקה עצמית, כניסות חיישן." },
     NC: { en: "Stop, E-Stop and overload contacts that must fail safe.", he: "לחצני עצירה, חירום ועומס יתר שחייבים להישאר בטוחים גם בתקלה." },
@@ -2955,6 +3032,19 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
     const pair = ELEM_I18N[type] ? ELEM_I18N[type][state.lang] : [type, ""];
     return state.lang === "he" ? [isolateBidi(pair[0]), isolateBidi(pair[1])] : pair;
   };
+  function acronymLine(key) {
+    const item = ACRONYM[key];
+    if (!item) return "";
+    const label = item.label || key;
+    let line = label + " — " + item.en;
+    if (state.lang === "he" && item.he) line += " (" + item.he + ")";
+    return state.lang === "he" ? isolateBidi(line) : line;
+  }
+  function acronymHelp(key) {
+    const item = ACRONYM[key];
+    if (!item) return "";
+    return state.lang === "he" ? isolateBidi(item.he) : item.en;
+  }
 
   function tagByName(name) {
     if (!name) return null;
@@ -5172,10 +5262,22 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
     info.type = "button";
     info.className = "info-badge";
     info.textContent = "i";
-    info.addEventListener("click", (ev) => { ev.stopPropagation(); showTip(el, ev.clientX, ev.clientY); });
+    info.addEventListener("click", (ev) => { ev.stopPropagation(); showTip(el, ev.clientX, ev.clientY, node); });
     node.appendChild(info);
-    node.addEventListener("pointerenter", (ev) => { if (ev.pointerType === "mouse") showTip(el, ev.clientX, ev.clientY); });
+    node.addEventListener("pointerenter", (ev) => { if (ev.pointerType === "mouse") scheduleTip(node, () => tipHtmlForElem(el)); });
     node.addEventListener("pointerleave", hideTip);
+    node.querySelectorAll(".badge").forEach((badge) => {
+      badge.addEventListener("pointerenter", (ev) => {
+        if (ev.pointerType !== "mouse") return;
+        ev.stopPropagation();
+        scheduleTip(badge, () => tipHtmlForAcronym(badge.textContent.trim()));
+      });
+      badge.addEventListener("pointerleave", (ev) => {
+        ev.stopPropagation();
+        hideTip();
+        if (ev.pointerType === "mouse") scheduleTip(node, () => tipHtmlForElem(el));
+      });
+    });
     node.addEventListener("click", (ev) => {
       if (ev.target.classList.contains("info-badge")) return;
       ev.preventDefault();
@@ -5318,7 +5420,8 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
       b.className = "pal-item";
       b.textContent = paletteLabel(type);
       b.setAttribute("aria-label", paletteLabel(type));
-      b.addEventListener("pointerenter", (ev) => { if (ev.pointerType === "mouse") showTip({ type }, ev.clientX, ev.clientY); });
+      b.draggable = false;
+      b.addEventListener("pointerenter", (ev) => { if (ev.pointerType === "mouse") scheduleTip(b, () => tipHtmlForType(type)); });
       b.addEventListener("pointerleave", hideTip);
       b.addEventListener("pointerdown", hideTip);
       bindDragNew(b, type);
@@ -5862,25 +5965,76 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
   /* ------------------------------------------------------------------ */
   /* Tooltips, glossary, modals                                          */
   /* ------------------------------------------------------------------ */
-  function showTip(el, x, y) {
-    if (drag || pan || tipSuppressed) return;
+  let tipTimer = 0;
+  let tipAnchor = null;
+  function escTip(s) {
+    return String(s == null ? "" : s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+  }
+  function liveTipText(el) {
+    const raw = el && (el.tag || el.dest);
+    if (!raw) return "";
+    const tag = tagByName(String(raw).split(".")[0]);
+    if (!tag) return raw;
+    if (tag.type === "BOOL") return raw + " · " + (tag.value ? t("on") : t("off"));
+    if (tag.type === "TIMER" || tag.type === "COUNTER") return raw + " · ACC " + tag.acc + " / PRE " + tag.pre;
+    return raw + " · " + tag.value;
+  }
+  function tipHtmlForType(type) {
+    const tx = elemText(type);
+    const line = acronymLine(type) || tx[0];
+    return "<strong>" + escTip(line) + "</strong><div>" + escTip(tx[1] || "") + "</div>";
+  }
+  function tipHtmlForElem(el) {
+    const live = liveTipText(el);
+    return tipHtmlForType(el.type) + (live ? "<div class='tip-live'>" + escTip(live) + "</div>" : "");
+  }
+  function tipHtmlForAcronym(key) {
+    const line = acronymLine(key);
+    if (!line) return "";
+    return "<strong>" + escTip(line) + "</strong><div>" + escTip(acronymHelp(key)) + "</div>";
+  }
+  function placeTip(anchor) {
     const tip = $("tooltip");
-    const tx = elemText(el.type);
-    let extra = "";
-    if (el.tag) extra += "<div>" + el.tag + "</div>";
-    const tag = tagByName(el.tag);
-    if (tag) {
-      extra += "<div>" + t("live") + ": " + (tag.type === "BOOL" ? (tag.value ? t("on") : t("off")) : ("ACC " + tag.acc)) + "</div>";
-      if (tag.pre) extra += "<div>" + t("preset") + ": " + tag.pre + "</div>";
-      if (tag.desc) extra += "<div>" + tag.desc + "</div>";
-      if (tag.forced) extra += "<div>F</div>";
-    }
-    tip.innerHTML = "<strong>" + tx[0] + "</strong><div>" + tx[1] + "</div>" + extra;
+    if (!tip || !anchor) return;
+    const r = anchor.getBoundingClientRect();
+    const tw = tip.offsetWidth || 280;
+    const th = tip.offsetHeight || 90;
+    let left = r.right + 8;
+    let top = r.top;
+    if (left + tw > window.innerWidth - 8) left = r.left - tw - 8;
+    tip.style.left = clamp(left, 8, Math.max(8, window.innerWidth - tw - 8)) + "px";
+    tip.style.top = clamp(top, 8, Math.max(8, window.innerHeight - th - 8)) + "px";
+  }
+  function paintTip(html, anchor) {
+    if (!html || drag || pan || tipSuppressed) return;
+    const tip = $("tooltip");
+    tip.innerHTML = html;
     tip.classList.add("show");
-    tip.style.left = clamp(x + 12, 8, window.innerWidth - 280) + "px";
-    tip.style.top = clamp(y + 12, 8, window.innerHeight - 140) + "px";
+    placeTip(anchor);
+  }
+  function scheduleTip(anchor, htmlFn) {
+    hideTip();
+    if (!anchor || typeof htmlFn !== "function") return;
+    tipAnchor = anchor;
+    tipTimer = setTimeout(() => {
+      if (tipAnchor !== anchor) return;
+      paintTip(htmlFn(), anchor);
+    }, 400);
+  }
+  function showTip(el, x, y, anchor) {
+    if (drag || pan || tipSuppressed) return;
+    const node = anchor || (el && el.id && document.querySelector('#world .elem[data-el="' + el.id + '"]'));
+    paintTip(el && el.type ? tipHtmlForElem(el) : "", node || $("stage"));
+    if (!node && x != null) {
+      const tip = $("tooltip");
+      tip.style.left = clamp(x + 12, 8, window.innerWidth - 280) + "px";
+      tip.style.top = clamp(y + 12, 8, window.innerHeight - 140) + "px";
+    }
   }
   function hideTip() {
+    clearTimeout(tipTimer);
+    tipTimer = 0;
+    tipAnchor = null;
     const tip = $("tooltip");
     if (tip) tip.classList.remove("show");
   }
@@ -5947,6 +6101,10 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
       const tx = elemText(type);
       const use = uiText(GLOSS_USE[type][state.lang]);
       return "<div class='gloss-item' data-g='" + (tx[0] + " " + tx[1] + " " + type).toLowerCase() + "'><strong>" + symbolOf(type) + " · " + tx[0] + "</strong><div>" + tx[1] + "</div><div>" + t("typical") + ": " + use + "</div></div>";
+    }).join("") + GLOSS_ACRONYMS.map((key) => {
+      const line = acronymLine(key);
+      const help = acronymHelp(key);
+      return "<div class='gloss-item' data-g='" + (key + " " + line + " " + help).toLowerCase() + "'><strong>" + escTip(line) + "</strong><div>" + escTip(help) + "</div></div>";
     }).join("") + DEVICE_TYPES.map((type) => {
       const name = deviceLabel(type);
       const desc = uiText(DEVICE_GLOSS[type][state.lang]);
@@ -6139,8 +6297,9 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
         g.style.top = ev.clientY + "px";
         g.textContent = paletteLabel(drag.kind === "new" ? drag.type : drag.el.type);
         document.querySelectorAll(".slot.over, .trash.over").forEach((n) => n.classList.remove("over"));
+        const slot = slotFromPoint(ev.clientX, ev.clientY);
+        if (slot) slot.classList.add("over");
         const hit = document.elementFromPoint(ev.clientX, ev.clientY);
-        if (hit && hit.classList.contains("slot")) hit.classList.add("over");
         if (hit && (hit.id === "trashZone" || hit.closest("#trashZone"))) $("trashZone").classList.add("over");
       }
       return;
@@ -6163,11 +6322,12 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
   function onPointerUp(ev) {
     const dragged = !!(drag && drag.moved);
     if (dragged) {
+      if ($("ghost")) $("ghost").hidden = true;
       const hit = document.elementFromPoint(ev.clientX, ev.clientY);
       const trash = hit && (hit.id === "trashZone" || (hit.closest && hit.closest("#trashZone")));
+      const slot = trash ? null : slotFromPoint(ev.clientX, ev.clientY);
       if (state.editMode && trash && drag.kind === "move") { beginEdit(); removeElem(drag.el.id); showDeleteToast(); }
-      else if (state.editMode && hit && hit.classList.contains("slot")) { beginEdit(); dropOnSlot(hit, drag); }
-      $("ghost").hidden = true;
+      else if (state.editMode && slot) { beginEdit(); dropOnSlot(slot, drag); }
       document.querySelectorAll(".slot.over, .trash.over").forEach((n) => n.classList.remove("over"));
       autosave(); renderAll();
     }
@@ -6305,15 +6465,46 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
   }
   function markManualZoom() { state.userZoomed = true; }
 
-  function nearestSlot(x, y) {
+  function nearestSlot(x, y, root) {
     let best = null;
     let bestD = Infinity;
-    document.querySelectorAll("#world .slot").forEach((slot) => {
+    (root || document).querySelectorAll("#world .slot, .slot").forEach((slot) => {
+      if (root && !root.contains(slot)) return;
       const r = slot.getBoundingClientRect();
       const d = Math.hypot((r.left + r.right) / 2 - x, (r.top + r.bottom) / 2 - y);
       if (d < bestD) { bestD = d; best = slot; }
     });
     return best;
+  }
+  function slotFromPoint(x, y) {
+    const ghost = $("ghost");
+    const ghostHidden = ghost ? ghost.hidden : true;
+    if (ghost) ghost.hidden = true;
+    const hit = document.elementFromPoint(x, y);
+    if (ghost) ghost.hidden = ghostHidden;
+    if (hit && hit.classList && hit.classList.contains("slot")) return hit;
+    const rung = hit && hit.closest && hit.closest("#world .rung");
+    if (rung) return nearestSlot(x, y, rung);
+    const stage = $("stage");
+    if (stage) {
+      const box = stage.getBoundingClientRect();
+      if (x >= box.left && x <= box.right && y >= box.top && y <= box.bottom) {
+        const near = nearestSlot(x, y);
+        if (near) {
+          const rr = near.closest(".rung") && near.closest(".rung").getBoundingClientRect();
+          if (rr && y >= rr.top - 12 && y <= rr.bottom + 12 && x >= rr.left - 12 && x <= rr.right + 12) return near;
+        }
+      }
+    }
+    return null;
+  }
+  function cancelDrag() {
+    drag = null;
+    if ($("ghost")) $("ghost").hidden = true;
+    document.body.classList.remove("dragging");
+    document.querySelectorAll(".slot.over, .trash.over").forEach((n) => n.classList.remove("over"));
+    hideTip();
+    releaseTips();
   }
 
   function renderAddMenu() {
@@ -6669,7 +6860,9 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
     const menu = $("elemMenu");
     const tagName = el.tag || el.dest || "";
     const tag = tagByName(String(tagName).split(".")[0]);
-    let html = "<h3>" + t("componentMenu") + " · " + paletteLabel(el.type) + (tagName ? " · " + tagName : "") + "</h3><div class='menu-actions'>";
+    let html = "<h3>" + t("componentMenu") + " · " + paletteLabel(el.type) + (tagName ? " · " + tagName : "") + "</h3>";
+    if (acronymLine(el.type)) html += "<p class='menu-acro'>" + escTip(acronymLine(el.type)) + "</p>";
+    html += "<div class='menu-actions'>";
     if (tag && tag.type === "BOOL") {
       html += "<button type='button' id='compForceOn'>" + t("forceOn") + "</button>";
       html += "<button type='button' id='compForceOff'>" + t("forceOff") + "</button>";
@@ -9407,7 +9600,7 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
         renderLive();
       }
       if (ev.key === ".") { scanOnce(SCAN_MS); renderLive(); }
-      if (ev.key === "Escape") { closeMenuExplain(); closeModal(); closeAddMenu(); closeElemMenu(); closeStudy(); hideTip(); }
+      if (ev.key === "Escape") { cancelDrag(); closeMenuExplain(); closeModal(); closeAddMenu(); closeElemMenu(); closeStudy(); hideTip(); }
       if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "z" && !ev.shiftKey) { ev.preventDefault(); undoEdit(); return; }
       if ((ev.ctrlKey || ev.metaKey) && (ev.key.toLowerCase() === "y" || (ev.key.toLowerCase() === "z" && ev.shiftKey))) { ev.preventDefault(); redoEdit(); return; }
       if ((ev.key === "Delete" || ev.key === "Backspace") && state.selected) {
@@ -10714,7 +10907,7 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
       if (plcIsNcDevice(device.kind)) svg += "<line x1='" + (x + 16) + "' y1='" + (y + 12) + "' x2='" + (x + 48) + "' y2='" + (y + 12) + "' stroke='" + stroke + "' stroke-width='3'/>";
     }
     svg += "<text class='plc-label-dev' x='" + (x + 32) + "' y='" + (y + 68) + "' text-anchor='middle' fill='" + ink + "' font-size='20'>" + device.tag + "</text>";
-    svg += "<text class='plc-label-cap' x='" + (x + 32) + "' y='" + (y + 88) + "' text-anchor='middle' direction='" + (state.lang === "he" ? "rtl" : "ltr") + "' unicode-bidi='isolate' fill='" + ink + "' font-size='16'>" + plcDeviceTitle(device.kind) + "</text>";
+    svg += "<text class='plc-label-cap' data-acro='" + (device.kind === "pnp" ? "PNP" : device.kind === "npn" ? "NPN" : "") + "' x='" + (x + 32) + "' y='" + (y + 88) + "' text-anchor='middle' direction='" + (state.lang === "he" ? "rtl" : "ltr") + "' unicode-bidi='isolate' fill='" + ink + "' font-size='16'>" + plcDeviceTitle(device.kind) + "</text>";
     svg += "</g>";
     return svg;
   }
@@ -10754,14 +10947,14 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
     const sourceIn = card.kind === "dcInSource";
     const sinkOut = card.kind === "dcOutSink";
     const sourceOut = card.kind === "dcOutSource";
-    let svg = "<svg class='plc-card-svg' data-plc-card='" + card.id + "' width='" + width + "' height='" + height + "' viewBox='0 0 " + width + " " + height + "' role='img' aria-label='" + plcCardTitle(card.kind) + "'>";
+    let svg = "<svg class='plc-card-svg' data-plc-card='" + card.id + "' data-acro='I/O' width='" + width + "' height='" + height + "' viewBox='0 0 " + width + " " + height + "' role='img' aria-label='" + plcCardTitle(card.kind) + "'>";
     svg += "<rect x='8' y='8' width='" + (width - 16) + "' height='" + (height - 16) + "' rx='14' fill='var(--bg)' stroke='" + (cardErr ? "var(--bad)" : stroke) + "' stroke-width='3'/>";
     svg += plcSvgText("plc-label-title", 24, 40, plcCardTitle(card.kind), 24, ink, "start", true);
     svg += plcSvgText("plc-label-cap", 24, 66, card.supply + " · " + card.points + " " + stripBidi(t("plcPoints")), 18, ink, "start", true);
     const supplyY = top + Math.round(card.points * rowH / 2);
     svg += "<g class='plc-supply' data-plc-supply='" + card.id + "'>";
     svg += "<circle class='plc-supply-sym' cx='" + supplyCx + "' cy='" + supplyY + "' r='" + supplyR + "' fill='var(--bg2)' stroke='" + stroke + "' stroke-width='3'/>";
-    svg += "<text class='plc-supply-text' x='" + supplyCx + "' y='" + (supplyY + 7) + "' text-anchor='middle' fill='" + ink + "' font-size='20'>" + (ac ? "~" : "DC") + "</text>";
+    svg += "<text class='plc-supply-text' data-acro='" + (ac ? "AC" : "DC") + "' x='" + supplyCx + "' y='" + (supplyY + 7) + "' text-anchor='middle' fill='" + ink + "' font-size='20'>" + (ac ? "~" : "DC") + "</text>";
     svg += "<text class='plc-label-cap plc-supply-volt' x='" + (supplyCx + supplyR + 10) + "' y='" + (supplyY + 6) + "' fill='" + ink + "' font-size='16'>" + card.supply + "</text>";
     svg += "<text class='plc-pole' x='18' y='" + (supplyY - supplyR + 10) + "' fill='" + ink + "' font-size='28' font-weight='800'>" + (ac ? "L" : (card.polarity === "reversed" ? "−" : "+")) + "</text>";
     svg += "<text class='plc-pole' x='18' y='" + (supplyY + supplyR + 8) + "' fill='" + ink + "' font-size='28' font-weight='800'>" + (ac ? "N" : (card.polarity === "reversed" ? "+" : "−")) + "</text>";
@@ -10778,7 +10971,7 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
     const comRail = (sinkIn || sourceOut || card.kind === "acIn" || card.kind === "acOut") ? minusBus : plusBus;
     if (meta.com !== "none") {
       const comLabel = meta.com === "minus" ? "COM −" : meta.com === "plus" ? "COM +" : meta.com === "plusV" ? "+V" : meta.com === "com" ? "COM" : "COM ~";
-      svg += "<g class='plc-com' data-plc-com='" + card.id + "'>";
+      svg += "<g class='plc-com' data-plc-com='" + card.id + "' data-acro='COM'>";
       svg += "<circle class='plc-pin-hit' data-plc-pin='" + card.id + ":COM' cx='" + screwX + "' cy='" + comY + "' r='14' fill='" + (card.comConnected ? stroke : "var(--bg)") + "' stroke='" + stroke + "' stroke-width='3'/>";
       svg += "<circle class='plc-pin-hit' data-plc-pin='" + card.id + ":COM' cx='" + screwX + "' cy='" + comY + "' r='22' fill='transparent'/>";
       svg += "<text class='plc-label-term' x='" + (screwX + 24) + "' y='" + (comY + 7) + "' fill='" + ink + "' font-size='20'>" + comLabel + (card.comConnected ? "" : " · " + t("plcOpen")) + "</text>";
@@ -10815,7 +11008,7 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
       svg += "</g>";
     });
     if (card.kind === "acOut") {
-      svg += plcSvgText("plc-label-cap", 200, height - 22, stripBidi(t("plcTriacNote")), 16, ink, "start", true);
+      svg += "<text class='plc-label-cap' data-acro='TRIAC' x='200' y='" + (height - 22) + "' fill='" + ink + "' font-size='16'>" + stripBidi(t("plcTriacNote")) + "</text>";
     }
     svg += "</svg>";
     return svg;
@@ -10832,7 +11025,7 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
     const stroke = plcWireStroke();
     const hot = plcHotStroke();
     const width = 980, height = 268;
-    let svg = "<svg class='plc-cpu-svg' width='" + width + "' height='" + height + "' viewBox='0 0 " + width + " " + height + "' role='img' aria-label='" + t("plcCpuTitle") + "'>";
+    let svg = "<svg class='plc-cpu-svg' data-acro='CPU' width='" + width + "' height='" + height + "' viewBox='0 0 " + width + " " + height + "' role='img' aria-label='" + t("plcCpuTitle") + "'>";
     svg += "<rect x='8' y='8' width='964' height='252' rx='14' fill='var(--bg)' stroke='" + (fault ? "var(--bad)" : stroke) + "' stroke-width='3'/>";
     svg += plcSvgText("plc-label-title", 24, 42, stripBidi(t("plcCpuTitle")), 24, ink, "start", true);
     svg += "<text class='plc-label-cap' x='24' y='70' fill='" + ink + "' font-size='18'>" + cpu.supply + "</text>";
@@ -10842,7 +11035,7 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
     });
     svg += "<g class='plc-supply' data-plc-cpu-supply='1'>";
     svg += "<circle class='plc-supply-sym' cx='80' cy='160' r='32' fill='var(--bg2)' stroke='" + stroke + "' stroke-width='3'/>";
-    svg += "<text x='80' y='167' text-anchor='middle' fill='" + ink + "' font-size='20'>" + (ac ? "~" : "DC") + "</text>";
+    svg += "<text data-acro='" + (ac ? "AC" : "DC") + "' x='80' y='167' text-anchor='middle' fill='" + ink + "' font-size='20'>" + (ac ? "~" : "DC") + "</text>";
     svg += "<text class='plc-pole' x='124' y='118' fill='" + ink + "' font-size='28' font-weight='800'>" + (ac ? "L" : "+") + "</text>";
     svg += "<text class='plc-pole' x='124' y='214' fill='" + ink + "' font-size='28' font-weight='800'>" + (ac ? "N" : "−") + "</text>";
     svg += "</g>";
@@ -10852,11 +11045,11 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
     svg += plcLoopPath(powered, "M 80 192 V 216 H 620");
     svg += "<circle class='plc-pin-hit' data-plc-pin='CPU+' cx='640' cy='96' r='16' fill='var(--bg2)' stroke='" + stroke + "' stroke-width='3'/>";
     svg += "<circle class='plc-pin-hit' data-plc-pin='CPU+' cx='640' cy='96' r='22' fill='transparent'/>";
-    svg += "<text class='plc-label-term' x='668' y='84' fill='" + ink + "' font-size='22'>" + plusName + "</text>";
+    svg += "<text class='plc-label-term' data-acro='" + (ac ? "AC" : "L+") + "' x='668' y='84' fill='" + ink + "' font-size='22'>" + plusName + "</text>";
     svg += "<text class='plc-pole' x='560' y='84' fill='" + ink + "' font-size='26' font-weight='800'>" + (ac ? "L" : "+") + "</text>";
     svg += "<circle class='plc-pin-hit' data-plc-pin='CPU-' cx='640' cy='216' r='16' fill='var(--bg2)' stroke='" + stroke + "' stroke-width='3'/>";
     svg += "<circle class='plc-pin-hit' data-plc-pin='CPU-' cx='640' cy='216' r='22' fill='transparent'/>";
-    svg += "<text class='plc-label-term' x='668' y='242' fill='" + ink + "' font-size='22'>" + minusName + "</text>";
+    svg += "<text class='plc-label-term' data-acro='" + (ac ? "AC" : "M") + "' x='668' y='242' fill='" + ink + "' font-size='22'>" + minusName + "</text>";
     svg += "<text class='plc-pole' x='560' y='242' fill='" + ink + "' font-size='26' font-weight='800'>" + (ac ? "N" : "−") + "</text>";
     if (ac) {
       svg += "<circle class='plc-pin-hit' data-plc-pin='CPUPE' cx='800' cy='166' r='16' fill='var(--bg2)' stroke='" + stroke + "' stroke-width='3'/>";
@@ -11090,6 +11283,15 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
         autosave();
         renderPlcWire();
       });
+    });
+    $("plcWireStage").querySelectorAll("[data-acro]").forEach((node) => {
+      const key = node.getAttribute("data-acro");
+      if (!key) return;
+      node.addEventListener("pointerenter", (ev) => {
+        if (ev.pointerType !== "mouse") return;
+        scheduleTip(node, () => tipHtmlForAcronym(key));
+      });
+      node.addEventListener("pointerleave", hideTip);
     });
     if ($("plcCpuInfo")) $("plcCpuInfo").onclick = () => openPlcExplain("card", "cpu");
     if ($("plcCpuSupply")) $("plcCpuSupply").onclick = () => {
@@ -11787,7 +11989,9 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
     programPlcFromWiring,
     backToWiring,
     plcTapPin,
-    plcPlaceJunction
+    plcPlaceJunction,
+    acronymLine,
+    paletteTypes
   };
 
   /* ------------------------------------------------------------------ */

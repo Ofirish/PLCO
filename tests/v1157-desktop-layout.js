@@ -54,7 +54,7 @@ async function desktopCase(page, spec) {
     };
   });
   const tag = spec.w + "x" + spec.h + " " + spec.lang;
-  assert(layout.version === "v1.15.9", tag + " version");
+  assert(layout.version === "v1.15.10", tag + " version");
   assert(layout.desktop, tag + " desktop layout class");
   assert(layout.canvasRatio >= 0.7, tag + " canvas height ratio " + layout.canvasRatio);
   assert(layout.tabsHidden, tag + " bottom tabs hidden");
@@ -283,13 +283,21 @@ async function desktopCase(page, spec) {
   await page.evaluate(() => window.PLC.loadTemplate(2));
   await page.evaluate(() => window.PLC.setEditMode(true));
   await new Promise((r) => setTimeout(r, 200));
-  const beforeDrag = await page.evaluate(() => window.PLC.state.rungs[0].elements.filter((e) => e.type === "NO").length);
+  const beforeDrag = await page.evaluate(() => {
+    let n = 0;
+    const walk = (list) => (list || []).forEach((el) => {
+      if (el.type === "NO") n += 1;
+      if (el.type === "BRANCH") (el.legs || []).forEach(walk);
+    });
+    walk(window.PLC.state.rungs[0].elements);
+    return n;
+  });
   const dragBoxes = await page.evaluate(() => {
     const item = [...document.querySelectorAll("#paletteItems .pal-item")].find((b) => /\bNO\b/.test(b.textContent));
-    const slot = document.querySelector("#world .rung .slot") || document.querySelector("#world .slot");
-    if (!item || !slot) return null;
+    const rung = document.querySelector("#world .rung");
+    if (!item || !rung) return null;
     const a = item.getBoundingClientRect();
-    const b = slot.getBoundingClientRect();
+    const b = rung.getBoundingClientRect();
     return {
       from: { x: a.left + a.width / 2, y: a.top + a.height / 2 },
       to: { x: b.left + b.width / 2, y: b.top + b.height / 2 }
@@ -301,7 +309,15 @@ async function desktopCase(page, spec) {
   await page.mouse.move(dragBoxes.to.x, dragBoxes.to.y, { steps: 16 });
   await page.mouse.up();
   await new Promise((r) => setTimeout(r, 160));
-  const afterDrag = await page.evaluate(() => window.PLC.state.rungs[0].elements.filter((e) => e.type === "NO").length);
+  const afterDrag = await page.evaluate(() => {
+    let n = 0;
+    const walk = (list) => (list || []).forEach((el) => {
+      if (el.type === "NO") n += 1;
+      if (el.type === "BRANCH") (el.legs || []).forEach(walk);
+    });
+    walk(window.PLC.state.rungs[0].elements);
+    return n;
+  });
   assert(afterDrag === beforeDrag + 1, "dragging NO from the palette onto rung 1 adds it, before " + beforeDrag + " after " + afterDrag);
 
   await page.click("#btnSideCollapse");
