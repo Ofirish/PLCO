@@ -18,6 +18,7 @@ async function boot(page, width, height, mobile) {
   await page.evaluate(() => {
     localStorage.clear();
     localStorage.setItem("plco.helpHintSeen", "1");
+    localStorage.setItem("plco.tutorialDone", "1");
     localStorage.setItem("plco.menuExplain", "0");
   });
   await page.reload({ waitUntil: "domcontentloaded" });
@@ -33,7 +34,8 @@ async function openList(page) {
   const collapsed = await page.$eval("#elemList", (el) => !el.classList.contains("open"));
   if (collapsed) {
     await page.click("#btnMenu");
-    await page.click("#btnElemList");
+    await new Promise((r) => setTimeout(r, 80));
+    await page.$eval("#btnElemList", (el) => el.click());
     await new Promise((r) => setTimeout(r, 250));
   }
   await page.waitForSelector(".elem-list-item");
@@ -187,7 +189,7 @@ async function selectionVisible(page) {
   });
   await page.evaluate(() => {
     const card = document.querySelector('.tag-card[data-tag="A"]');
-    if (card && card.classList.contains("collapsed")) card.querySelector(".tag-compact").click();
+    if (card && card.classList.contains("collapsed")) card.querySelector(".tag-expand").click();
   });
   const intBox = await page.evaluate(() => {
     const card = document.querySelector('.tag-card[data-tag="A"]');

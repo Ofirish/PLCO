@@ -32,7 +32,7 @@ async function boot(page) {
   page.on("pageerror", (e) => errors.push(String(e)));
   await page.setViewport({ width: 1024, height: 768, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
   await boot(page);
-  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.15.12", "version");
+  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.16.0", "version");
 
   await page.evaluate(() => {
     window.PLC.setLang("he");
@@ -89,7 +89,7 @@ async function boot(page) {
   assert(many.compact && many.cols >= 3, "16 tags fit a multi-column compact grid, cols " + many.cols);
   assert(many.maxH <= 72, "compact cards stay short with many variables, max " + many.maxH);
 
-  await page.click('#varsList .tag-card[data-tag="V1"] .tag-compact-name');
+  await page.click('#varsList .tag-card[data-tag="V1"] .tag-expand');
   await new Promise((r) => setTimeout(r, 80));
   const expanded = await page.evaluate(() => {
     const card = document.querySelector('#varsList .tag-card[data-tag="V1"]');
@@ -103,7 +103,7 @@ async function boot(page) {
       focusedInput: !!(active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA"))
     };
   });
-  assert(expanded.expanded && expanded.switchVisible && expanded.forceVisible, "tapping a compact card expands its toggles");
+  assert(expanded.expanded && expanded.switchVisible && expanded.forceVisible, "tapping the expand arrow expands its toggles");
   assert(!expanded.focusedInput, "expanding a card does not focus an input");
   await page.screenshot({ path: ART + "/plco_v11411_compact_expanded_1024x768.png" });
 
@@ -140,23 +140,29 @@ async function boot(page) {
   assert(startAfter.collapsed && !startAfter.expanded, "tapping the input pill does not expand the card");
   assert(/פועל|ON/.test(startAfter.pill), "Start1 pill shows ON after tap, got " + startAfter.pill);
 
-  await page.click('#varsList .tag-card[data-tag="Start1"] .tag-compact-name');
+  await page.click('#varsList .tag-card[data-tag="Start1"] .tag-expand');
   await new Promise((r) => setTimeout(r, 80));
-  assert(await page.$eval('#varsList .tag-card[data-tag="Start1"]', (el) => el.classList.contains("expanded")), "tapping the tag name expands the card");
+  assert(await page.$eval('#varsList .tag-card[data-tag="Start1"]', (el) => el.classList.contains("expanded")), "tapping the expand arrow expands the card");
   await page.click('#varsList .tag-card[data-tag="Start1"] .tag-expand');
   await new Promise((r) => setTimeout(r, 80));
   assert(await page.$eval('#varsList .tag-card[data-tag="Start1"]', (el) => el.classList.contains("collapsed")), "tapping the expand arrow collapses the card");
 
   const motorBefore = await page.evaluate(() => window.PLC.getTag("Motor"));
-  await page.click('#varsList .tag-card[data-tag="Motor"] .tag-live-pill');
+  const motorStatus = await page.$eval('#varsList .tag-card[data-tag="Motor"] .tag-live-pill', (el) => ({
+    statusOnly: el.classList.contains("status-only"),
+    cursor: getComputedStyle(el).cursor,
+    canToggle: el.classList.contains("can-toggle")
+  }));
+  assert(motorStatus.statusOnly && !motorStatus.canToggle && motorStatus.cursor !== "pointer", "Motor output status is not a clickable pill " + JSON.stringify(motorStatus));
+  await page.click('#varsList .tag-card[data-tag="Motor"] .tag-expand');
   await new Promise((r) => setTimeout(r, 80));
   const motorAfter = await page.evaluate(() => ({
     value: window.PLC.getTag("Motor"),
     expanded: document.querySelector('#varsList .tag-card[data-tag="Motor"]').classList.contains("expanded"),
     forceVisible: [...document.querySelectorAll('#varsList .tag-card[data-tag="Motor"] .tag-pick button')].some((b) => /אלץ|Force/.test(b.textContent) && b.getClientRects().length)
   }));
-  assert(motorAfter.value === motorBefore, "tapping the Motor output pill does not toggle the output");
-  assert(motorAfter.expanded && motorAfter.forceVisible, "tapping the Motor output pill expands Force controls");
+  assert(motorAfter.value === motorBefore, "output status does not toggle the output");
+  assert(motorAfter.expanded && motorAfter.forceVisible, "expanding the Motor card shows Force controls");
 
   await page.evaluate(() => {
     const tags = [];

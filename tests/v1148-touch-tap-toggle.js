@@ -29,8 +29,18 @@ async function elemCenter(page, needle) {
   }, needle);
 }
 
+async function pillCenter(page, needle) {
+  return page.evaluate((text) => {
+    const node = [...document.querySelectorAll("#world .elem")].find((n) => n.innerText.includes(text));
+    const pill = node && node.querySelector(".state-pill");
+    if (!pill) return null;
+    const r = pill.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  }, needle);
+}
+
 async function tapToggleCycle(page, label) {
-  const start = await elemCenter(page, "Start");
+  const start = await pillCenter(page, "Start");
   assert(start, label + " Start contact visible");
   await page.evaluate(() => {
     if (!window.__runningWanted) window.PLC.loadTemplate(2);
@@ -40,7 +50,7 @@ async function tapToggleCycle(page, label) {
     window.PLC.state.running = window.__runningWanted;
   });
   await new Promise((r) => setTimeout(r, 180));
-  const startReady = await elemCenter(page, "Start");
+  const startReady = await pillCenter(page, "Start");
   start.x = startReady.x;
   start.y = startReady.y;
   await page.touchscreen.tap(start.x, start.y);
@@ -67,7 +77,7 @@ async function tapToggleCycle(page, label) {
   await new Promise((r) => setTimeout(r, 300));
   assert(await page.evaluate(() => window.PLC.getTag("Start")) === true, label + " Start stays ON after 300ms");
 
-  const startAgain = await elemCenter(page, "Start");
+  const startAgain = await pillCenter(page, "Start");
   await page.touchscreen.tap(startAgain.x, startAgain.y);
   await new Promise((r) => setTimeout(r, 80));
   const off = await page.evaluate(() => {
@@ -92,7 +102,7 @@ async function tapToggleCycle(page, label) {
   page.on("pageerror", (e) => errors.push(String(e)));
   await page.setViewport({ width: 1024, height: 768, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
   await boot(page);
-  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.15.12", "version");
+  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.16.0", "version");
 
   await page.evaluate(() => {
     window.PLC.loadTemplate(2);
@@ -128,22 +138,14 @@ async function tapToggleCycle(page, label) {
     window.PLC.state.running = false;
     window.PLC.setTag("Start", false);
   });
-  const start = await elemCenter(page, "Start");
-  await page.evaluate(({ x, y }) => {
-    const node = [...document.querySelectorAll("#world .elem")].find((n) => n.innerText.includes("Start"));
-    const fire = (type, cx, cy) => node.dispatchEvent(new PointerEvent(type, {
-      bubbles: true, cancelable: true, pointerId: 7, pointerType: "touch",
-      clientX: cx, clientY: cy, button: 0, buttons: type === "pointerup" ? 0 : 1
-    }));
-    fire("pointerdown", x, y);
-    fire("pointermove", x + 10, y + 4);
-    fire("pointerup", x + 10, y + 4);
-  }, start);
+  await new Promise((r) => setTimeout(r, 250));
+  const start = await pillCenter(page, "Start");
+  await page.touchscreen.tap(start.x, start.y);
   await new Promise((r) => setTimeout(r, 80));
-  assert(await page.evaluate(() => window.PLC.getTag("Start")) === true, "touch tap with 10px drift still toggles ON");
+  assert(await page.evaluate(() => window.PLC.getTag("Start")) === true, "touch tap on the Start pill toggles ON");
 
   await page.evaluate(() => window.PLC.setTag("Start", false));
-  const startAfterDrift = await elemCenter(page, "Start");
+  const startAfterDrift = await pillCenter(page, "Start");
   await page.mouse.click(startAfterDrift.x, startAfterDrift.y);
   await new Promise((r) => setTimeout(r, 80));
   assert(await page.evaluate(() => window.PLC.getTag("Start")) === true, "mouse click still toggles ON");

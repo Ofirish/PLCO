@@ -54,7 +54,7 @@ async function desktopCase(page, spec) {
     };
   });
   const tag = spec.w + "x" + spec.h + " " + spec.lang;
-  assert(layout.version === "v1.15.12", tag + " version");
+  assert(layout.version === "v1.16.0", tag + " version");
   assert(layout.desktop, tag + " desktop layout class");
   assert(layout.canvasRatio >= 0.7, tag + " canvas height ratio " + layout.canvasRatio);
   assert(layout.tabsHidden, tag + " bottom tabs hidden");
@@ -77,25 +77,25 @@ async function desktopCase(page, spec) {
   assert(await page.evaluate(() => window.PLC.getTag("Start")) === false, tag + " Start pill turns Start OFF");
 
   const motorBefore = await page.evaluate(() => window.PLC.getTag("Motor"));
-  await page.click('#varsList .tag-card[data-tag="Motor"] .tag-live-pill');
+  await page.click('#varsList .tag-card[data-tag="Motor"] .tag-expand');
   await new Promise((r) => setTimeout(r, 80));
   const motorAfter = await page.evaluate(() => ({
     motor: window.PLC.getTag("Motor"),
     expanded: document.querySelector('#varsList .tag-card[data-tag="Motor"]').classList.contains("expanded")
   }));
   assert(motorAfter.motor === motorBefore, tag + " Motor pill does not toggle Motor");
-  assert(motorAfter.expanded, tag + " Motor pill expands Force controls");
+  assert(motorAfter.expanded, tag + " Motor expand shows Force controls");
 
   await page.click('#varsList .tag-card[data-tag="Start"] .tag-compact-name');
   await new Promise((r) => setTimeout(r, 80));
-  const expanded = await page.evaluate(() => {
+  const highlighted = await page.evaluate(() => {
     const card = document.querySelector('#varsList .tag-card[data-tag="Start"]');
     return {
-      expanded: card.classList.contains("expanded"),
-      controls: !!(card.querySelector(".switch, .tag-pick button") && card.querySelector(".tag-body").getClientRects().length)
+      hl: card.classList.contains("hl"),
+      canvas: [...document.querySelectorAll("#world .elem.hl")].some((n) => n.innerText.includes("Start"))
     };
   });
-  assert(expanded.expanded && expanded.controls, tag + " clicking the card name expands controls");
+  assert(highlighted.hl && highlighted.canvas, tag + " clicking the card name highlights Start");
   return layout;
 }
 

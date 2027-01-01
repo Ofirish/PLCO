@@ -39,7 +39,7 @@ function rgb(value) {
     window.PLC.setTheme("bw");
     window.PLC.loadTemplate(2);
   });
-  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.15.12", "version");
+  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.16.0", "version");
 
   await page.evaluate(() => window.PLC.setEditMode(true));
   await new Promise((r) => setTimeout(r, 120));

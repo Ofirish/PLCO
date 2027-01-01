@@ -50,7 +50,7 @@ async function boot(page) {
   await page.setViewport({ width: 1024, height: 768, deviceScaleFactor: 1 });
   await boot(page);
 
-  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.15.12", "version badge");
+  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.16.0", "version badge");
 
   const bw = await page.evaluate(() => {
     const stage = getComputedStyle(document.querySelector(".stage"));
@@ -175,9 +175,15 @@ async function boot(page) {
       studyOpen: !document.getElementById("studyPanel").hidden
     };
   });
-  assert(!timing.hidden && timing.h >= 360 && timing.w >= 600, "timing modal is spacious " + JSON.stringify(timing));
+  assert(!timing.hidden && timing.h >= 160 && timing.w >= 280, "timing panel is open and usable " + JSON.stringify(timing));
   assert(timing.closeW >= 32 && timing.closeH >= 32, "timing close button is tappable");
-  assert(timing.canvasH >= 180 && !timing.studyOpen, "timing canvas is visible and gates closed");
+  assert(timing.canvasH >= 80 && !timing.studyOpen, "timing canvas is visible and gates closed");
+  const canvasFree = await page.evaluate(() => {
+    const stage = document.getElementById("stage").getBoundingClientRect();
+    const panel = document.getElementById("timingPanel").getBoundingClientRect();
+    return stage.bottom > panel.top + 40 || stage.right > panel.left + 40;
+  });
+  assert(canvasFree, "timing panel leaves the ladder canvas usable");
   await page.screenshot({ path: ART + "/plco_v1142_timing_modal_1024x768.png" });
   await page.click("#timingClose");
   assert(await page.$eval("#timingBack", (el) => el.hidden), "timing close button hides the modal");

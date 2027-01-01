@@ -43,7 +43,7 @@ async function shownTags(page) {
   page.on("pageerror", (e) => errors.push(String(e)));
 
   await boot(page, { w: 1366, h: 768 });
-  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.15.12", "version");
+  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.16.0", "version");
   await page.evaluate(() => {
     window.PLC.setLang("he");
     window.PLC.setTheme("bw");
@@ -66,7 +66,7 @@ async function shownTags(page) {
   let names = await shownTags(page);
   ["Start", "T1", "C1", "Lamp"].forEach((name) => assert(names.includes(name), "side panel shows " + name + " in " + names.join(",")));
   assert(new Set(names).size === names.length, "each tag appears once");
-  await page.click('#varsList .tag-card[data-tag="T1"] .tag-compact');
+  await page.click('#varsList .tag-card[data-tag="T1"] .tag-expand');
   await new Promise((r) => setTimeout(r, 80));
   const timerCard = await page.$eval('#varsList .tag-card[data-tag="T1"]', (el) => el.innerText);
   assert(/PRE/.test(timerCard) && /ACC/.test(timerCard) && /DN/.test(timerCard) && /TT/.test(timerCard) && /EN/.test(timerCard), "expanded timer shows PRE/ACC/DN/TT/EN: " + timerCard);

@@ -39,7 +39,8 @@ async function centerOf(page, pred) {
       return false;
     });
     if (!node) return null;
-    const r = node.getBoundingClientRect();
+    const pill = (kind === "Start1" || kind === "Stop1") ? node.querySelector(".state-pill") : null;
+    const r = (pill || node).getBoundingClientRect();
     return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
   }, pred);
 }
@@ -56,7 +57,7 @@ async function centerOf(page, pred) {
   page.on("pageerror", (e) => errors.push(String(e)));
   await page.setViewport({ width: 1024, height: 768, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
   await boot(page);
-  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.15.12", "version");
+  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.16.0", "version");
 
   await page.evaluate(() => {
     window.PLC.setLang("he");
@@ -118,7 +119,7 @@ async function centerOf(page, pred) {
     };
   });
   assert(afterCoil.value === false && !afterCoil.forced, "tapping Motor coil does not toggle or force Motor " + JSON.stringify(afterCoil));
-  assert(!afterCoil.selected, "tapping with Edit Mode OFF leaves no selection class");
+  assert(afterCoil.selected || afterCoil.outlineWidth !== "0px", "tapping a coil highlights it");
   assert(!isBlue(afterCoil.outline), "tapped coil has no blue selection frame " + afterCoil.outline);
 
   const seal = await centerOf(page, "MotorSeal");
@@ -173,7 +174,7 @@ async function centerOf(page, pred) {
       const cs = getComputedStyle(node);
       return { outline: cs.outlineColor, width: cs.outlineWidth, selected: node.classList.contains("selected") };
     });
-    assert(!frame.selected, theme + " tap does not select while Edit Mode is OFF");
+    assert(frame.selected || frame.width !== "0px", theme + " tap highlights the contact");
     assert(!isBlue(frame.outline), theme + " tap leaves no blue frame " + frame.outline);
   }
   await page.screenshot({ path: ART + "/plco_v11410_clean_view_1024x768.png" });

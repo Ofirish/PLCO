@@ -25,7 +25,7 @@ async function elemCenter(page, needle) {
     const node = [...document.querySelectorAll("#world .elem")].find((n) => n.innerText.includes(text));
     if (!node) return null;
     const r = node.getBoundingClientRect();
-    return { x: r.left + r.width / 2, y: r.top + r.height / 2, id: node.dataset.el };
+    return { x: r.left + r.width / 2, y: r.top + Math.min(18, r.height / 3), id: node.dataset.el };
   }, needle);
 }
 
@@ -42,7 +42,7 @@ async function elemCenter(page, needle) {
   await page.setViewport({ width: 1024, height: 768 });
   await boot(page);
 
-  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.15.12", "version");
+  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.16.0", "version");
   assert(await page.evaluate(() => window.PLC.state.editMode === false), "edit mode defaults off");
   assert(await page.$eval("#btnEditMode", (el) => el.textContent.trim()) === "עריכה", "Hebrew edit label");
   assert(await page.$eval("#btnPalette", (el) => getComputedStyle(el).display === "none"), "palette button hidden while edit is off");
@@ -52,9 +52,15 @@ async function elemCenter(page, needle) {
   await new Promise((r) => setTimeout(r, 200));
 
   const start = await elemCenter(page, "Start");
+  const startPill = await page.evaluate(() => {
+    const node = [...document.querySelectorAll("#world .elem")].find((n) => n.innerText.includes("Start"));
+    const pill = node && node.querySelector(".state-pill");
+    const r = pill.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  });
   assert(start, "Start contact is visible");
   assert(await page.evaluate(() => window.PLC.getTag("Start")) === false, "Start begins OFF");
-  await page.mouse.click(start.x, start.y);
+  await page.mouse.click(startPill.x, startPill.y);
   await new Promise((r) => setTimeout(r, 80));
   assert(await page.evaluate(() => window.PLC.getTag("Start")) === true, "quick tap turns Start ON");
   const focusedAfterTap = await page.evaluate(() => {
@@ -62,11 +68,12 @@ async function elemCenter(page, needle) {
     return !!(active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA"));
   });
   assert(!focusedAfterTap, "quick tap does not focus an input");
-  await page.mouse.click(start.x, start.y);
+  await page.mouse.click(startPill.x, startPill.y);
   await new Promise((r) => setTimeout(r, 80));
   assert(await page.evaluate(() => window.PLC.getTag("Start")) === false, "second quick tap turns Start OFF");
 
-  await page.mouse.move(start.x, start.y);
+  const startLong = await elemCenter(page, "Start");
+  await page.mouse.move(startLong.x, startLong.y);
   await page.mouse.down();
   await new Promise((r) => setTimeout(r, 500));
   await page.mouse.up();

@@ -23,7 +23,8 @@ async function boot(page) {
 async function elemCenter(page, needle) {
   return page.evaluate((text) => {
     const node = [...document.querySelectorAll("#world .elem")].find((n) => n.innerText.includes(text));
-    const r = node.getBoundingClientRect();
+    const pill = node.querySelector(".state-pill");
+    const r = (pill || node).getBoundingClientRect();
     return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
   }, needle);
 }
@@ -40,7 +41,7 @@ async function elemCenter(page, needle) {
   page.on("pageerror", (e) => errors.push(String(e)));
   await page.setViewport({ width: 1024, height: 768, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
   await boot(page);
-  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.15.12", "version");
+  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.16.0", "version");
 
   await page.evaluate(() => {
     window.PLC.loadTemplate(2);
