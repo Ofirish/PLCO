@@ -1529,6 +1529,117 @@ bdi.ltr-token { unicode-bidi: isolate; direction: ltr; }
 .plc-pick-grid button { min-height: 48px; font-size: 1.05rem; }
 .plc-sheet-body input { width: 100%; min-height: 48px; font-size: 1.15rem; }
 body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidden; }
+body.desktop-layout {
+  --desk-side: 320px;
+  font-size: 14.5px;
+}
+body.desktop-layout header.app-header {
+  min-height: 44px;
+  padding: 4px 8px;
+}
+body.desktop-layout header h1 { font-size: 1.05rem; }
+body.desktop-layout button,
+body.desktop-layout .app-version,
+body.desktop-layout .header-actions button,
+body.desktop-layout .view-switch.canvas-views button,
+body.desktop-layout .canvas-fabs button,
+body.desktop-layout .fab-add {
+  min-height: 34px;
+  min-width: 34px;
+}
+body.desktop-layout .header-actions button { padding: 4px 8px; font-size: 14px; }
+body.desktop-layout .app-version { min-height: 32px; font-size: 13px; padding: 2px 8px; }
+body.desktop-layout .sheet-tabs,
+body.desktop-layout .elem-list { display: none !important; }
+body.desktop-layout .workspace {
+  margin-right: var(--desk-side);
+  min-height: 0;
+}
+body.desktop-layout.desktop-side-collapsed .workspace { margin-right: 0; }
+body.desktop-layout .controls-dock,
+body.desktop-layout .controls-dock.open {
+  position: fixed;
+  z-index: 28;
+  top: 44px;
+  right: 0;
+  left: auto;
+  bottom: 0;
+  width: var(--desk-side);
+  height: auto;
+  max-height: none;
+  transform: none;
+  pointer-events: auto;
+  border-top: 0;
+  border-left: 2px solid var(--line);
+}
+body.desktop-layout.desktop-side-collapsed .controls-dock { display: none; }
+body.desktop-layout .explain-dock,
+body.desktop-layout .explain-dock.open {
+  top: 44px;
+  right: 0;
+  left: auto;
+  bottom: 0;
+  width: var(--desk-side);
+  height: auto;
+  transform: none;
+  border-top: 0;
+  border-left: 2px solid var(--line);
+}
+body.desktop-layout .explain-dock:not(.open) { display: none; }
+body.desktop-layout .vars-list.compact-grid {
+  grid-template-columns: 1fr;
+  gap: 4px;
+}
+body.desktop-layout .tag-card { min-width: 0; padding: 2px; margin: 0; }
+body.desktop-layout .tag-compact {
+  min-height: 36px;
+  height: 36px;
+  padding: 2px 6px;
+  font-size: 14px;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  align-items: center;
+}
+body.desktop-layout .tag-compact-name { font-size: 14px; }
+body.desktop-layout .tag-live-pill {
+  min-width: 46px;
+  min-height: 28px;
+  font-size: 13px;
+}
+body.desktop-layout .tag-type-inline { color: var(--muted); font-size: 12px; font-weight: 700; }
+body.desktop-layout .side-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 6px;
+  border-bottom: 1px solid var(--line-dim);
+}
+body.desktop-layout .side-tools button { min-height: 32px; font-size: 13px; padding: 2px 8px; }
+body.desktop-layout .side-resize {
+  display: block;
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  cursor: ew-resize;
+  z-index: 3;
+}
+body.desktop-layout .elem { min-width: 72px; }
+body.desktop-layout .elem .sym { font-size: 1.05rem; }
+body.desktop-layout .elem .tag { font-size: 0.95rem; }
+body.desktop-layout .elem .meta { font-size: 0.85rem; }
+body.desktop-layout .canvas-fabs button, body.desktop-layout .fab-add {
+  width: 36px;
+  height: 36px;
+  font-size: 1.05rem;
+}
+body.desktop-layout .vars-toolbar { gap: 4px; padding: 6px; }
+body.desktop-layout .vars-toolbar input, body.desktop-layout .vars-toolbar select, body.desktop-layout .vars-toolbar button {
+  min-height: 32px;
+  font-size: 13px;
+}
+.side-tools, .side-resize { display: none; }
+.rung-group-label { font-weight: 800; margin: 8px 2px 2px; color: var(--muted); font-size: 12px; }
 [data-theme="bw"] .plc-wire, [data-theme="bw"] .plc-sheet-body, [data-theme="bw"] .plc-card-svg {
   background: #000000; color: #ffffff; border-color: #ffffff;
 }
@@ -1541,7 +1652,7 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
 <div class="app">
   <header class="app-header">
     <h1 id="appTitle">PLCO</h1>
-    <button type="button" class="app-version" id="appVersion" title="בדוק עדכונים" aria-label="בדוק עדכונים">v1.15.6</button>
+    <button type="button" class="app-version" id="appVersion" title="בדוק עדכונים" aria-label="בדוק עדכונים">v1.15.7</button>
     <div class="header-actions" id="headerActions">
       <button type="button" id="btnRun" class="run-btn primary">Run</button>
       <button type="button" id="btnStep">Step</button>
@@ -1676,6 +1787,13 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
   </section>
   <section class="controls-dock" id="controlsDock">
     <aside class="vars-panel open" id="varsPanel">
+      <div class="side-resize" id="sideResize" aria-hidden="true"></div>
+      <div class="side-tools" id="sideTools">
+        <button type="button" id="btnSideVars">משתנים</button>
+        <button type="button" id="btnSideExplain">הסברים</button>
+        <button type="button" id="btnVarsGroup">כל התגים</button>
+        <button type="button" id="btnSideCollapse">הסתר לוח</button>
+      </div>
       <div class="vars-toolbar">
         <h2 id="varsTitle">Variables</h2>
         <select id="newTagType" aria-label="Tag type">
@@ -1815,7 +1933,7 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
   /* Constants and helpers                                               */
   /* ------------------------------------------------------------------ */
   const STORAGE_KEY = "plco.design.v1";
-  const APP_VERSION = "v1.15.6";
+  const APP_VERSION = "v1.15.7";
   const HELP_HINT_KEY = "plco.helpHintSeen";
   const LIST_KEY = "plco.elemListOpen";
   const PALETTE_KEY = "plco.paletteOpen";
@@ -2006,6 +2124,8 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
       setState: "Set state / value",
       editProps: "Edit tag / properties",
       varsCompact: "Compact",
+      varsByRung: "By rung", varsAllTags: "All tags",
+      hidePanel: "Hide panel", showPanel: "Show panel",
       varsExpanded: "Expanded",
       forcedPill: "FORCED",
       pulse: "Pulse",
@@ -2307,6 +2427,8 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
       setState: "קבע מצב / ערך",
       editProps: "ערוך תג / מאפיינים",
       varsCompact: "מצומצם",
+      varsByRung: "לפי שלב", varsAllTags: "כל התגים",
+      hidePanel: "הסתר לוח", showPanel: "הצג לוח",
       varsExpanded: "מורחב",
       forcedPill: "אילוץ",
       pulse: "פעימה",
@@ -2580,6 +2702,8 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     forcesEnabled: true,
     editMode: false,
     varsCompact: true,
+    varsByRung: false,
+    desktopSideCollapsed: false,
     expandedVars: {},
     plcWire: { cards: [], nextIn: 1, nextOut: 1 }
   };
@@ -4389,11 +4513,70 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     renderVars();
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   }
+  function isDesktopLayout() {
+    if (window.innerWidth < 1024) return false;
+    const mm = window.matchMedia ? window.matchMedia.bind(window) : null;
+    if (mm && mm("(pointer: coarse)").matches) return false;
+    if (mm && mm("(pointer: fine)").matches) return true;
+    return !(navigator.maxTouchPoints > 0);
+  }
+  function applyDesktopLayout() {
+    const on = isDesktopLayout();
+    document.body.classList.toggle("desktop-layout", on);
+    document.body.classList.toggle("desktop-side-collapsed", on && !!state.desktopSideCollapsed);
+    if (!on) return;
+    state.varsCompact = true;
+    state.elemListOpen = false;
+    if (!state.explainOpen) {
+      state.varsOpen = !state.desktopSideCollapsed;
+      if ($("controlsDock")) {
+        $("controlsDock").classList.toggle("open", state.varsOpen);
+        $("controlsDock").classList.toggle("collapsed", !state.varsOpen);
+      }
+    }
+  }
+  function desktopTagRows() {
+    if (!state.varsByRung) return state.tags.map((tag) => ({ tag: tag, rung: null }));
+    const seen = new Set();
+    const rows = [];
+    const addName = (name, rung) => {
+      const base = String(name || "").split(".")[0];
+      if (!base || seen.has(base)) return;
+      const tag = tagByName(base);
+      if (!tag) return;
+      seen.add(base);
+      rows.push({ tag: tag, rung: rung });
+    };
+    state.rungs.forEach((rung, idx) => {
+      walkElems(rung.elements, (el) => {
+        addName(el.tag, idx);
+        addName(el.dest, idx);
+        addName(el.srcA, idx);
+        addName(el.srcB, idx);
+        addName(el.srcC, idx);
+      });
+    });
+    state.tags.forEach((tag) => addName(tag.name, -1));
+    return rows;
+  }
+  function previewTagXref(name) {
+    state.xref = name || "";
+    applyXref();
+  }
   function renderVars() {
     const box = $("varsList");
     box.innerHTML = "";
     box.classList.toggle("compact-grid", !!state.varsCompact);
-    state.tags.forEach((tag) => {
+    let lastRung = null;
+    desktopTagRows().forEach((row) => {
+      const tag = row.tag;
+      if (isDesktopLayout() && state.varsByRung && row.rung !== lastRung) {
+        lastRung = row.rung;
+        const h = document.createElement("div");
+        h.className = "rung-group-label";
+        h.textContent = row.rung < 0 ? (state.lang === "he" ? "תגים אחרים" : "Other tags") : ((state.lang === "he" ? "שלב " : "Rung ") + (row.rung + 1));
+        box.appendChild(h);
+      }
       const card = document.createElement("div");
       card.className = "tag-card";
       card.dataset.tag = tag.name;
@@ -4588,6 +4771,12 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
       compact.className = "tag-compact";
       compact.innerHTML = "<span class='tag-compact-name'></span><span class='tag-live-pill'></span><span class='tag-expand'></span>";
       compact.querySelector(".tag-compact-name").textContent = tag.name;
+      if (isDesktopLayout()) {
+        const typeBit = document.createElement("span");
+        typeBit.className = "tag-type-inline";
+        typeBit.textContent = tag.type;
+        compact.insertBefore(typeBit, compact.querySelector(".tag-live-pill"));
+      }
       const pill = compact.querySelector(".tag-live-pill");
       pill.textContent = tagLivePill(tag);
       pill.classList.toggle("on", tag.type === "BOOL" && !!tag.value && !tag.forced);
@@ -4599,9 +4788,13 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
       compact.setAttribute("aria-expanded", expanded ? "true" : "false");
       pill.addEventListener("click", (ev) => {
         if (!state.varsCompact) return;
-        if (!canTogglePill) return;
         ev.preventDefault();
         ev.stopPropagation();
+        if (!canTogglePill) {
+          setTagExpanded(tag.name, true);
+          previewTagXref(tag.name);
+          return;
+        }
         toggleInputBoolTag(tag);
       });
       compact.addEventListener("click", (ev) => {
@@ -4609,6 +4802,11 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
         ev.stopPropagation();
         if (!state.varsCompact) return;
         if (ev.target.closest(".tag-live-pill.can-toggle")) return;
+        if (isDesktopLayout()) {
+          previewTagXref(tag.name);
+          const hit = tagXref(tag.name)[0];
+          if (hit) selectElement(hit.id, hit.rungId, null);
+        }
         setTagExpanded(tag.name, !expanded);
       });
       const body = document.createElement("div");
@@ -4618,6 +4816,14 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
       card.appendChild(body);
       card.classList.toggle("expanded", expanded);
       card.classList.toggle("collapsed", !expanded);
+      card.addEventListener("mouseenter", () => previewTagXref(tag.name));
+      card.addEventListener("mouseleave", () => { if (state.xref === tag.name) previewTagXref(""); });
+      card.addEventListener("click", () => {
+        if (!isDesktopLayout()) return;
+        previewTagXref(tag.name);
+        const hit = tagXref(tag.name)[0];
+        if (hit) selectElement(hit.id, hit.rungId, null);
+      });
       box.appendChild(card);
     });
   }
@@ -5916,7 +6122,13 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     if (!stage || !world) return;
     const sw = stage.clientWidth || 1;
     const ww = Math.max(world.scrollWidth, world.offsetWidth, 1);
-    state.zoom = clamp((sw - 12) / ww, 0.35, 1.35);
+    if (isDesktopLayout()) {
+      const sh = stage.clientHeight || 1;
+      const wh = Math.max(world.scrollHeight, world.offsetHeight, 1);
+      state.zoom = clamp(Math.min((sw - 16) / ww, (sh - 16) / wh), 0.42, 1.2);
+    } else {
+      state.zoom = clamp((sw - 12) / ww, 0.35, 1.35);
+    }
     state.panX = 8;
     state.panY = 8;
     state.userZoomed = false;
@@ -9085,6 +9297,10 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     if ($("btnTheme")) $("btnTheme").textContent = themeLabel(THEME_NEXT[state.theme] || "crt");
     if ($("btnExplain")) $("btnExplain").textContent = t("explanations");
     if ($("btnDrawer")) $("btnDrawer").textContent = t("variables");
+    if ($("btnSideVars")) $("btnSideVars").textContent = t("variables");
+    if ($("btnSideExplain")) $("btnSideExplain").textContent = t("explanations");
+    if ($("btnVarsGroup")) $("btnVarsGroup").textContent = state.varsByRung ? t("varsByRung") : t("varsAllTags");
+    if ($("btnSideCollapse")) $("btnSideCollapse").textContent = state.desktopSideCollapsed ? t("showPanel") : t("hidePanel");
     if ($("btnPlantToggle")) $("btnPlantToggle").textContent = t("plant");
     if ($("btnTutorial")) $("btnTutorial").textContent = t("tutorial");
     if ($("btnTiming")) $("btnTiming").textContent = t("timing");
@@ -9875,6 +10091,34 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
 
   function bindV114() {
     if ($("btnExplain")) $("btnExplain").onclick = () => setExplainOpen(!state.explainOpen);
+    if ($("btnSideVars")) $("btnSideVars").onclick = () => { setExplainOpen(false); state.desktopSideCollapsed = false; applyDesktopLayout(); renderVars(); fitView(true); };
+    if ($("btnSideExplain")) $("btnSideExplain").onclick = () => setExplainOpen(true);
+    if ($("btnVarsGroup")) $("btnVarsGroup").onclick = () => { state.varsByRung = !state.varsByRung; applyChrome(); renderVars(); };
+    if ($("btnSideCollapse")) $("btnSideCollapse").onclick = () => {
+      state.desktopSideCollapsed = !state.desktopSideCollapsed;
+      applyDesktopLayout();
+      applyChrome();
+      fitView(true);
+    };
+    if ($("sideResize")) {
+      $("sideResize").addEventListener("pointerdown", (ev) => {
+        if (!isDesktopLayout()) return;
+        ev.preventDefault();
+        const startX = ev.clientX;
+        const startW = parseFloat(getComputedStyle(document.body).getPropertyValue("--desk-side")) || 320;
+        const move = (e) => {
+          const next = Math.max(280, Math.min(360, startW + (startX - e.clientX)));
+          document.body.style.setProperty("--desk-side", next + "px");
+        };
+        const up = () => {
+          window.removeEventListener("pointermove", move);
+          window.removeEventListener("pointerup", up);
+          fitView(true);
+        };
+        window.addEventListener("pointermove", move);
+        window.addEventListener("pointerup", up);
+      });
+    }
     if ($("btnTutorial")) $("btnTutorial").onclick = () => { closeAppMenu(); openTutorial(0); };
     if ($("btnTiming")) $("btnTiming").onclick = () => {
       closeAppMenu();
@@ -9912,7 +10156,7 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     window.addEventListener("beforeinstallprompt", (ev) => { ev.preventDefault(); deferredPrompt = ev; renderInstallChip(); });
     window.addEventListener("appinstalled", () => { deferredPrompt = null; renderInstallChip(); applyChrome(); });
     document.addEventListener("fullscreenchange", () => { state.fullscreen = !!(document.fullscreenElement || document.webkitFullscreenElement) || document.body.classList.contains("focus-mode"); applyChrome(); });
-    window.addEventListener("resize", () => { if ($("tutorial") && !$("tutorial").hidden) placeTutorialHole(); if (state.timingOpen) drawTiming(); if (studyMode === "gates") fitAllGateViews(true); if (plcWireOpen) fitPlcWireView(true); });
+    window.addEventListener("resize", () => { if ($("tutorial") && !$("tutorial").hidden) placeTutorialHole(); if (state.timingOpen) drawTiming(); if (studyMode === "gates") fitAllGateViews(true); if (plcWireOpen) fitPlcWireView(true); applyDesktopLayout(); if (!state.userZoomed) fitView(true); });
     window.addEventListener("orientationchange", () => setTimeout(() => { if (plcWireOpen) fitPlcWireView(true); }, 80));
     window.addEventListener("keydown", (ev) => {
       if (ev.key !== "Escape") return;
@@ -11386,7 +11630,8 @@ body.plc-wire-open .fab-add, body.plc-wire-open .canvas-fabs { visibility: hidde
     renderPaletteChrome();
     historyReady = true;
     updateUndoButtons();
-    setVarsOpen(window.innerWidth >= 1440);
+    applyDesktopLayout();
+    setVarsOpen(isDesktopLayout() ? !state.desktopSideCollapsed : window.innerWidth >= 1440);
     fitView(true);
     renderElemList();
     applyChrome();

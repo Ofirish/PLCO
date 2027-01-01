@@ -1,4 +1,4 @@
-const CACHE = "plco-v1.15.6";
+const CACHE = "plco-v1.15.7";
 const ASSETS = [
   "./",
   "./index.html",

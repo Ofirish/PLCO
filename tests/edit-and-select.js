@@ -25,6 +25,11 @@ async function boot(page, width, height, mobile) {
 }
 
 async function openList(page) {
+  const desktop = await page.evaluate(() => document.body.classList.contains("desktop-layout"));
+  if (desktop) {
+    await page.waitForSelector("#varsList .tag-card");
+    return;
+  }
   const collapsed = await page.$eval("#elemList", (el) => !el.classList.contains("open"));
   if (collapsed) {
     await page.click("#btnMenu");
@@ -35,7 +40,8 @@ async function openList(page) {
 }
 
 async function selectListItem(page, index) {
-  const items = await page.$$(".elem-list-item");
+  const desktop = await page.evaluate(() => document.body.classList.contains("desktop-layout"));
+  const items = desktop ? await page.$$("#varsList .tag-card .tag-compact-name") : await page.$$(".elem-list-item");
   const item = items[index < 0 ? items.length + index : index];
   assert(item, "missing list item " + index);
   await item.evaluate((el) => el.scrollIntoView({ block: "nearest" }));
@@ -148,7 +154,8 @@ async function selectionVisible(page) {
   await page.screenshot({ path: ART + "/editor_after_save.png" });
   console.log("EDIT", saved.tag, saved.pre, saved.text);
 
-  await page.click("#btnDrawer");
+  const desktopNow = await page.evaluate(() => document.body.classList.contains("desktop-layout"));
+  if (!desktopNow) await page.click("#btnDrawer");
   await new Promise((r) => setTimeout(r, 250));
   await page.click("#newTagName", { clickCount: 3 });
   await page.keyboard.type("Tag-1");

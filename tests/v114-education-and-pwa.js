@@ -77,10 +77,12 @@ async function boot(page, freshTutorial) {
   assert(defaults.lang === "he" && defaults.dir === "rtl", "default Hebrew RTL " + JSON.stringify(defaults));
   assert(defaults.theme === "bw" && defaults.themeColor === "#000000", "default black and white");
   assert(defaults.bg === "rgb(0, 0, 0)", "bw background " + defaults.bg);
-  assert(defaults.tabs.join("|") === "משתנים|הסברים", "bottom tabs " + defaults.tabs.join("|"));
+  const desktop = await page.evaluate(() => document.body.classList.contains("desktop-layout"));
+  if (desktop) assert(await page.$("#btnSideVars") && await page.$("#controlsDock"), "desktop side panel is present");
+  else assert(defaults.tabs.join("|") === "משתנים|הסברים", "bottom tabs " + defaults.tabs.join("|"));
   assert(!defaults.plantInTabs && defaults.plantInMenu, "machine view moved to the menu");
   assert(defaults.tutorial, "first-run tutorial is visible");
-  assert(defaults.version === "v1.15.6", "version");
+  assert(defaults.version === "v1.15.7", "version");
   await page.screenshot({ path: ART + "/plco_v114_tutorial_1024x768.png" });
 
   await page.click("#tutorialSkip");
@@ -92,7 +94,7 @@ async function boot(page, freshTutorial) {
   await new Promise((r) => setTimeout(r, 200));
   await page.screenshot({ path: ART + "/plco_v114_default_he_bw_1024x768.png" });
 
-  await page.click("#btnExplain");
+  await page.click(desktop ? "#btnSideExplain" : "#btnExplain");
   await new Promise((r) => setTimeout(r, 200));
   const explain = await page.$eval("#explainBody", (el) => el.innerText);
   assert(explain.includes("מטרה") || explain.includes("שלב"), "explanations drawer content");
@@ -100,7 +102,7 @@ async function boot(page, freshTutorial) {
   await page.screenshot({ path: ART + "/plco_v114_explanations_1024x768.png" });
   await page.click("#explainClose");
 
-  await page.click("#btnDrawer");
+  if (!desktop) await page.click("#btnDrawer");
   await new Promise((r) => setTimeout(r, 200));
   const opened = await page.evaluate(() => {
     const card = document.querySelector("#varsList .tag-card");
@@ -366,7 +368,7 @@ async function boot(page, freshTutorial) {
   assert(manifest.id === "./" && manifest.display === "standalone" && manifest.theme_color === "#000000", "manifest");
   assert(manifest.icons.some((i) => i.purpose === "maskable") && manifest.icons.some((i) => String(i.src).includes("icon-512")), "manifest icons");
   const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
-  assert(sw.includes('plco-v1.15.6') && sw.includes("SKIP_WAITING") && sw.includes("icon-maskable-512.png") && sw.includes("res.ok"), "service worker cache");
+  assert(sw.includes('plco-v1.15.7') && sw.includes("SKIP_WAITING") && sw.includes("icon-maskable-512.png") && sw.includes("res.ok"), "service worker cache");
   const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
   assert(html.includes("apple-touch-icon") && html.includes("viewport-fit=cover") && html.includes("apple-mobile-web-app-capable"), "install meta");
 

@@ -50,7 +50,7 @@ async function boot(page) {
   await page.setViewport({ width: 1024, height: 768, deviceScaleFactor: 1 });
   await boot(page);
 
-  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.15.6", "version badge");
+  assert(await page.$eval("#appVersion", (el) => el.textContent) === "v1.15.7", "version badge");
 
   const bw = await page.evaluate(() => {
     const stage = getComputedStyle(document.querySelector(".stage"));
@@ -176,7 +176,7 @@ async function boot(page) {
     };
   });
   assert(!timing.hidden && timing.h >= 360 && timing.w >= 600, "timing modal is spacious " + JSON.stringify(timing));
-  assert(timing.closeW >= 44 && timing.closeH >= 44, "timing close button is tappable");
+  assert(timing.closeW >= 32 && timing.closeH >= 32, "timing close button is tappable");
   assert(timing.canvasH >= 180 && !timing.studyOpen, "timing canvas is visible and gates closed");
   await page.screenshot({ path: ART + "/plco_v1142_timing_modal_1024x768.png" });
   await page.click("#timingClose");
