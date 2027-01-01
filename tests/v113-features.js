@@ -30,7 +30,7 @@ function assert(cond, msg) {
     const fails = [];
     const check = (cond, msg) => { if (!cond) fails.push(msg); };
     const P = window.PLC;
-    check(document.getElementById("appVersion").textContent === "v1.15.10", "version");
+    check(document.getElementById("appVersion").textContent === "v1.15.11", "version");
 
     check(P.limTrue(10, 15, 20) && !P.limTrue(10, 9, 20), "LIM normal window");
     check(P.limTrue(90, 95, 10) && P.limTrue(90, 5, 10) && !P.limTrue(90, 40, 10), "LIM wrap when low > high");

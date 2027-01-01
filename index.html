@@ -962,6 +962,15 @@ body.dragging .trash { display: flex; }
 }
 .tooltip.show { display: block; }
 .tooltip strong { display: block; margin-bottom: 4px; }
+.tip-acro bdi[dir="ltr"], .menu-acro bdi[dir="ltr"], .gloss-item bdi[dir="ltr"] {
+  direction: ltr;
+  unicode-bidi: isolate;
+  display: inline-block;
+}
+.tip-acro bdi[dir="rtl"], .menu-acro bdi[dir="rtl"], .gloss-item bdi[dir="rtl"] {
+  direction: rtl;
+  unicode-bidi: isolate;
+}
 .tooltip .tip-live { font-weight: 800; margin: 4px 0; }
 [data-theme="bw"] .tooltip { background: #000000; color: #ffffff; border-color: #ffffff; }
 [data-theme="neon"] .tooltip { background: #070b14; color: #e8f7ff; border-color: #2de2ff; }
@@ -1770,7 +1779,7 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
 <div class="app">
   <header class="app-header">
     <h1 id="appTitle">PLCO</h1>
-    <button type="button" class="app-version" id="appVersion" title="בדוק עדכונים" aria-label="בדוק עדכונים">v1.15.10</button>
+    <button type="button" class="app-version" id="appVersion" title="בדוק עדכונים" aria-label="בדוק עדכונים">v1.15.11</button>
     <div class="header-actions" id="headerActions">
       <button type="button" id="btnRun" class="run-btn primary">Run</button>
       <button type="button" id="btnStep">Step</button>
@@ -2058,7 +2067,7 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
   /* Constants and helpers                                               */
   /* ------------------------------------------------------------------ */
   const STORAGE_KEY = "plco.design.v1";
-  const APP_VERSION = "v1.15.10";
+  const APP_VERSION = "v1.15.11";
   const HELP_HINT_KEY = "plco.helpHintSeen";
   const LIST_KEY = "plco.elemListOpen";
   const PALETTE_KEY = "plco.paletteOpen";
@@ -3032,13 +3041,24 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
     const pair = ELEM_I18N[type] ? ELEM_I18N[type][state.lang] : [type, ""];
     return state.lang === "he" ? [isolateBidi(pair[0]), isolateBidi(pair[1])] : pair;
   };
+  function acronymEnglish(key) {
+    const item = ACRONYM[key];
+    if (!item) return "";
+    return (item.label || key) + " — " + item.en;
+  }
   function acronymLine(key) {
     const item = ACRONYM[key];
     if (!item) return "";
-    const label = item.label || key;
-    let line = label + " — " + item.en;
+    let line = acronymEnglish(key);
     if (state.lang === "he" && item.he) line += " (" + item.he + ")";
-    return state.lang === "he" ? isolateBidi(line) : line;
+    return line;
+  }
+  function acronymHtml(key) {
+    const item = ACRONYM[key];
+    if (!item) return "";
+    const en = "<bdi dir=\"ltr\">" + escTip(acronymEnglish(key)) + "</bdi>";
+    if (state.lang === "he" && item.he) return en + " <bdi dir=\"rtl\">(" + escTip(item.he) + ")</bdi>";
+    return en;
   }
   function acronymHelp(key) {
     const item = ACRONYM[key];
@@ -5981,8 +6001,8 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
   }
   function tipHtmlForType(type) {
     const tx = elemText(type);
-    const line = acronymLine(type) || tx[0];
-    return "<strong>" + escTip(line) + "</strong><div>" + escTip(tx[1] || "") + "</div>";
+    const line = acronymHtml(type) || ("<bdi dir=\"ltr\">" + escTip(tx[0]) + "</bdi>");
+    return "<strong class=\"tip-acro\">" + line + "</strong><div>" + escTip(tx[1] || "") + "</div>";
   }
   function tipHtmlForElem(el) {
     const live = liveTipText(el);
@@ -5991,7 +6011,7 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
   function tipHtmlForAcronym(key) {
     const line = acronymLine(key);
     if (!line) return "";
-    return "<strong>" + escTip(line) + "</strong><div>" + escTip(acronymHelp(key)) + "</div>";
+    return "<strong class=\"tip-acro\">" + acronymHtml(key) + "</strong><div>" + escTip(acronymHelp(key)) + "</div>";
   }
   function placeTip(anchor) {
     const tip = $("tooltip");
@@ -6100,11 +6120,11 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
     const items = Object.keys(ELEM_I18N).map((type) => {
       const tx = elemText(type);
       const use = uiText(GLOSS_USE[type][state.lang]);
-      return "<div class='gloss-item' data-g='" + (tx[0] + " " + tx[1] + " " + type).toLowerCase() + "'><strong>" + symbolOf(type) + " · " + tx[0] + "</strong><div>" + tx[1] + "</div><div>" + t("typical") + ": " + use + "</div></div>";
+      return "<div class='gloss-item' data-g='" + (tx[0] + " " + tx[1] + " " + type + " " + acronymLine(type)).toLowerCase() + "'><strong>" + symbolOf(type) + " · " + tx[0] + "</strong><div class='tip-acro'>" + acronymHtml(type) + "</div><div>" + tx[1] + "</div><div>" + t("typical") + ": " + use + "</div></div>";
     }).join("") + GLOSS_ACRONYMS.map((key) => {
       const line = acronymLine(key);
       const help = acronymHelp(key);
-      return "<div class='gloss-item' data-g='" + (key + " " + line + " " + help).toLowerCase() + "'><strong>" + escTip(line) + "</strong><div>" + escTip(help) + "</div></div>";
+      return "<div class='gloss-item' data-g='" + (key + " " + line + " " + help).toLowerCase() + "'><strong class='tip-acro'>" + acronymHtml(key) + "</strong><div>" + escTip(help) + "</div></div>";
     }).join("") + DEVICE_TYPES.map((type) => {
       const name = deviceLabel(type);
       const desc = uiText(DEVICE_GLOSS[type][state.lang]);
@@ -6861,7 +6881,7 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
     const tagName = el.tag || el.dest || "";
     const tag = tagByName(String(tagName).split(".")[0]);
     let html = "<h3>" + t("componentMenu") + " · " + paletteLabel(el.type) + (tagName ? " · " + tagName : "") + "</h3>";
-    if (acronymLine(el.type)) html += "<p class='menu-acro'>" + escTip(acronymLine(el.type)) + "</p>";
+    if (acronymLine(el.type)) html += "<p class='menu-acro tip-acro'>" + acronymHtml(el.type) + "</p>";
     html += "<div class='menu-actions'>";
     if (tag && tag.type === "BOOL") {
       html += "<button type='button' id='compForceOn'>" + t("forceOn") + "</button>";
@@ -10021,7 +10041,7 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
         return !q || type.toLowerCase().includes(q) || en.includes(q) || he.includes(q);
       }).map((type) => {
         const info = ELEM_I18N[type][lang];
-        return "<div class='gloss-item'><strong>" + esc(info[0]) + "</strong><div>" + esc(info[1]) + "</div></div>";
+        return "<div class='gloss-item'><strong>" + esc(info[0]) + "</strong><div class='tip-acro'>" + acronymHtml(type) + "</div><div>" + esc(info[1]) + "</div></div>";
       }).join("");
     };
     if ($("explainSearch")) $("explainSearch").addEventListener("input", paintGloss);
@@ -11991,6 +12011,7 @@ body.desktop-layout.desktop-side-collapsed #btnSideRestore:not([hidden]) {
     plcTapPin,
     plcPlaceJunction,
     acronymLine,
+    acronymEnglish,
     paletteTypes
   };
 
