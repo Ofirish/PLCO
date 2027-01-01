@@ -82,7 +82,7 @@ async function boot(page, freshTutorial) {
   else assert(defaults.tabs.join("|") === "משתנים|הסברים", "bottom tabs " + defaults.tabs.join("|"));
   assert(!defaults.plantInTabs && defaults.plantInMenu, "machine view moved to the menu");
   assert(defaults.tutorial, "first-run tutorial is visible");
-  assert(defaults.version === "v1.15.7", "version");
+  assert(defaults.version === "v1.15.8", "version");
   await page.screenshot({ path: ART + "/plco_v114_tutorial_1024x768.png" });
 
   await page.click("#tutorialSkip");
@@ -232,12 +232,12 @@ async function boot(page, freshTutorial) {
       const ids = ["btnRun", "btnStep", "btnUndo", "btnRedo", "btnMenu"];
       const read = () => ids.map((id) => Math.round(document.getElementById(id).getBoundingClientRect().left));
       window.PLC.state.scanCount = 0;
-      document.getElementById("scanLabel").textContent = (lang === "he" ? "סריקה " : "Scan ") + "0";
+      document.getElementById("scanCount").textContent = "0";
       const a = read();
       window.PLC.state.scanCount = 999999;
-      document.getElementById("scanLabel").textContent = (lang === "he" ? "סריקה " : "Scan ") + "999999";
+      document.getElementById("scanCount").textContent = "999999";
       const b = read();
-      const label = document.getElementById("scanLabel");
+      const label = document.getElementById("scanCount");
       const cs = getComputedStyle(label);
       return { a, b, tabular: cs.fontVariantNumeric, minWidth: cs.minWidth, shift: a.map((v, i) => Math.abs(v - b[i])) };
     }, lang);
@@ -368,7 +368,7 @@ async function boot(page, freshTutorial) {
   assert(manifest.id === "./" && manifest.display === "standalone" && manifest.theme_color === "#000000", "manifest");
   assert(manifest.icons.some((i) => i.purpose === "maskable") && manifest.icons.some((i) => String(i.src).includes("icon-512")), "manifest icons");
   const sw = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
-  assert(sw.includes('plco-v1.15.7') && sw.includes("SKIP_WAITING") && sw.includes("icon-maskable-512.png") && sw.includes("res.ok"), "service worker cache");
+  assert(sw.includes('plco-v1.15.8') && sw.includes("SKIP_WAITING") && sw.includes("icon-maskable-512.png") && sw.includes("res.ok"), "service worker cache");
   const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
   assert(html.includes("apple-touch-icon") && html.includes("viewport-fit=cover") && html.includes("apple-mobile-web-app-capable"), "install meta");
 

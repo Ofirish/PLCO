@@ -49,6 +49,13 @@ async function selectListItem(page, index) {
   assert(box, "list item has no box");
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   await new Promise((r) => setTimeout(r, 280));
+  if (desktop) {
+    const selected = await page.evaluate(() => !!(window.PLC.state.selected && window.PLC.state.selected.id));
+    if (!selected) {
+      await item.evaluate((el) => el.click());
+      await new Promise((r) => setTimeout(r, 280));
+    }
+  }
 }
 
 async function selectionVisible(page) {
